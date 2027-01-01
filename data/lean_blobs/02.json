@@ -7374,7 +7374,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 13s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "7a3ec35b55e914d74a69a021168347fea948843fd630b8def810b886c349aa7a",
@@ -32527,9 +32527,29 @@
    "judge": {
     "severity": "轻微",
     "agree": false,
-    "tiebreak": false,
+    "tiebreak": true,
     "single": false,
-    "reasons": [],
+    "reasons": [
+     {
+      "reason": "Theorem 2.2 is one of the main theorems of the paper (computing the c-differential spectrum of x^((p^n+1)/2) for c = -1 over F_{p^n}, p odd, n >= 1). For eta(-1) = -1, the proof separates b = 1, b = -1, and b != +-1, assigning them multiplicities (p^n+5)/4, (p^n+1)/4, and 2, respectively. However, the theorem omits the boundary condition p^n > 7: when p^n = 7, (p^n+1)/4 = 2 coincides with 2, so _c\\omega_2 is 2 rather than (p^n-3)/4 = 1 (and similarly for p^n = 3, (p^n+5)/4 = 2 coincides with 2). Because Theorem 2.2 itself is a main theorem and its stated formula is false for p^n in {3, 7} without restricting p^n > 7 or merging the colliding terms, this is a substantive error (实质性).",
+      "severity": "实质性",
+      "provider": "antigravity-hydrogen",
+      "model": "gemini-4-hydrogen"
+     },
+     {
+      "severity": "轻微",
+      "reason": "Theorem 2.2 supplies the c = −1 case of the main result announced in §1. Its proof leading to equation (7) counts b = ±1 separately, overlooking that their solution counts coincide with index 2 when q = p^n is 3 or 7. Combining the coincident entries gives ω₂ = 1 and 2 respectively, preserving the full scope of the main result and the second-moment calculation in Corollary 2.1. Theorems 2.3–2.5 establish the remaining cases independently of Theorem 2.2.",
+      "provider": "pirten",
+      "model": "gpt-6.3-astra"
+     },
+     {
+      "severity": "轻微",
+      "reason": "Theorem 2.2 is one of the case results supporting the abstract/introduction's all-c spectrum claim, so Reviewer A is right that it is not merely a side remark. However, the failure is confined to the two degenerate fields q=3 and q=7, where the proof's separately counted b=±1 contributions have index 2; merging those contributions gives ω₂=1 and ω₂=2 and preserves the theorem's full q=p^n scope, rather than needing a blanket q>7 restriction. This also leaves the second-moment formula in Corollary 2.1 unchanged, so Reviewer B's boundary-case reading is the one the paper supports.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214",
+      "tiebreak": true
+     }
+    ],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -32542,9 +32562,14 @@
     },
     "fact": "F₇，a=1,c=−1,F(x)=x⁴ 时，F(x+1)+F(x) 依次为1,3,6,1,6,3,1，实际 ω₀=4、ω₂=2、ω₃=1。F₃ 对应值1,2,1，实际 ω₀=1、ω₁=1、ω₂=1。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "轻微",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2027-01-01T00:20:53Z"
    },
    "publication_reviews": [
     {
@@ -55360,7 +55385,7 @@
      "at": "2026-12-31T20:41:19Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 22s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55424,7 +55449,7 @@
      "at": "2026-12-31T20:41:42Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限（TimeoutError）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "18bcae7987065fd556c9251aa52a001c2a8f4587348605d45b0996aba2f62e0a",
@@ -55452,7 +55477,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55468,13 +55493,13 @@
     "source_recovered": true
    },
    "ai_equiv": {
-    "tries": 0,
+    "tries": 1,
     "mcp_stuck": {
      "key": "0fe611be1541fe9bab4aad4ec26a12718cb07c45cde0cf62930f505fb6a1cb10",
      "at": "2026-12-31T23:48:19Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+     "禁止使用 opaque（第 5、6 行，首处第 5 行第 1 列：opaque forward : Audit.A10234.claim_9 → Audit.A10234s9.claim_1）"
     ],
     "lsp_stuck": {
      "key": "d12fc0038d0f3904e14e085c7700300adfca82340ecf5ef639a4e062865142da",
@@ -55565,7 +55590,7 @@
      "at": "2026-12-31T21:31:14Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "2bd0e3beed9d3d19894da97a4fa936d761e20c57aa699341560135da90ef964d",
@@ -55615,7 +55640,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55625,7 +55650,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55676,7 +55701,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55700,7 +55725,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55724,7 +55749,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },

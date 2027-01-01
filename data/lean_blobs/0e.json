@@ -51177,7 +51177,7 @@
      "at": "2026-12-31T21:50:38Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "38d4667f839950398b558da8bff1df31971bf6e9ed60858b5987ec3df4d91715",
@@ -51371,7 +51371,7 @@
      "at": "2026-12-31T23:47:31Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51667,7 +51667,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52459,6 +52459,42 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "7225a4c0681a6d96031c76dbde54ae161596c288068657496d9e812fc485692b",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 11185,
+      "at": "2026-12-30T05:48:13Z",
+      "verdict": "ok",
+      "readback": "The Lean proposition works with positive-dimensional real matrices Q that are positive definite, vectors q, positive d, and real numbers l and h that are respectively the least and greatest real eigenvalues of Q. For every positive step-size r it asserts existence of a convergence factor f strictly between 0 and 1 equal to the maximum of the paper's scalar formula over all eigenvalues of Q, and says that every ADMM trajectory starting from arbitrary x0, z0, and dual u0 converges in both x and z to the minimizer and that every dual-error step, including the step from k = 0 to k = 1, is bounded by f times the preceding error. It then asserts the three-case rho* formula, says it attains the displayed value, and says that value is no larger than the maximum eigen-factor for every positive step-size.",
+      "note": "Theorem 1 in Section 3.1 states that for all ρ>0 and δ>0 the iterates converge, that z^(k+1)-z^⋆ has linear rate ζ∈(0,1) “for all k≥0”, and gives the same strict three-case formulas for ρ* and ζ*; the Remark after Corollary 1 says these factors are guaranteed for all initial values. The peer formalization keeps that literal k≥0 bound, including the first update from arbitrary dual initialization, and represents λ1(Q) and λn(Q) explicitly by IsLeast and IsGreatest over the real eigenvalue set. No printed condition appears to be omitted or altered.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "The Lean proposition quantifies over every finite-dimensional real Euclidean space of dimension n+1, a symmetric positive-definite self-adjoint operator Q, a vector q, and a positive regularization parameter d. It asserts the existence of a unique minimizer w of the constrained objective on the diagonal x = z, and then, for every positive step-size r, constructs the ADMM sequence for every initial x0, z0, and dual m0, proves that x and z converge to w, bounds the dual-error ratios from z^(k+2) to z^(k+1) by the spectral convergence factor for every k, additionally bounds the first ratio only when m0 = d z0, and asserts that the spectral factor is attained after an admissible initialization. Finally, it asserts that rho* given by the three strict eigenvalue cases is positive, produces the displayed convergence factor, and minimizes the spectral factor over all positive step-sizes.",
+     "note": "Section 3.1, Theorem 1 states: “For all values of the step-size ρ>0 and regularization parameter δ>0, both x^k and z^k ... converge ... Moreover, z^{k+1}-z^⋆ converges at linear rate ζ∈(0,1) for all k≥0.” The Lean claim only gives the general error bound from z^(k+2) versus z^(k+1), i.e. from the second step onward, and gives the first-step bound only under the extra condition m0 = d z0; thus it silently narrows the printed “all k≥0” assertion for arbitrary initial dual variables. It also adds an unprinted sharpness/equality assertion.",
+     "pair_key": "7225a4c0681a6d96031c76dbde54ae161596c288068657496d9e812fc485692b"
+    }
    }
   },
   "A11238.claim_1": {
