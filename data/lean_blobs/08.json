@@ -52180,6 +52180,33 @@
   "A9825.claim_1": {
    "original": "If $\\cG\\cong\\cH$ then $\\sigma_{i,j}^{-1}(\\cG)\\cong\\cH$.",
    "plain": "引理 14。对每个 i,j∈[n]，任取一个相交的 r-一致原像族。若依原文第 2 节逐集移动所得的族同构于 H，则该原像亦同构于 H。这里的逆指第 4 节相交族证明中的前一族，未假设 j<i；另证去掉相交条件的版本不成立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9825,
+     "verdict": "problem",
+     "note": "Lemma 14 in the paper states: \"If G ≅ H then σ_{i,j}^{-1}(G) ≅ H.\" The Lean statement instead assumes that the forward (i,j)-shift of F is of type H and concludes that F is of type H, reversing the implication and replacing application of the inverse shifting operation with a preimage condition. It also explicitly adds that F is intersecting, which is not a hypothesis of the printed lemma.",
+     "readback": "For all natural numbers n and r with 2 ≤ r and 2r < n, all i and j in {1,...,n}, and every r-uniform intersecting family F of subsets of {1,...,n}, if shifting F by the (i,j)-shift (moving i to j unless the moved set is already present) produces a family isomorphic to the Hilton–Milner family H, then F itself is isomorphic to H.",
+     "at": "2027-01-01T06:26:04Z",
+     "pair": {
+      "issue": 9901,
+      "at": "2026-12-26T18:22:50Z",
+      "verdict": "problem",
+      "readback": "For all natural n and r with 2 ≤ r and 2r < n, all distinct i and j in an n-element type, and every r-uniform intersecting family F, if the forward (i,j)-shift of F is isomorphic to the Hilton–Milner family H, then F is isomorphic to H.",
+      "note": "The printed Lemma 14 says: \"If G ≅ H then σ_{i,j}^{-1}(G) ≅ H.\" The Fin n representation is harmless, but the Lean statement again replaces that implication by \"if the forward shift of F has type H, then F has type H,\" requiring an additional intersecting hypothesis on F and reversing the direction of the printed implication. The explicit i ≠ j restriction is also additional, although normally implicit in shifting conventions.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",

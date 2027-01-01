@@ -54904,6 +54904,42 @@
       "model": "deepseek-v4.1-flash-1214"
      }
     }
+   },
+   "ai_pair": {
+    "key": "c21efb5895b131c90fd72520658c9c4b7ce6c312edb4138207ed8859739a4b15",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 9902,
+      "at": "2026-12-26T18:26:39Z",
+      "verdict": "ok",
+      "readback": "Under 2 ≤ r, 2r < n, an r-set X with j ∉ X and i ∈ X, and an r-uniform intersecting family P whose forward (i,j)-shift is the H-family centered at j with exceptional set X and is different from P, let the printed X′ be insert i (erase j X), which equals X. Then Lean asserts both that P equals the H-family centered at i with exceptional set X′ and that P is isomorphic to H.",
+      "note": "The paper's Lemma 14 proof, case 4, concludes with \"G′ = {X′} ∪ {G ∈ binom([n],r)_i : G ∩ X′ ≠ ∅} ≅ H\" after defining X′ = X\\{j}∪{i}. Since i ∈ X and j ∉ X in this case, Lean correctly retains the printed X′ = X, even though the resulting union centered at i is the full star and therefore conflicts with the printed isomorphism to H. Thus the evident misprint is preserved as required.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "Under the case-4 hypotheses (2 ≤ r, 2r < n, distinct i,j in [n], i ∈ X, j ∉ X, F uniform and intersecting, the forward (i,j)-shift of F equal to the H-family centered at j with exceptional set X, and F not equal to that family), the Lean explicitly writes X′ = X-j∪{i}, notes that this equals X and contains i, says F is not the H-family centered at i with that printed X′, and then concludes that F equals the H-family centered at i with the corrected set X-i∪{j}, of size r and excluding i, so F has type H.",
+     "note": "In the proof of Lemma 14, case 4, the paper says: \"This implies that G′ = {X′} ∪ {G ∈ binom([n],r)_i : G ∩ X′ ≠ ∅} ≅ H.\" Since X′ was defined as X\\{j}∪{i} and case 4 has i ∈ X and j = z ∉ X, the printed X′ equals X. The Lean silently replaces this printed exceptional set by X\\{i}∪{j} in its main conclusion and explicitly records that F is not the printed family centered at i with X′.",
+     "pair_key": "c21efb5895b131c90fd72520658c9c4b7ce6c312edb4138207ed8859739a4b15"
+    }
    }
   },
   "A9830.claim_1": {
