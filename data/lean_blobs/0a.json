@@ -23311,6 +23311,40 @@
    "ai_equiv": {
     "tries": 2,
     "errors": []
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem 1.2 as printed allows α arbitrarily close to 1; taking c₁=c₂=1 and A=B={1,...,N−1} with α=(N−1)/N gives A+B⊆{2,...,2N−2}, while the claimed progression length exp(c(√α/log(1/α))√log N) eventually exceeds 2N as N grows. This is a boundary failure that is repaired by requiring α to be bounded away from 1 or small relative to the constants, matching the range used in the paper's application. The result is an auxiliary demonstration of the paper's methods, and the desk's main theorem, Theorem 1.1, does not depend on it.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1112/jlms/jdw010",
+      "venue": "Journal of the London Mathematical Society",
+      "year": 2016,
+      "checked": true
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance family: c1=c2=1, A=B={1,...,N-1}, alpha=(N-1)/N.\nSize hypotheses hold exactly: |A|=|B|=alpha*N=N-1.\nMoreover A+B={2,...,2N-2}, so its maximum AP length is exactly 2N-3.\nFor every c>0 and every N0, choose k>=1 with c>=2^(-k) and N=2^(2^(k+2))>=N0.\nThen exact integer bounds give (N-1)/2^k >= t+1 > log(2N), where t=2^(k+2).\nHence exp(c*f(alpha)*sqrt(log N)) > 2N > 2N-3, so no AP of the required length exists.\nConcrete first member: k=1, N=256, alpha=255/256, max AP length=509, certified bound>2N=512.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# Paper's definitions:\n# A, B subset {1,...,N}; here c1=c2=1 and A=B={1,...,N-1}.\n# alpha = |A|/N = (N-1)/N.\n#\n# For every positive c and every proposed threshold N0, choose k >= 1 such that\n# c >= 2^{-k} and N = 2^(2^(k+2)) >= N0.\n#\n# All comparisons below use integers/Fractions.  The transcendental bounds are\n# certified by elementary inequalities:\n#   -log(1-x) <= x/(1-x) for 0 < x < 1,\n#   ln(2) > 1/2  (e.g. ln(2) > 1 - 1/2 + 1/3 - 1/4 = 7/12),\n#   ln(2) < 1.\n\ndef verify_k(k):\n    assert k >= 1\n\n    # t = 2^(k+2), N = 2^t\n    t = 1 << (k + 2)\n    N = 1 << t\n\n    # Exact density and cardinalities.\n    alpha = Fraction(N - 1, N)\n    card_A = N - 1\n    card_B = N - 1\n\n    # The hypotheses of the printed theorem:\n    # c1*alpha*N <= |A| <= |B| <= c2*alpha*N, with c1=c2=1.\n    assert Fraction(1) * alpha * N == card_A\n    assert card_A == card_B\n    assert Fraction(1) * alpha * N == card_B\n    assert 0 < alpha < 1\n\n    # A+B = {2, 3, ..., 2N-2}.  The longest AP contained in it has d=1\n    # and length 2N-3; no longer AP is possible in an interval of that width.\n    lo = 2\n    hi = 2 * N - 2\n    max_ap_length = hi - lo + 1\n    assert max_ap_length == 2 * N - 3\n\n    # Exact integer certificate that, whenever c >= 2^(-k),\n    # c * f(alpha) * sqrt(log N) > log(2N).\n    #\n    # For N >= 2:\n    #   sqrt(alpha) >= 1/2,\n    #   log(1/alpha) <= 1/(N-1),\n    # so f(alpha) >= (N-1)/2.\n    # Also log(N) = t*log(2) > t/2 >= 4, hence sqrt(log N) > 2.\n    # Therefore c*f(alpha)*sqrt(log N) >= (N-1)/2^k.\n    #\n    # log(2N) = (t+1)*log(2) < t+1.\n    # The following integer inequality certifies (N-1)/2^k >= t+1.\n    assert t >= 8\n    assert (N - 1) >= (t + 1) * (1 << k)\n\n    # Consequently exp(c*f(alpha)*sqrt(log N)) > 2N > 2N-3.\n    return {\n        \"k\": k,\n        \"t\": t,\n        \"N\": N,\n        \"alpha_num\": N - 1,\n        \"alpha_den\": N,\n        \"cardinality\": card_A,\n        \"max_ap_length\": max_ap_length,\n        \"strictly_exceeds\": 2 * N,\n    }\n\n# Check several concrete members of the infinite family.\nwitnesses = [verify_k(k) for k in range(1, 9)]\n\n# The same integer inequality holds for every k >= 1. Indeed:\n#   t = 2^(k+2) >= 2k+4,\n#   t-k-1 >= k+3,\n#   2^(t-k-1) >= 2^(k+3) = 2t > t+1,\n# and hence (2^t - 1) >= 2^k (t+1).\n# Thus the construction covers every c > 0 after possibly increasing k so that\n# also N >= N0.\n\nfirst = witnesses[0]  # k=1: N=256, useful as a concrete check\nprint(\"Instance family: c1=c2=1, A=B={1,...,N-1}, alpha=(N-1)/N.\")\nprint(\"Size hypotheses hold exactly: |A|=|B|=alpha*N=N-1.\")\nprint(\"Moreover A+B={2,...,2N-2}, so its maximum AP length is exactly 2N-3.\")\nprint(\"For every c>0 and every N0, choose k>=1 with c>=2^(-k) and \"\n      \"N=2^(2^(k+2))>=N0.\")\nprint(\"Then exact integer bounds give (N-1)/2^k >= t+1 > log(2N), \"\n      \"where t=2^(k+2).\")\nprint(\"Hence exp(c*f(alpha)*sqrt(log N)) > 2N > 2N-3, \"\n      \"so no AP of the required length exists.\")\nprint(f\"Concrete first member: k={first['k']}, N={first['N']}, \"\n      f\"alpha={first['alpha_num']}/{first['alpha_den']}, \"\n      f\"max AP length={first['max_ap_length']}, certified bound>2N={first['strictly_exceeds']}.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第 1 节的定理 1.2，在 c1=c2=1、A=B={1,…,N−1}、α=(N−1)/N 时，A+B 应含有长度至少为 exp(c α^{1/2}/log(1/α) sqrt(log N)) 的等差数列，而 A+B={2,…,2N−2} 中实际最大长度为 2N−3。",
+    "at": "2027-01-01T21:41:12Z",
+    "passed": true,
+    "publish_at": "2027-01-01T21:41:12Z"
    }
   },
   "A3496.claim_10": {
