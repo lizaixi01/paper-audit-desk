@@ -53191,6 +53191,42 @@
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
+   },
+   "ai_pair": {
+    "key": "09ec61a64c60c12a09b93eb621ec87f48ce88c8513fae7f5e5e0bafd6bbce53a",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-31T17:07:04Z",
+      "verdict": "ok",
+      "readback": "For each fixed n>0 and p>n, the proposition chooses constants c>1, c1>1 and C1>0 and asserts that for a product standard-normal n×p matrix and every injective selection of q>cn columns with q≤p, the normalized sample Gram matrix exceeds the upper threshold or falls below the lower threshold with product-Gaussian probability at most exp(-C1 n).",
+      "note": "This matches the concentration property stated around equation (16): there exist c,c1>1 and C1>0 for the given random matrix, with the inequality imposed on every submatrix satisfying cn<p̃≤p. The column subset cannot be empty because c>1 and n>0, so the Rayleigh quotient and its infimum/supremum are well defined.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "The proposition chooses constants c>1, a>1 and C>0 once and uniformly, and then asserts that for every probability space, every n>0, every p>n, and every matrix whose entries are jointly independent standard normals, every column subset of size greater than cn has Gram matrix whose largest eigenvalue exceeds a and whose smallest eigenvalue is below 1/a with probability at most exp(-Cn).",
+     "note": "The source defines Property C for the random matrix Z: \"there exist some c,c1>1 and C1>0 such that\" inequality (16) holds for its n×p̃ submatrices, and Appendix A.7 says that this holds when bx is Gaussian. The Lean statement hoists the existential choice of constants outside all choices of n and p, requiring one triple of constants to work uniformly for all dimensions and all normal matrices; that uniform quantifier order is not what the printed definition states. This is the only substantive discrepancy.",
+     "pair_key": "09ec61a64c60c12a09b93eb621ec87f48ce88c8513fae7f5e5e0bafd6bbce53a"
+    }
    }
   },
   "A10246.claim_19": {
