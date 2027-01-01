@@ -54675,7 +54675,7 @@
      "at": "2027-01-01T01:07:54Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 14s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -55438,6 +55438,47 @@
   "A10232.claim_21": {
    "original": "∑_i min(β_i²,σ²)=min_{I⊂{1,…,p}} ‖β−β_I‖²_{ℓ₂}+|I|·σ².",
    "plain": "任意 b 与非负 σ，遍历全体子集包括空集与全集。逐项 min 不要求设计矩阵有逆。cut 是按给定集合截断，IsLeast 同时给达到性和下界。proxy 等于截断偏差平方加子集大小乘 σ² 的最小值。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "ok",
+     "note": "Page 8 writes ∑ min(β_i², σ²) = min_I(‖β − β_I‖² + |I| · σ²). The Lean statement says that the left quantity is the minimum, and attained, in the range of the subset proxy.",
+     "readback": "For every real vector b and every σ ≥ 0, the quantity ∑_i min(b_i², σ²) is the least value, over all subsets I of coordinates, of ‖b − b_I‖² + |I|σ².",
+     "at": "2027-01-01T02:09:05Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-30T14:54:49Z",
+      "verdict": "ok",
+      "readback": "For every positive p, every β ∈ R^p and every σ ≥ 0, the sum ∑_i min(β_i², σ²) equals the minimum over all coordinate subsets I of ‖β − β_I‖² + |I|σ².",
+      "note": "This is the same displayed identity from page 8, expressed using infimum over the finite family of all Finsets. It does not alter the coefficient |I| or σ² and only adds the harmless paper convention p > 0.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2027-01-01T02:09:05Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_21",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -55520,7 +55561,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 8s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55553,14 +55594,14 @@
     "tries": 0,
     "lsp_stuck": {
      "key": "0a71464276a2c1a61cf029710009d666520aff1e839a395a6c01c672b475f2aa",
-     "at": "2026-12-31T21:30:57Z"
+     "at": "2027-01-01T01:44:08Z"
     },
     "errors": [
      "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 13s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "ef04c99230a0cadc4c8e348dc24003a1eb24a99afafc6813030617746fd3b7ca",
-     "at": "2026-12-31T21:52:31Z"
+     "at": "2027-01-01T02:06:56Z"
     }
    },
    "ai_first": {
@@ -55607,7 +55648,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55766,7 +55807,7 @@
      "at": "2026-12-31T22:42:09Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55797,7 +55838,7 @@
     "tries": 0,
     "lsp_stuck": {
      "key": "c2f245bfb47ab33652941f41c336e1a86b6234e967c071f5866951c5c7e26ffb",
-     "at": "2026-12-31T22:00:58Z"
+     "at": "2027-01-01T02:10:24Z"
     },
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
@@ -55935,7 +55976,7 @@
      "at": "2027-01-01T01:05:11Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 33s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56097,7 +56138,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 20s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56107,7 +56148,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 19s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 21s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56145,7 +56186,7 @@
      "at": "2026-12-31T23:30:45Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56248,7 +56289,7 @@
      "at": "2026-12-31T23:31:05Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -56656,7 +56697,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
@@ -56666,7 +56707,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -57035,6 +57076,27 @@
   },
   "A10323s2.claim_1": {
    "original": "Let $\\Lambda$ be a numerical semigroup, and suppose that $\\Lambda' = \\tau(\\Lambda, \\Delta)$ is also a numerical semigroup. Suppose further that $f(\\Lambda) < 2m(\\Lambda)$ and $f(\\Lambda') < 2m(\\Lambda')$. Then, $\\Lambda$ is strongly descended if and only if $\\Lambda'$ is, and $m(\\Lambda) - h(\\Lambda) = m(\\Lambda') - h(\\Lambda')$."
+  },
+  "A10265s55.claim_1": {
+   "original": "\\begin{eqnarray} \\frac{\\partial^2 E}{\\partial a_ia_j} & = & \\frac{1}{\\tau}\\left( \\prod_{k\\neq j}^{N_l-1}a_k\\right)\\left( \\prod_{k\\neq i}^{N_l-1}a_k\\right) - \\frac{1}{\\tau}\\left(s - \\prod_{k=1}^{N_l-1}a_k\\right)\\left( \\prod_{k\\neq i,j}^{N_l-1}a_k\\right) \\\\ & \\equiv & g(a_i,a_j) \\end{eqnarray} for $i\\neq j$, and"
+  },
+  "A11430.claim_1": {
+   "original": "\\begin{theorem}\\textbf{\\textup{(Performance of restarted OGD under noisy gradient access)}}\\label{thm:weakGrad-up}\n Consider the feedback setting $\\phi = \\phi^{(1)}$, and let $\\pi$ be the policy defined by the restarting procedure with a batch size $\\Delta_{T} =~\\left\\lceil\\left(T/V_{T}\\right)^{2/3}\\right\\rceil$, and the OGD algorithm parameterized by $\\eta_{t} = \\frac{r}{G\\sqrt{\\Delta_{T}}}$, $t=2,\\ldots, \\Delta_{T}$ as a subroutine. Then, there is some finite constant $\\bar{C}$, independent of $T$ and $V_{T}$, such that for all $T\\geq 2$:\\vspace{-0.3cm}\n\\[\n\\mathcal{R}^{\\pi}_{\\phi}(\\mathcal{V},T) \\;\\leq\\; \\bar{C}\\cdot V_{T}^{1/3}T^{2/3}.\\vspace{-0.3cm}\n\\]\n\\end{theorem}",
+   "plain": "设 X 为非空紧凸欧氏行动集，半径 r。每期凸成本的绝对值与梯度范数都以 G 为界，各期选定的最小点 zₜ 周围有统一正半径的闭球包含于 X。给定行动的反馈梯度无偏，条件二阶矩统一以 M 为界。存在非负有限常数 C，对任意 T≥2、1≤V≤T，按 B=⌈(T/V)^(2/3)⌉ 分批重启 OGD，批首可用共同种子及过去反馈，批内以步长 r/(G√B) 做欧氏投影梯度更新。在 F 中相邻成本之差的上确界范数总和不超过 V 的序列上，期望总成本减去逐期最小成本之和的上确界不超过 C·V^(1/3)·T^(2/3)。G=0 时步长约定零，空类上确界约定零。",
+   "attached": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 11430,
+    "at": "2027-01-01T02:28:40Z",
+    "module": "Audit.A11430",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }

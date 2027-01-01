@@ -5920,7 +5920,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 524 peer: error code: 524"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "759e4e9697aa1c94cc8cdb3bb535ddd5d382fcfacfda0fb9ae53d1893217d394",
@@ -52071,7 +52071,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 36s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 30s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52264,13 +52264,90 @@
      "at": "2027-01-01T00:57:50Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 30s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 34s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "6c152c9bddb958ebb16a09621d9ddea90f52dcab822974ad1a046b148f3100d6",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-31T16:19:25Z",
+      "verdict": "ok",
+      "readback": "For every n by p matrix with positive n, n < p, 3S ≤ p and unit-norm columns, if 2S > n then the restricted isometry constant δ_{2S} is at least 1, and if δ_{2S} + θ_{S,2S} < 1 then 2S < n.",
+      "note": "This translation states the same two printed consequences from page 6, with the paper’s unit-column and high-dimensional conventions made explicit. It retains the strict inequality 2S < n and the bound δ_{2S} ≥ 1.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every n by p matrix X and S with 2S ≤ p, if d is the 2S-restricted isometry constant and 2S > n, then d ≥ 1; moreover, under the standing design conditions and whenever δ_{2S} + θ_{S,2S} < 1, one must have 2S < n.",
+     "note": "Page 6 says: “for 2S > n, δ_{2S} ≥ 1 since any submatrix with more than n columns must be singular, which implies that in any event S must be less than n/2.” The Lean proposition preserves both implications, including the printed strict conclusion 2S < n rather than weakening it to 2S ≤ n.",
+     "pair_key": "6c152c9bddb958ebb16a09621d9ddea90f52dcab822974ad1a046b148f3100d6"
+    }
    }
   },
   "A10232.claim_18": {
    "original": "we would set β_i*=y_i for each index in the significant set and β_i*=0 otherwise. The expected mean squared error of this ideal estimator is then (1.11) E‖β*−β‖²_{ℓ₂}=∑_{i=1}^p min(β_i²,σ²).",
    "plain": "任意实向量 b、单位设计、非负噪声标准差。只保留严格超过 σ 的真坐标，取等号处归零。high 选真支撑，cut 保留相应观测 b+z，noise 是实际高斯积分。理想估计的期望误差恰为每项 bᵢ² 与 σ² 的较小值之和。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "ok",
+     "note": "Page 7 says that for the oracle retaining coordinates with |β_i| > σ, “The expected mean squared error of this ideal estimator is then” (1.11), namely ∑ min(β_i², σ²). The Lean integral uses the same strict significance rule and the same sum.",
+     "readback": "For every p, every real vector b and every σ ≥ 0, if z is distributed as N(0, σ² I_p) and the oracle retains exactly those coordinates with |b_i| > σ while setting the others to zero, then the expected squared Euclidean error of y = b + z is ∑_i min(b_i², σ²).",
+     "at": "2027-01-01T02:09:05Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-30T14:30:48Z",
+      "verdict": "ok",
+      "readback": "For any p, β and σ ≥ 0, and any measurable Gaussian random vector z on a probability space whose law is N(0, σ² I_p), the oracle estimator built from y = β + z by keeping y_i when |β_i| > σ and zeroing otherwise has expected squared Euclidean error equal to ∑_i min(β_i², σ²).",
+      "note": "This translation gives the same ideal-MSE identity from page 7 using an arbitrary probability space carrying a Gaussian vector rather than naming the product measure directly. The oracle’s threshold |β_i| > σ and the identity with (1.11) are unchanged.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2027-01-01T02:09:05Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_18",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -52342,7 +52419,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 25s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -52475,7 +52552,7 @@
    "ai_second": {
     "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52568,7 +52645,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52834,6 +52911,20 @@
     "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "7800de2833fd07adcdd48a46eaad40219bf273907d3c68b8bed7a5ca477f1fbf",
+     "at": "2027-01-01T02:19:53Z"
+    },
+    "lsp_stuck": {
+     "key": "735be235fbce67e838990974c2e33a824978c50d02dfb169c45c9894584dddd2",
+     "at": "2027-01-01T02:19:52Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 14s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53375,6 +53466,43 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_first": {
+    "key": "f8bab0a535168516b408f8b1e9431a7cdd084c6b0a7f8d49e3b370eca60602e0",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10903,
+      "at": "2026-12-31T22:34:10Z",
+      "verdict": "ok",
+      "readback": "For natural m,n, positive n, real alpha >= 1 satisfying m = n alpha, and any E contained in [1,m] x [1,n], define the 0-1 matrix Q by the printed condition i not in A_r and j not in A_l; then all row sums of Q are at most 2 epsilon/sqrt(alpha) and all column sums are at most 2 epsilon sqrt(alpha).",
+      "note": "This version uses the paper's one-based indexing [N] and the printed Q condition \"i notin A_r, j notin A_l\" from Section 4.3. It then asserts exactly the two bounds in Appendix C, Eqs. (69)-(70), with epsilon = |E|/sqrt(mn). The hypotheses m = n alpha, alpha >= 1, and E subset of the matrix index product state the paper's standing m >= n normalization without adding an unintended boundary or division by zero.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every n > 0 and m >= n and every observed set E, define Q using the paper's printed condition that the row-index is not in the column set A_r and the column-index is not in the row set A_l; then every row degree of Q is at most 2 epsilon/sqrt(alpha), and every column degree is at most 2 epsilon sqrt(alpha).",
+     "note": "The Q definition in Section 4.3 is printed as \"Q_{ij}=1 if (i,j) in E and i notin A_r, j notin A_l\", with the swapped subscripts and negated memberships, and Appendix C gives the bounds \"deg(i) <= 2 epsilon/sqrt(alpha)\" and \"deg(j) <= 2 epsilon sqrt(alpha)\" as Eqs. (69)-(70). The Lean definition preserves those printed features rather than silently correcting them. The positive-dimensional and m >= n conditions keep alpha and the square roots well defined and nondegenerate."
+    },
+    "provider": "strong",
+    "model": "deepseek-v4.1-flash-1214"
    }
   },
   "A10903.claim_54": {
