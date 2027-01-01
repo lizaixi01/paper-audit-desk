@@ -55711,6 +55711,47 @@
   "A10265.claim_6": {
    "original": "Now, performing the change of variables on synaptic weight space, $\\wa =  \\wao \\rs^T$,  $\\wb = \\ls \\wbo$, the dynamics in \\eqref{wb_avg} simplify to \\beq \\tau \\ddt \\wao =  \\wbo^T(\\sv - \\wbo \\wao), \\qquad \\tau \\ddt \\wbo =  (\\sv - \\wbo \\wao) \\wao^T. \\label{wbo_dyn} \\eeq",
    "plain": "所有两侧正交基、矩形对角目标 Z、两层权重。输入自相关为单位阵。将隐藏层前后权重置为 AVᵀ、UB，交叉相关为 UZVᵀ。转回坐标的场为 Bᵀ(Z−BA) 和 (Z−BA)Aᵀ。旋转保留任意输入、隐藏及输出宽度。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "ok",
+     "note": "Section 1.1, p. 3, says that after W^{21} = overline W^{21} Vᵀ and W^{32} = U overline W^{32}, the dynamics simplify to τ overline W^{21}' = overline W^{32T}(S^{31}-overline W^{32}overline W^{21}) and analogously for the other weight. The Lean rotField identities are exactly the two residual transformations that yield equation (4) under orthogonal U and V.",
+     "readback": "For every natural m, n, h and matrices U, V, Z, A, B of compatible sizes, if U and V are orthogonal and Z is rectangular diagonal, then with W = A Vᵀ, T = U B, R = U Z Vᵀ - T W and VᵀV = VVᵀ = I, the Lean proposition says TᵀRV = Bᵀ(Z-BA) and Uᵀ(RWᵀ) = (Z-BA)Aᵀ.",
+     "at": "2027-01-01T09:44:53Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-29T05:52:17Z",
+      "verdict": "ok",
+      "readback": "For positive dimensions N1, N2, N3, positive learning rate lr with τ = lr⁻¹, orthogonal square matrices U and V, a nonnegative nonincreasing singular-value vector s giving diagonal S31, and matrices satisfying Σ11=I and Σ31=US31Vᵀ, if time-dependent W21 and W32 satisfy the original gradient-flow derivative equations at t and W21=overlineW21 Vᵀ and W32=U overlineW32, then the Lean proposition asserts that overlineW21 and overlineW32 satisfy the simplified whitened derivative equations at t.",
+      "note": "Equation (3) and the change of variables leading to equation (4) on pp. 2–3 state that τW^{21}' = W^{32T}(Σ^{31}-W^{32}W^{21}Σ^{11}) and τW^{32}' = (Σ^{31}-W^{32}W^{21}Σ^{11})W^{21T} reduce in whitened singular coordinates to the two equations shown in (4). The Lean claim formalizes exactly this implication using HasDerivAt, orthogonality, Σ11=I, and the SVD relation Σ31=US31Vᵀ.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2027-01-01T09:44:53Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
