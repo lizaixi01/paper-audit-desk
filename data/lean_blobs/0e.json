@@ -52693,6 +52693,33 @@
   "A10907.claim_2": {
    "original": "For $N=2$, the joint pdf of $|g_1|,|g_2|$ becomes\n\\begin{equation}\np_{|g_1|,|g_2|}(r_1,r_2)=\\frac{4r_1r_2}{\\sigma^4(1-\\mu_2^2)}e^{-\\frac{r_1^2}{\\sigma^2}}e^{-\\frac{r_2^2+\\mu_2^2r_1^2}{\\sigma^2(1-\\mu_2^2)}}I_0\\left(\\frac{2\\mu_2r_1r_2}{\\sigma^2(1-\\mu_2^2)}\\right),~\\mbox{for }r_1,r_2\\ge 0.\n\\end{equation}",
    "plain": "两个端口的联合分布用原文展开后的密度表示，相关系数取 J₀(2πW)。密度要求 σ 为正、各非参考端口的相关系数绝对值小于一。完全相关时联合分布退化，没有该维数的勒贝格密度。孔径按长度非负，密度在非负象限外补零。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10907,
+     "verdict": "ok",
+     "note": "Section III-A, Corollary 1 specializes the joint pdf to N=2 and has exactly the displayed product of two exponentials and the modified Bessel factor. The Lean statement preserves the N=2 specialization μ=μ₂=J₀(2πW) and the positivity support.",
+     "readback": "For every W≥0 and σ>0, setting μ=J₀(2πW) and assuming μ²<1, the law of the two port amplitudes is Lebesgue measure with the stated two-variable density 4r_0r_1/(σ⁴(1−μ²)) exp(−r_0²/σ²) exp(−(r_1²+μ²r_0²)/(σ²(1−μ²))) I₀(2μr_0r_1/(σ²(1−μ²))) on r_0,r_1≥0.",
+     "at": "2027-01-01T13:43:23Z",
+     "pair": {
+      "issue": 10991,
+      "at": "2026-12-29T21:27:48Z",
+      "verdict": "ok",
+      "readback": "For every σ>0 and W>0, the law of the two-port envelope obtained from portCoeff with n=0 equals Lebesgue measure whose two-port density is the stated 4r_0r_1 expression with μ=J₀(2πW), supported on r_0,r_1≥0.",
+      "note": "Section III-A, Corollary 1 gives 'For N=2, the joint pdf of |g₁|,|g₂| becomes' the displayed formula. The series definition ordinaryZero used for J₀ is the same Bessel function, and the two-port density and support match the printed formula.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "auto_key": "bb9597c6409c3cdf3861cef7ef34193a7a9e00166540b282c20773658299b73a",

@@ -56543,6 +56543,42 @@
     "errors": [
      "模型出错：已到本轮时长上限"
     ]
+   },
+   "ai_pair": {
+    "key": "ce066d3f524e94225f436a75ef973b85dd7a17ef7eb3101fd356b595c34c16f3",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-31T13:58:32Z",
+      "verdict": "problem",
+      "readback": "For every pair of positive dimensions m and n, every positive real τ, every vector of real parameters s indexed by m, and every pair of initial families a0 and b0 of vectors in R^n, the following holds: if ∑_α a0_α (a0_α)^T = ∑_α b0_α (b0_α)^T, then every global-in-time solution a(t), b(t) of the two printed coupled connectivity-mode ODEs with those initial values has, for X(t) := ∑_α a(t)_α (a(t)_α)^T, constant matrices A, B, C, D such that each entry of X'(t) equals the corresponding entry of A + B X(t) + X(t) C + X(t) D X(t) for every real t and every matrix entry.",
+      "note": "The Fukumizu comparison in Appendix A (PDF p. 16) states only: \"if the initial vectors a^α and b^α satisfy the matrix identity ... then the dynamics of learning becomes equivalent to a matrix Riccatti equation.\" The Lean proposition faithfully writes the Gram identity and the printed connectivity-mode ODEs, but it hard-codes that this particular Gram matrix X(t)=∑_α a_α(t)a_α(t)^T must itself obey an autonomous quadratic matrix ODE with constant coefficients; the paper says only that the dynamics are equivalent to a matrix Riccati equation and does not identify that equation or unknown matrix. It also broadens the parameter domain to arbitrary real s and requires solutions for every real time, whereas the paper's s_α are singular values and learning time starts at t ≥ 0. Thus the formal conclusion and quantifier range are stronger and more specific than the printed assertion.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For every natural number n, every real orthogonal n-by-n matrix R, and every pair of real vectors a and b of length n, if some coordinate satisfies a_i^2 ≠ b_i^2, then the matrices R diag(a) and R diag(b) do not have equal Gram products: (R diag(a))(R diag(a))^T ≠ (R diag(b))(R diag(b))^T. In other words, because R is orthonormal, a nonzero difference between the squared coordinates prevents the two sums of outer products from agreeing.",
+     "note": "Appendix A (PDF p. 16) says: \"However, the hyperbolic dynamics derived here arises from a set of initial conditions that do not satisfy the restrictions of [Fukumizu1998] and therefore do not arise through a solution to a matrix Ricatti equation.\" The Lean proposition correctly checks the algebraic reason that the Gram identity fails when a common orthonormal basis is used and some a_i^2 differs from b_i^2. However, it omits both the assertion about the hyperbolic dynamics and the consequent assertion that these initial data do not arise from a Riccati solution, so it is only a necessary fragment of the printed statement rather than the complete statement.",
+     "pair_key": "ce066d3f524e94225f436a75ef973b85dd7a17ef7eb3101fd356b595c34c16f3"
+    }
    }
   },
   "A10265.claim_67": {
@@ -57314,6 +57350,33 @@
   "A10907.claim_12": {
    "original": "It is known that\n\\begin{equation}\\label{eqn:lemma-int2}\n\\int_0^c e^{-t}Q_1(a\\sqrt{t},b)dt=e^{-\\frac{b^2}{a^2+2}}Q_1\\left(\\sqrt{c(a^2+2)},\\frac{ab}{\\sqrt{a^2+2}}\\right)-e^{-c}Q_1(a\\sqrt{c},b).\n\\end{equation}",
    "plain": "指数加权的一阶 Marcum 函数积分等于两个显式端点项之差。按附录 C 第486行的代入和平方根、Marcum 函数的常规参数域，显式取 a、b、c 非负，保留零值。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10907,
+     "verdict": "ok",
+     "note": "Lemma 3 in Appendix C states '∫₀^c e^{−t}Q₁(a√t,b)dt' equals the two-term expression shown in the paper. The Lean formula has identical arguments, exponents signs and subtraction order, with the standard nonnegative domain of the Marcum Q-function.",
+     "readback": "For all nonnegative real a,b,c, the interval integral from 0 to c of e^(−t)Q₁(a√t,b) equals e^(−b²/(a²+2)) Q₁(√(c(a²+2)), ab/√(a²+2)) minus e^(−c)Q₁(a√c,b).",
+     "at": "2027-01-01T13:43:23Z",
+     "pair": {
+      "issue": 10971,
+      "at": "2026-12-29T20:36:18Z",
+      "verdict": "ok",
+      "readback": "For all nonnegative a,b,c, the integral of e^(−t) times the Marcum tail integral Q₁(a√t,b) over [0,c] equals the same two-term formula involving Q₁ at √(c(a²+2)) and ab/√(a²+2).",
+      "note": "Appendix C, Lemma 3 gives the displayed interval-integral identity. Here Marcum Q₁ is defined directly as the tail integral over (b,∞), which is the usual definition and matches the paper's Q₁ convention; all arguments and signs are preserved.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "auto_key": "cce21e628dff3a5d53077c83d80694e3f332c4f8551b0e90f106b8aa9c6731cf",
