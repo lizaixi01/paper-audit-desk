@@ -54592,6 +54592,42 @@
     "errors": [
      "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "e614b9cde9ce704bccdce43dd650bb7d8de6ffa6bca72bcea1f4230430c65bc1",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10567,
+      "at": "2026-12-31T23:43:11Z",
+      "verdict": "ok",
+      "readback": "For every natural number n ≥ 1 and every real x > 0 with log x ≠ 0, the n-th iterated derivative of y ↦ 1/log(y) at x equals (-1)^n/x^n times the sum from i=2 through n+1 of b_{n,i}/(log x)^i. The coefficient b_{n,2} is (n-1)!, and for 3 ≤ i ≤ n+1 it is (i-1)!(n-1)! times nestedReciprocalSum(i-2, n-1), which recursively performs the printed nested reciprocal sums with outer variable from 1 to n-1 and each subsequent upper bound equal to the preceding index minus one; coefficients outside the stated range are set to zero but are not selected by the sum.",
+      "note": "The source Theorem 2.1 gives the sum from i=2 to n+1 and defines a_{n,2}=(n-1)! plus the nested-sum expression using factor (i-1)!(n-1)! for n+1 ≥ i ≥ 3 (equations reciprocal=log=der=eq, a=n=0, and a=n=i=eq). The Lean Icc 2 (n+1) is exactly the inclusive printed range, and theoremCoeff together with nestedReciprocalSum reproduces both cases without changing the indexing or factorial factors. Under x>0, the condition Real.log x ≠ 0 is equivalent to x≠1 and merely states the required domain of the reciprocal logarithm; n≥1 avoids the truncated n−1 issue.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every positive integer n and every real x > 0 with x ≠ 1, the n-th iterated derivative of y ↦ 1/log(y) at x equals (-1)^n / x^n times the sum, over indices i from 2 through n+1, of a_{n,i}/(log x)^i. Here a_{n,2}=(n-1)!, while for 3 ≤ i ≤ n+1, a_{n,i}=(i-1)!(n-1)! times the nested reciprocal sum of depth i-2, starting with an outer index from 1 to n-1 and recursively decreasing each upper bound by one; the Lean shift j=i-2 implements this using harm51 j (n-1).",
+     "note": "Theorem 2.1 states: For n∈N, (1/log x)^(n) = (-1)^n/x^n sum_{i=2}^{n+1} a_{n,i}/(log x)^i, with a_{n,2}=(n-1)! and the displayed nested-sum formula for n+1 ≥ i ≥ 3 (equations reciprocal=log=der=eq, a=n=0, and a=n=i=eq). The Lean index j=i-2, factorial (j+1)!=(i-1)!, and recursive harm51 correctly reproduce the printed nested sums and both coefficient cases. The restrictions x>0 and x≠1 only make the real logarithm and its reciprocal well-defined, and n>0 follows the paper's convention that N is the positive integers.",
+     "pair_key": "e614b9cde9ce704bccdce43dd650bb7d8de6ffa6bca72bcea1f4230430c65bc1"
+    }
    }
   },
   "A3635s14.claim_1": {

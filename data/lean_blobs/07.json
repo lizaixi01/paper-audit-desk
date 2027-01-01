@@ -52089,6 +52089,42 @@
     "errors": [
      "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "190099d49aa2f62da199b83f3acd95aa9bf7bf72286684b323f67f545451fb7a",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10903,
+      "at": "2026-12-31T22:34:10Z",
+      "verdict": "problem",
+      "readback": "For all positive m, n with n ≤ m, every real Δ with no sign or size restriction, every m×n matrix R and real B, if |x^T R y| ≤ B for all lattice points of mesh Δ/√m and Δ/√n in the respective unit balls, then |x'^T R y'| ≤ B/(1-Δ)^2 for every pair of vectors in the unit balls.",
+      "note": "Remark 4.1 uses the discretization lattice with mesh Δ/√n and the factor (1−Δ)^{−2}, within the paper's small positive mesh convention. This translation omits both Δ > 0 and Δ < 1. In particular, Lean evaluates the inverse of (1−Δ)^2 as 0 at Δ = 1, creating a division-by-zero junk value and a false strong conclusion, while Δ ≤ 0 or large positive Δ are also outside the discretization range. Thus the universally quantified Lean proposition is not the printed remark.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": true
+      }
+     },
+     "readback": "For positive integers m and n with n ≤ m, every m×n real matrix R, every real B, and every Δ with 0 < Δ < 1, if the bilinear form |x^T R y| is at most B whenever x ∈ R^m and y ∈ R^n lie in the unit Euclidean balls and have coordinates that are integral multiples of Δ/√m and Δ/√n respectively, then the same bilinear form is at most B/(1-Δ)^2 for every pair of real vectors in the two unit Euclidean balls.",
+     "note": "第二版与原文有出入，需复查两版。Remark 4.1 uses the discretization lattice with mesh Δ/√n and the factor (1−Δ)^{−2}, within the paper's small positive mesh convention. This translation omits both Δ > 0 and Δ < 1. In particular, Lean evaluates the inverse of (1−Δ)^2 as 0 at Δ = 1, creating a division-by-zero junk value and a false strong conclusion, while Δ ≤ 0 or large positive Δ are also outside the discretization range. Thus the universally quantified Lean proposition is not the printed remark.",
+     "pair_key": "190099d49aa2f62da199b83f3acd95aa9bf7bf72286684b323f67f545451fb7a"
+    }
    }
   },
   "A10903.claim_14": {
