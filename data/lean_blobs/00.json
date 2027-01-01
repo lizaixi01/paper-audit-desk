@@ -53928,11 +53928,88 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "54d20070a672f94eed907b195f1bbcd17a63b96ff97371eb0ebe4dd397c5a099",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-31T12:02:25Z",
+      "verdict": "ok",
+      "readback": "For any finite discounted MDP and stationary policies π' and π, defining V, Q and advantage under π and defining d^{π'} as the given discounted state distribution, Lean asserts that J(π')-J(π) equals 1/(1-γ) times the sum over states in d^{π'} and actions under π' of A^π(s,a).",
+      "note": "PDF p. 2, equation (1) is literally J(π')-J(π) = 1/(1-γ) E_{s∼d^{π'}, a∼π'}[A^π(s,a)]. The Lean statement constructs V^π, Q^π and A^π in the same discounted finite MDP and has exactly this equation.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For any finite discounted MDP and any two stationary-policy procedures P and Q, if v satisfies the Bellman residual equation under P, then the return of Q minus the return of P equals 1/(1-γ) times the expectation under Q's discounted state distribution and Q's actions of the Bellman residual using v.",
+     "note": "PDF p. 2, equation (1) reads J(π')-J(π) = 1/(1-γ) E_{s∼d^{π'},a∼π'}[A^π(s,a)]. The hypothesis that v solves P's Bellman equation makes v equal V^π and the residual expectation under Q equal the expected advantage, so the Lean formula is the same identity.",
+     "pair_key": "54d20070a672f94eed907b195f1bbcd17a63b96ff97371eb0ebe4dd397c5a099"
+    }
    }
   },
   "A10246.claim_12": {
    "original": "The bounds we have given so far are in terms of the TV-divergence between policies, but trust region methods constrain the KL-divergence between policies, so bounds that connect performance to the KL-divergence are desirable. We make the connection through Pinsker's inequality \\cite{Csiszar1981}: for arbitrary distributions $p,q$, the TV-divergence and KL-divergence are related by $D_{TV} (p||q) \\leq \\sqrt{D_{KL} (p||q) /2}$. Combining this with Jensen's inequality, we obtain \\begin{align} \\underset{s \\sim d^{\\pi}}{\\E}\\left[D_{TV}(\\pi'||\\pi)[s]\\right] &\\leq \\underset{s \\sim d^{\\pi}}{\\E}\\left[\\sqrt{\\frac{1}{2} D_{KL}(\\pi'||\\pi)[s]}\\right] \\nonumber \\\\ &\\leq \\sqrt{\\frac{1}{2}  \\underset{s \\sim d^{\\pi}}{\\E}\\left[D_{KL}(\\pi'||\\pi)[s]\\right]} \\label{tvkl} \\end{align}",
    "plain": "任意两策略，逐状态 KL 及平均值均允许正无穷。正占用状态出现新正旧零时两项 KL 比较值为顶元。0 log 0 取 0。用自然对数，先对每状态比较 TV 与 √(KL/2)，再比较平方根均值和均值平方根。平均 TV≤平均 √(KL/2)≤√(平均 KL/2)。以对数余项的二阶导非负证明标量界，再求和及用均方不等式。未将 Pinsker 作为假设。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10246,
+     "verdict": "ok",
+     "note": "PDF p. 4, equation (7) states E_{s∼d^π}[D_TV(π'||π)[s]] ≤ E_{s∼d^π}[sqrt(D_KL(π'||π)[s]/2)] ≤ sqrt(1/2 E_{s∼d^π}[D_KL(π'||π)[s]]). The Lean readback preserves both inequalities, and its support guard prevents the Lean log-zero convention from corrupting the KL sum.",
+     "readback": "For any two stationary policies in a finite discounted MDP, the d^P-average TV divergence is at most the d^P-average square root of half the statewise KL divergence, which is at most the square root of half the d^P-average KL divergence; if the candidate policy puts mass where a positive-weight base action has zero mass, the intermediate quantities are represented by top and the inequalities hold in the extended real order.",
+     "at": "2027-01-01T08:57:13Z",
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-30T14:54:49Z",
+      "verdict": "ok",
+      "readback": "In finite MDPs with valid distributions and 0≤γ<1, the expected TV divergence over d^π is no greater than the expectation over d^π of the square root of half the statewise KL divergence, and that expectation is no greater than the square root of half the expected KL divergence; all quantities live in extended nonnegative reals with infinite KL and infinite square roots represented by top.",
+      "note": "PDF p. 4, equation (7) gives the same TV-to-radical-KL and Jensen inequalities. The ENNReal formulation correctly preserves the case where KL is infinite and avoids the Lean Real.log-zero convention.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2027-01-01T08:57:13Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_12",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
