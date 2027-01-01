@@ -50774,7 +50774,7 @@
      "at": "2027-01-01T06:23:56Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 43s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 21s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "a1ec24e421fddbc005ce1036e586a57b79a26b7a9c0fcdfb511ebd1761016e0c",
@@ -50788,7 +50788,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 42s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51185,7 +51185,7 @@
      "at": "2027-01-01T08:47:31Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 524 peer: error code: 524"
     ],
     "mcp_stuck": {
      "key": "62c9b788166f4db2f6fe94d3745ccdc3301e1e876afb85d8563c89fec01aa858",
@@ -51304,6 +51304,21 @@
      "note": "The paper states on PDF p. 17 that transformation (3.2) \"simply replaces the weight function ... with the weight function {cp cq |S_X^{1/2} t|_p^{1+p}|S_Y^{1/2}s|_q^{1+q}}^{-1}.\" The Lean formula itself uses the correct transformed weight, but it also asserts |det(A) det(B)| * wtNew = wtNew for every pair of allowed square roots. No determinant multiplier appears in the printed sentence, and the asserted equality is false whenever |det(A) det(B)| ≠ 1, for example after multiplying one data matrix by a nonzero scalar other than ±1.",
      "pair_key": "f7f9f8d314f975d984f086d7f485d56ceb65bc154d1f50a9c2014277752e0149"
     }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "b4e46c32935d6444b51c02743106cd93687d328f1878ce429ab10419cbb27575",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "The first concludes `|A.det * B.det| * wtNew A B t s = wtNew A B t s`, under `1 < n`, `covRoot X A`, `covRoot Y B`, `A.det ≠ 0`, `B.det ≠ 0`, `t ≠ 0`, and `s ≠ 0`; the second has only `0 < n` and concludes `transformedWeight p q (sampleCov n p X) (sampleCov n q Y) t s = (cDim p * cDim q * euclidNorm p ((matrixSqrt p (sampleCov n p X)).mulVec t) ^ (1 + p) * euclidNorm q ((matrixSqrt q (sampleCov n q Y)).mulVec s) ^ (1 + q))⁻¹`. Thus the first imposes an extra determinant factor (forcing |det A det B| = 1 where the weight is positive) plus extra root, determinant, n, and nonzero-vector hypotheses. Their covariance definitions also differ: the first's ordered-pair `sampleM` has factor `1/(2*n*(n-1))` (divisor n−1), while the second's `sampleCov` divides by `n`.",
+      "why": "The printed text says the transformation 'simply replaces the weight function ... with the weight function {cp cq |S_X^{1/2} t|_p^{1+p} |S_Y^{1/2} s|_q^{1+q}}^{-1}', with no determinant multiplier and no n>1, nonzero-vector, or determinant hypotheses; the second statement directly reproduces that weight formula, whereas the first adds those conditions.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A10234.claim_48": {
@@ -51341,7 +51356,7 @@
      "at": "2027-01-01T08:48:14Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -51411,7 +51426,7 @@
      "at": "2027-01-01T07:20:41Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "a49376d1f6b6a9d000b98d00b50316be7332b02978b4330027fa73d88b4616fc",
@@ -51724,7 +51739,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 15s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51836,7 +51851,7 @@
      "at": "2027-01-01T06:53:52Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52943,6 +52958,9 @@
      "effort": "unknown"
     }
    }
+  },
+  "A10232s33.claim_1": {
+   "original": "Hence, h obeys the cone constraint (3.2) ‖h_{T₀ᶜ}‖_{ℓ₁} ≤ ‖h_{T₀}‖_{ℓ₁}. 2. Second, since ⟨z − r, X^j⟩ = ⟨X β̂ − Xβ, X^j⟩ = ⟨Xh, X^j⟩, it follows from the triangle inequality that (3.3) ‖X*Xh‖_{ℓ∞} ≤ 2λ_p."
   }
  }
 }
