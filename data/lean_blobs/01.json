@@ -52200,7 +52200,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 17s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52461,7 +52461,7 @@
      "at": "2027-01-01T13:46:23Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -52606,7 +52606,7 @@
      "at": "2027-01-01T12:12:55Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52763,7 +52763,7 @@
    "ai_second": {
     "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 22s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53638,6 +53638,33 @@
   "A10903.claim_18": {
    "original": "\\begin{remark}\nWith the above definitions,\n$\\Whm\\in \\Co((11/2)\\pi^2\\mu_0)$. \n\\end{remark}",
    "plain": "沿同一局部测地线，按终点速度表达式和初速度行界，保留每一侧的平方行界 (11/2)π²μ₀r。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10903,
+     "verdict": "problem",
+     "note": "第二版与原文有出入，需复查两版。Section 2 states: \"Notice that we can assume m≥n ... Throughout this paper, therefore, we will assume α≥1.\" Unlike the other translations and claim_18, this peer proposition quantifies over all positive m,n with no n≤m restriction, so its domain is strictly broader than the paper's standing convention, even though the local row-bound calculation is symmetric.",
+     "readback": "For pairs of geodesics satisfying the usual orthogonal-frame and tangent conditions, n≤m, positive μ, row bounds μ at the initial points, and row bounds 4μ at the endpoints, the terminal velocities Ĥ,Ẑ satisfy the row bound (11/2)π²μ for all rows.",
+     "at": "2027-01-01T16:08:19Z",
+     "pair": {
+      "issue": 11290,
+      "at": "2026-12-30T13:55:21Z",
+      "verdict": "problem",
+      "readback": "For any m,n,r>0 and two geodesic data sets with orthonormal frames, row bounds μ₀ at the initial factors and 4μ₀ at the endpoints, the terminal derivative matrices W₁,Z₁ have every row squared norm bounded by (11/2)π²μ₀r, without restricting m and n by m≥n.",
+      "note": "Section 2 states: \"Notice that we can assume m≥n ... Throughout this paper, therefore, we will assume α≥1.\" Unlike the other translations and claim_18, this peer proposition quantifies over all positive m,n with no n≤m restriction, so its domain is strictly broader than the paper's standing convention, even though the local row-bound calculation is symmetric.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

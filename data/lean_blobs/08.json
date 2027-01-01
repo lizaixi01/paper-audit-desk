@@ -52427,7 +52427,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 25s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52488,7 +52488,7 @@
      "at": "2027-01-01T14:29:51Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "70ba559f880fc55682e77ae1f3e2e06b8aba8b7d7b6a977894651bb4ddb7aadb",
@@ -52758,6 +52758,47 @@
   "A10232.claim_26": {
    "original": "Note that for each β obeying (1.16), |{i:|β_i|>σ}|≤(R/σ)^{1/s}.",
    "plain": "任意 (1.16) 的向量及正 σ。计数用严格大于，右端保留印出的指数 1/s。高于阈值的各项在排序置换下比较序位。高于噪声的坐标数至多为 (R/σ)^(1/s)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "ok",
+     "note": "The paper says, immediately after Theorem 1.3, that |{i : |β_i| > σ}| ≤ (R/σ)^(1/s) for each β obeying (1.16). The Lean proposition keeps the strict coordinate threshold, the non-strict cardinality bound, the sorted-decay definition, and the positivity of R, s and σ.",
+     "readback": "For every dimension p, vector x, positive R and σ, and exponent s with 0 < s ≤ 1 such that after a permutation the coordinates are nonincreasing and satisfy |x_(k)| ≤ R·k^(-1/s), the number of coordinates with |x_i| > σ is at most (R/σ)^(1/s).",
+     "at": "2027-01-01T16:08:19Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-30T15:08:50Z",
+      "verdict": "ok",
+      "readback": "For every positive dimension p, vector β, positive R, σ and s, with 0 < s ≤ 1 and a permutation ordering the absolute coordinates nonincreasingly and satisfying |β_(k)| ≤ R·k^(-1/s), the number of coordinates with |β_i| > σ is at most (R/σ)^(1/s).",
+      "note": "The printed statement on PDF p. 11 is |{i : |β_i| > σ}| ≤ (R/σ)^(1/s). This translation likewise uses strict excedance over σ and a non-strict upper bound, while the additional 0 < p condition only records the intended positive dimension.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2027-01-01T16:08:19Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_26",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -52829,8 +52870,44 @@
      "at": "2027-01-01T14:54:33Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "add55b4b3601389e8564bf3e1ac90b02606c6b560b053a8e8adbd8c80f7f85c9",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10232,
+      "at": "2027-01-01T10:35:21Z",
+      "verdict": "ok",
+      "readback": "Given unit columns, y = Xβ+z with |Xᵀz| ≤ λ, and a Dantzig minimizer β̂ among all vectors whose residual satisfies the same λ-bound, h = β̂−β obeys the cone inequality ||h outside {i : β_i ≠ 0}||₁ ≤ ||h inside that support||₁ and the coordinatewise slab bound |XᵀXh|_∞ ≤ 2λ.",
+      "note": "The displayed conditions directly reproduce (3.2) and (3.3) from PDF p. 16 using the support of β defined by β_i = 0. It also includes the model y = Xβ+z and the same λ-feasibility bound that makes the true β feasible.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "Suppose X has unit columns, β is supported on T, |Xᵀz| ≤ λ coordinatewise, and w is any Dantzig minimizer for y = Xβ+z under the same radius λ > 0. Then β is feasible, ||w||₁ ≤ ||β||₁, and h = w−β satisfies ||h on Tᶜ||₁ ≤ ||h on T||₁ and ||XᵀXh||_∞ ≤ 2λ.",
+     "note": "The paper derives (3.2), ||h_(T₀ᶜ)||₁ ≤ ||h_(T₀)||₁, and (3.3), ||X*Xh||_∞ ≤ 2λ_p, for T₀ = {i : β_i ≠ 0} and β̂ = β+h. The Lean proposition encodes the support condition by T and preserves both non-strict inequalities and the factor 2.",
+     "pair_key": "add55b4b3601389e8564bf3e1ac90b02606c6b560b053a8e8adbd8c80f7f85c9"
+    }
    }
   },
   "A10232.claim_54": {
@@ -52864,7 +52941,7 @@
      "at": "2027-01-01T13:05:14Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 10s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "9562c56458eff0cd7d6a74acc5f75e29464cd0baaa600d0fa5e69bcbd0febab0",
@@ -52940,11 +53017,11 @@
      "at": "2027-01-01T15:18:26Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 8s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "6fe1aa7960c2ccd80136bca0fc9aa68abc051c7154eb41487d2c19dac380c19e",
-     "at": "2027-01-01T11:26:52Z"
+     "at": "2027-01-01T15:40:49Z"
     }
    },
    "ai_pair": {
@@ -53021,10 +53098,10 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "5604e0febb3784ded5b77b49f563d3588149d1b1ac22d1f55240704c5ad00485",
-     "at": "2027-01-01T11:36:07Z"
+     "at": "2027-01-01T15:48:56Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 13s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "2bdd317144029040bea3dc988f45eb53b843e3eaf3ada8624f4b18692bb78894",
@@ -53088,7 +53165,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53112,7 +53189,7 @@
      "at": "2027-01-01T15:26:51Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53188,7 +53265,7 @@
      "at": "2027-01-01T14:01:30Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 7s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53295,7 +53372,7 @@
      "at": "2027-01-01T14:59:42Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -53369,7 +53446,7 @@
      "at": "2027-01-01T14:02:37Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -53512,7 +53589,7 @@
      "at": "2027-01-01T15:30:55Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -53536,7 +53613,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 18s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53574,7 +53651,7 @@
      "at": "2027-01-01T15:29:29Z"
     },
     "errors": [
-     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
@@ -53667,7 +53744,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53793,18 +53870,8 @@
     ]
    },
    "ai_equiv": {
-    "tries": 0,
-    "mcp_stuck": {
-     "key": "e2c8c593e968c22c49a55e3e4637d8910e24cee40ecb1bfa5ad97756b0d6bdd5",
-     "at": "2027-01-01T15:35:11Z"
-    },
-    "lsp_stuck": {
-     "key": "b358bffb7f81e3ff81b65d88052c2f80bf908bf99fe467319ae1146e178ec107",
-     "at": "2027-01-01T14:22:40Z"
-    },
-    "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
-    ]
+    "tries": 1,
+    "errors": []
    },
    "ai_pair": {
     "key": "e30116bd92a4b96cdc211e10b3a6891bd1963dc3deb0ca63a20baa61e987ca84",

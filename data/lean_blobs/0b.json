@@ -53645,7 +53645,7 @@
      "at": "2027-01-01T14:30:34Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 13s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -53848,7 +53848,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53914,7 +53914,7 @@
      "at": "2027-01-01T14:02:22Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -54126,7 +54126,7 @@
      "at": "2027-01-01T13:35:05Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 524 peer: error code: 524"
     ]
    },
    "ai_pair": {
@@ -54186,7 +54186,7 @@
      "at": "2027-01-01T13:35:35Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -54246,7 +54246,7 @@
      "at": "2027-01-01T14:17:36Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ]
    },
    "ai_pair": {
@@ -54869,6 +54869,47 @@
   "A10903.claim_16": {
    "original": "\\begin{remark}\\label{rem:IncoherenceBound}\nIf $\\Um\\in \\Co(\\mu_0)$ and $\\Xm\\in \\Co(4\\mu_0)$, then $(\\oW,\\oZ)\\in\\Co(10\\mu_0)$\nand $\\Wm = (W,Z)\\in\\Co(5\\pi^2\\mu_0/2)$.\n\\end{remark}",
    "plain": "取初始行平方界 μ₀r、终点 4μ₀r 的双因子局部测地线。L 的列按环境维数缩放，角在 [0,π/2]，非零方向与起点正交。起终点差行界为 10μ₀r，初速度行界为 (5π²/2)μ₀r。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10903,
+     "verdict": "ok",
+     "note": "Remark 7.2 says: \"If U_m∈Co(μ_0) and X_m∈Co(4μ_0), then (W̄,Z̄)∈Co(10μ_0) and W_m=(W,Z)∈Co(5π²μ_0/2).\" The Lean arc construction encodes the same geodesic endpoint and initial velocity, including the tangent constraint, and preserves every constant.",
+     "readback": "For every pair of geodesic data with row spaces of dimensions m and n, n≤m, positive μ, row bounds μ on U,V and 4μ on the endpoints X,Y, the endpoint displacement matrices X−U and Y−V satisfy row bounds 10μ while the tangent velocity matrices W=L diag(θ)Rᵀ and its counterpart satisfy row bounds (5π²/2)μ.",
+     "at": "2027-01-01T16:08:19Z",
+     "pair": {
+      "issue": 11289,
+      "at": "2026-12-30T13:52:22Z",
+      "verdict": "ok",
+      "readback": "Whenever two finite-dimensional row sets U,W,X and V,Z,Y arise from valid Grassmann geodesics, n≤m, and the row norms of U,V are bounded by μ₀r and those of X,Y by 4μ₀r, then X−U and Y−V have row norm squares bounded by 10μ₀r and W,Z have row norm squares bounded by (5π²/2)μ₀r.",
+      "note": "Remark 7.2 is represented with an explicit geodesic endpoint condition and tangent condition; the conclusions 10μ₀ and 5π²μ₀/2 match the printed constants. The representation permits nonnegative θ as in the printed SVD and the row-bound hypotheses occur in the same direction.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2027-01-01T16:08:19Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_16",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -55397,6 +55438,9 @@
   },
   "A10232s35.claim_1": {
    "original": "Suppose now that β_{T₀} were feasible. Then we would have ‖β̂‖_{ℓ₁} ≤ ‖β_{T₀}‖_{ℓ₁}; writing β̂ = β_{T₀} + h, the same analysis as that of Theorem 1.1—and outlined above—would give ‖β̂ − β_{T₀}‖²_{ℓ₂} = O(log p) · |T₀| · σ². From ‖β̂ − β‖²_{ℓ₂} ≤ 2‖β̂ − β_{T₀}‖²_{ℓ₂} + 2‖β − β_{T₀}‖²_{ℓ₂}, one would get ‖β̂ − β‖²_{ℓ₂} = O(log p) · |T₀| · σ² + 2 ∑_{i : |β_i| < σ} β_i²."
+  },
+  "A10265s24.claim_1": {
+   "original": "To describe the initial conditions, we suppose that there are $N_l$ orthogonal matrices $R_l$ that diagonalize the starting weight matrices, that is, $R_{l+1}^TW_l(0)R_l = D_l$ for all $l$, with the special case that $R_1= \\rs$ and $R_{N_l} = \\ls$. This requirement essentially demands that the output singular vectors of layer $l$ be the input singular vectors of the next layer $l+1$, so that a change in mode strength at any layer propagates to the output without mixing into other modes. We note that this formulation does not restrict hidden layer size; each hidden layer can be of a different size, and may be undercomplete or overcomplete. Making the change of variables $W_l = R_{l+1} \\overline W_l R_{l}^T$ along with the assumption that $\\si = I$ leads to a set of decoupled connectivity modes that evolve independently of each other.   In analogy to the simplification occurring in the three layer network from \\eqref{wb_avg} to \\eqref{ab_dyn}, each connectivity mode in the $N_l$ layered network can be described by $N_l-1$ scalars $a^1,\\dots,a^{N_l-1}$, whose dynamics obeys gradient descent on the energy function (the analog of \\eqref{ab_2en}), \\beq E(a_1,\\cdots,a_{N_l-1})=\\frac{1}{2\\tau}\\left(s-\\prod_{i=1}^{N_l-1} a_i\\right)^2. \\eeq"
   }
  }
 }
