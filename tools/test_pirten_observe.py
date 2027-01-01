@@ -120,6 +120,31 @@ class ObserveQueue(unittest.TestCase):
             self.assertEqual(desk.sweep(None, lane='slow')['results'], [])
         self.assertEqual(eq.call_count, 1)
 
+    def test_recovery_only_for_own_one_time_observation(self):
+        approval = os.environ['PIRTEN_ENABLED'].replace('observe-coding:', 'observe-recovery:')
+        q = dict(json.loads(os.environ['PIRTEN_QUALITY']), passed=1, judged=57, cap=1, trial=approval)
+        os.environ.update(PIRTEN_ENABLED=approval, PIRTEN_QUALITY=json.dumps(q),
+                          PIRTEN_TRIAL='1', PIRTEN_RECOVERY='1')
+        self.assertEqual(pirten.dispatch_mode(), 'observe')
+        for change in [dict(PIRTEN_OBSERVE_ONLY='0'), dict(PIRTEN_TRIAL='0'),
+                       dict(PIRTEN_SLOTS='2'), dict(GITHUB_RUN_ATTEMPT='2'),
+                       dict(GITHUB_ACTOR='someone'), dict(PIRTEN_RECOVERY='0'),
+                       dict(PIRTEN_ENABLED='project'), dict(PIRTEN_RECOVERY='true'),
+                       dict(PIRTEN_PROJECT='equiv:2401.00007:v2'),
+                       dict(PIRTEN_PROJECT=os.environ['PIRTEN_PROJECT'] + ',equiv:2401.00003:v1')]:
+            with self.subTest(change=change), patch.dict(os.environ, change):
+                self.assertEqual(pirten.dispatch_mode(), '')
+        for change in [dict(clean=False), dict(previous=0), dict(cap=2), dict(window=50),
+                       dict(checked=0), dict(pending=1), dict(run=125), dict(passed=0),
+                       dict(passed=21, judged=23), dict(trial=approval+'1')]:
+            with self.subTest(change=change), patch.dict(os.environ, PIRTEN_QUALITY=json.dumps(dict(q, **change))):
+                self.assertEqual(pirten.dispatch_mode(), '')
+        normal = approval.replace('observe-recovery:', 'observe-coding:')
+        for flag in ['0', '1']:
+            with patch.dict(os.environ, PIRTEN_ENABLED=normal, PIRTEN_RECOVERY=flag,
+                            PIRTEN_QUALITY=json.dumps(dict(q, trial=normal))):
+                self.assertEqual(pirten.dispatch_mode(), '')
+
     def test_workflow_verifies_the_same_coding_key_before_observing(self):
         raw = (Path(__file__).resolve().parents[1] / '.github/workflows/desk-ai-slow.yml').read_text()
         self.assertIn('PIRTEN_OBSERVE_ONLY:', raw)
@@ -130,14 +155,22 @@ class ObserveQueue(unittest.TestCase):
         self.assertIn("format('observe-coding:{0}:{1}:{2}'", raw)
         gate = raw.split('id: pirten_binding', 1)[1].split('      - ', 1)[0]
         self.assertIn("if: steps.pirten_gate.outputs.mode == 'observe'", gate)
-        self.assertIn('PIRTEN_CODING_KEY: ${{ secrets.PIRTEN_CODING_KEY }}', gate)
-        self.assertIn('PIRTEN_CODING_CHECK: ${{ secrets.PIRTEN_CODING_CHECK }}', gate)
+        key = "secrets[inputs.pirten_recovery && 'PIRTEN_API_KEY' || 'PIRTEN_CODING_KEY']"
+        mask = "secrets[inputs.pirten_recovery && 'PIRTEN_RECOVERY_CHECK' || 'PIRTEN_CODING_CHECK']"
+        self.assertIn('PIRTEN_CODING_KEY: ${{ ' + key + ' }}', gate)
+        self.assertIn('PIRTEN_CODING_CHECK: ${{ ' + mask + ' }}', gate)
+        self.assertEqual(raw.count(key), 2)
+        self.assertEqual(raw.count(mask), 1)
+        self.assertEqual(raw.count("PIRTEN_RECOVERY: ${{ inputs.pirten_recovery && '1' || '0' }}"), 2)
+        self.assertIn("!inputs.pirten_trial && !inputs.pirten_recovery", raw)
+        self.assertIn("inputs.pirten_recovery && inputs.pirten_trial && vars.PIRTEN_ENABLED == format('observe-recovery:", raw)
+        self.assertNotIn('PIRTEN_RECOVERY_CHECK', raw.split('      - name: sweep', 1)[1])
         self.assertIn('python3 -I tools/pirten_binding.py', gate)
         self.assertNotIn('continue-on-error', gate)
         self.assertLess(raw.index('id: pirten_binding'), raw.index('Install Codex for Pirten'))
         sweep = raw.split('PIRTEN_API_KEY: >-', 1)[1].split('PIRTEN_OBSERVE_ONLY:', 1)[0]
         self.assertIn("steps.pirten_gate.outputs.mode == 'observe' && steps.pirten_binding.outcome == 'success'", sweep)
-        self.assertIn("&& secrets.PIRTEN_CODING_KEY || ''", sweep)
+        self.assertIn("&& " + key + " || '' }}", sweep)
         self.assertNotIn('PIRTEN_CODING_CHECK', raw.split('      - name: sweep', 1)[1])
         for key in ('STEP_API_KEY','FREE_API_KEY','BACKUP_API_KEY'):
             self.assertIn('!inputs.pirten_observe && secrets.'+key, raw)

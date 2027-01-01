@@ -210,6 +210,10 @@ def dispatch_mode():
         return ''
     enabled = env.get('PIRTEN_ENABLED')
     trial = env.get('PIRTEN_TRIAL', '0')
+    recovery = env.get('PIRTEN_RECOVERY', '0')
+    if recovery not in ('0', '1') or (recovery == '1' and trial != '1'):
+        return ''
+    prefix = 'observe-recovery' if recovery == '1' else 'observe-coding'
     if trial not in ('0', '1') or (trial == '1' and (
             env.get('PIRTEN_OBSERVE_ONLY') != '1' or env.get('PIRTEN_SLOTS') != '1'
             or len(projects) != 1 or not enabled)):
@@ -221,7 +225,8 @@ def dispatch_mode():
     run = env.get('GITHUB_RUN_NUMBER', '')
     sha = env.get('GITHUB_SHA', '')
     count = len(projects)
-    budget = pirten_quality.plan(env.get('PIRTEN_QUALITY'), run, trial=enabled if trial == '1' else None)
+    budget = pirten_quality.plan(env.get('PIRTEN_QUALITY'), run, trial=enabled if trial == '1' else None,
+                                 recovery=recovery == '1')
     if (count not in pirten_quality.STAGES or count != slots()
             or env.get('PIRTEN_SLOTS', '1') not in {str(n) for n in pirten_quality.STAGES}
             or count > budget['limit']):
@@ -231,7 +236,7 @@ def dispatch_mode():
             and re.fullmatch(r'[1-9][0-9]*', run) and re.fullmatch(r'[0-9a-f]{40}', sha)
             and env.get('PIRTEN_CHECKOUT') == sha
             and all(re.fullmatch(pirten_quality.PROJECT, item) for item in project.split(','))
-            and enabled == f'observe-coding:{run}:{sha}:{project}'):
+            and enabled == f'{prefix}:{run}:{sha}:{project}'):
         return 'observe'
     return ''
 
