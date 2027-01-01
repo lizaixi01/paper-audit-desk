@@ -28527,6 +28527,22 @@
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 28s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
+   "ai_differ": {
+    "tries": 0,
+    "again": true,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "11ad894122d60b9afa4f11aa49ea4853eeb6400b2f00461f15365d21e20360c5",
+     "vote": {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "Besides the extra bit/firstBit/lambda conjuncts, the decisive difference is `Audit.A3722.claim_15`'s `J 10 = shiftInterval (J (2 ^ 1)) (2 ^ 14)` (and similarly `J 15 = shiftInterval (J (2 ^ 0)) ...`) versus `Audit.A3722s15.claim_1`'s `JEight 10 = shiftInterval (Jpow 1) (2 ^ 14)` (and corresponding `JEight 15`). In the first, `J s` comes from `ia2Step 6`, whose recursive step uses `shift := 3 * 2 ^ (4 * r + 2)`; in the second, `JEight s` is defined by `shiftInterval (Jpow (firstBitEight s)) (2 ^ (4 * firstBitEight s + 6) * lambdaEight s)`, with coefficient 1 instead of 3.",
+      "why": "Printed IA 2 says `J_{u}=J_{j}+3\\cdot 2^{4\\times (t-3)+2}=J_j+3\\cdot2^{4t-10}`, while printed Example 2 says `J_s=J_{2^1}+2^{14}` and `J_s=J_{2^0}+2^6+2^{10}+2^{14}`; the first statement keeps both as printed (and is therefore false when `J_s` is taken from IA 2), whereas the second replaces `J_s` by `JEight` built from the missing-3 formula and so ignores the printed definition.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
+   },
    "ai_equiv": {
     "tries": 3,
     "mcp_stuck": {
@@ -51481,10 +51497,10 @@
     },
     "lsp_stuck": {
      "key": "6e6780ab956c8f884808e97a62b555d951eff39df87a44d54157705c2fb9e60b",
-     "at": "2027-01-01T13:46:16Z"
+     "at": "2027-01-01T17:59:05Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
