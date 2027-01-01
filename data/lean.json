@@ -111469,7 +111469,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
    }
   },
   "A9818": {
@@ -111701,7 +111701,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A9827": {
@@ -114789,7 +114789,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 34s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "已到本轮时长上限"
    }
   },
   "A10056s2": {
@@ -115424,7 +115424,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 1,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 34s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -115666,7 +115666,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 34s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -127094,7 +127094,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 25s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A10246s1": {
@@ -864778,8 +864778,32 @@
    "label": "Lemma 1 (PDF p. 3)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "ok",
+     "at": "2027-01-01T15:17:53Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-28T17:20:27Z",
+      "verdict": "ok",
+      "readback": "In its own module, claim_1 says the same: for d>0, 0<α<2, x∈R^d, the shell integral of (1−cos⟨t,x⟩)/‖t‖^(d+α) converges as ε→0+ to C(d,α)‖x‖^α with C(d,α) as printed.",
+      "note": "Paper source PDF p. 3, Lemma 1 and its displayed C(d,α) are reproduced faithfully. The inner-product order is immaterial because the real inner product is symmetric, and the shell excludes the origin for every ε>0.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10234s1.claim_1",
@@ -864791,7 +864815,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2027-01-01T15:17:53Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_1"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -864805,7 +864836,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "frozen_at": "2027-01-01T15:17:53Z"
   },
   "A10234.claim_2": {
    "id": "A10234.claim_2",
@@ -865196,8 +865228,32 @@
    "label": "Theorem 7 (PDF p. 18)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "ok",
+     "at": "2027-01-01T15:17:53Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-28T17:20:27Z",
+      "verdict": "ok",
+      "readback": "In its own module, claim_1 defines the standard-normal distance covariance squared by the double integral of the characteristic gap squared, defines R² using its ratio to the distance variance, and asserts for −1≤ρ≤1 that R≤|ρ|, gives the same rational formula for R², and identifies both the infimum of R/|ρ| for ρ≠0 and its limit at zero with 1/(2√(1+π/3−√3)).",
+      "note": "This agrees with PDF p. 18, Theorem 7, including the exclusion of ρ=0 from the quotient and the restriction to the legitimate correlation range. The extra conditional in the definition of R² merely implements the familiar zero-denominator convention, and the denominator is actually positive here.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10234s10.claim_1",
@@ -865223,7 +865279,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "frozen_at": "2027-01-01T15:17:53Z"
   },
   "A10234.claim_15": {
    "id": "A10234.claim_15",
@@ -865259,6 +865316,9 @@
      "key": "6fe1aa7960c2ccd80136bca0fc9aa68abc051c7154eb41487d2c19dac380c19e",
      "at": "2027-01-01T11:26:52Z"
     }
+   },
+   "ai_pair": {
+    "key": "f88e7b42681f941874ad012d3533bb989a8b002daa878fe0989b9b5645797517"
    }
   },
   "A10234.claim_16": {
@@ -865269,8 +865329,32 @@
    "label": "§2.1 integrable weight and rescaling (PDF p. 3)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "problem",
+     "at": "2027-01-01T15:17:53Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-28T17:20:27Z",
+      "verdict": "problem",
+      "readback": "In its own module, claim_1 says that for every scalar joint probability law ν with finite coordinate second moments and every positive integrable w, the ratio of V²(εX,εY;w) to √(V²(εX;w)V²(εY;w)) tends as ε→0+ to Cov(X,Y)²/(VarX·VarY), with no requirement that either variance be nonzero.",
+      "note": "PDF p. 3 gives the limiting assertion and immediately adds “Thus for integrable w, if ρ=0, then R_w can be arbitrarily close to zero even if X and Y are dependent”; this second assertion is absent here. Moreover, because zero-variance laws are admitted, both the Lean denominator and pearsonRhoSq can be zero, silently invoking Real division 0/0=0 rather than the nonzero-denominator domain implicit in the printed ratio.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10234s16.claim_1",
@@ -865304,7 +865388,8 @@
      "key": "bd9525534ca888d18d0c945b39b18510c64d759c7c3178fff43ea225a9526219",
      "at": "2026-12-30T06:11:17Z"
     }
-   }
+   },
+   "notified": "2027-01-01T15:17:53Z"
   },
   "A10234.claim_17": {
    "id": "A10234.claim_17",
@@ -865314,8 +865399,32 @@
    "label": "(2.3) (PDF p. 4)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "ok",
+     "at": "2027-01-01T15:17:53Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-28T17:20:27Z",
+      "verdict": "ok",
+      "readback": "In its own module, claim_1 states for every d>0 both the tautological identification c(d)=C(d,1) and the explicit equality C(d,1)=π^((1+d)/2)/Γ((1+d)/2).",
+      "note": "The printed identity is PDF p. 4, (2.3): “c_d = C(d,1) = π^((1+d)/2)/Γ((1+d)/2).” The extra conjunct c(d)=C(d,1) merely repeats the definition c(d):=C(d,1) and does not alter the statement.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10234s17.claim_1",
@@ -865327,7 +865436,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2027-01-01T15:17:53Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_17"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -865341,7 +865457,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "frozen_at": "2027-01-01T15:17:53Z"
   },
   "A10234.claim_18": {
    "id": "A10234.claim_18",
@@ -865351,8 +865468,32 @@
    "label": "(2.5) (PDF p. 4)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "ok",
+     "at": "2027-01-01T15:17:53Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-29T08:36:16Z",
+      "verdict": "ok",
+      "readback": "In its own module, claim_1 considers a joint probability law on R^p×R^q with finite E(‖X‖+‖Y‖) and asserts, using nonnegative extended-real integrals, that the weighted joint characteristic integral is at most the product of the two marginal weighted integrals, which is the product of expected cosine-kernel integrals, which in turn equals the product of expected pairwise Euclidean distances and is finite.",
+      "note": "This is the same chain as PDF p. 4, (2.5), including the inequality direction and final finiteness. The ENNReal formulation safely handles the singular weight at t=0 or s=0; those sets have Lebesgue measure zero, and 0·∞ is interpreted as 0 as required for the numerator there.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10234s18.claim_1",
@@ -865364,7 +865505,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2027-01-01T15:17:53Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_18"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -865378,7 +865526,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "frozen_at": "2027-01-01T15:17:53Z"
   },
   "A10234.claim_19": {
    "id": "A10234.claim_19",
@@ -884117,7 +884266,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -884146,7 +884295,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -884204,7 +884353,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -886354,7 +886503,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -907261,14 +907410,14 @@
    "lean_blobs/02.json": "5373e33afafed949e31743e0d7ab1565b063abe4efe12cb1bf169120a42f38c2",
    "lean_blobs/03.json": "a483e5ceba58a836fd9306df0d924eaf158a369e9bb84e24e02bc4535e8d045f",
    "lean_blobs/04.json": "906941261c2ef0907b1da2e2d2403ba1bc80be68268bd7f3b36894420059fe9c",
-   "lean_blobs/05.json": "991122bce8f8362bc6b01e6f43c60cab678af14552b4a2c7e204a0b73b411208",
+   "lean_blobs/05.json": "77fabcb301814b7e6091e4a88c2ba34a819e1ec65c52c0de0aa4e24bf669f4f2",
    "lean_blobs/06.json": "f13f1bd2a76f39b7c262d89c6bee89c147a93b24587381dab2e401ead745ed42",
    "lean_blobs/07.json": "ea470d6b19045eb04be106e7d7c13badaa72c814fa5ef5681fc36561f1942915",
-   "lean_blobs/08.json": "58cc31b0e9ab3eff1ec7343f10ca3b3bf10f60c741cd6e7ec7da5b136d1dce11",
-   "lean_blobs/09.json": "97825ccd2320f5f7439490f9b2ffc5b3a0bbd8fba13bda1dfc942431f525472c",
+   "lean_blobs/08.json": "8456788c503b572affece6397f93067f441688087ee5737b159c41dc9609143c",
+   "lean_blobs/09.json": "5dbf6502c340545c9859e89f05d332a0d4d6301c6e38002e479e925362bc13d2",
    "lean_blobs/0a.json": "b3157c2b233ceee3301d98762899a84c8c87c6eb61265b2c9843aff98a349837",
-   "lean_blobs/0b.json": "6479e416f35211f17a62205e05ca121af0c1afa75b32a672799c3a4e42210ab1",
-   "lean_blobs/0c.json": "53b0382957314a1446db995066c74f711925e26c82c560bbc05abfdf4516e793",
+   "lean_blobs/0b.json": "eb4f683f748ef93f86658a71287f625968a8b1a37f88ea04dc0aab435fe437cd",
+   "lean_blobs/0c.json": "04fa3962c3418685a2ec62897bca26a14c5aa3b9922e4e30eee4572911609b1b",
    "lean_blobs/0d.json": "039469199aaf2d17e669325f1f8f313938fd4f4ae99110a08eb6174a815e63fb",
    "lean_blobs/0e.json": "db6926418b51c3c2800e0cedf2688a0c089a78b68366d521155e07756ef4677f",
    "lean_blobs/0f.json": "b0012e6ce4393f2e348e6dae5e2ac6b35075c3f021935dbed58956b5f4611ca5"

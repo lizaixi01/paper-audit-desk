@@ -54015,6 +54015,47 @@
   "A10234.claim_18": {
    "original": "If E(|X|_p + |Y|_q) < ∞, … ∫ |f_{X,Y}(t,s) − f_X(t)f_Y(s)|² dω ≤ ∫ (1−|f_X(t)|²)/(c_p|t|_p^{1+p}) dt ∫ (1−|f_Y(s)|²)/(c_q|s|_q^{1+q}) ds = E[∫ (1−cos⟨t,X−X′⟩)/(c_p|t|_p^{1+p}) dt] · E[∫ (1−cos⟨s,Y−Y′⟩)/(c_q|s|_q^{1+q}) ds] = E|X−X′|_p E|Y−Y′|_q < ∞.",
    "plain": "任意正维有限一阶矩 X,Y 及各自的独立副本。不加同一对中 X 与 Y 独立或二阶矩条件。powerD 是原权下联合差模平方，mg 是每边 1−模平方乘单边权，meanH 先取频域积分，meanD 取副本距离期望。联合积分可积且由两边积分之积控制，后者等于余弦积分期望之积并等于有限距离期望之积。用中心化相位的二阶矩和 Cauchy–Schwarz，换序前验证可积，允许退化分布。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "ok",
+     "note": "PDF p. 4, chain (2.5) bounds the characteristic integral by the product of the two marginal integrals and evaluates it as E|X−X′|_p E|Y−Y′|_q<∞. The Lean reproduces the inequality, the intermediate cosine-integral identity, and the final distance expectations, with finite first moments as the hypothesis.",
+     "readback": "For positive p,q and any probability-space-valued random vectors X,Y with finite first moments, the Lean asserts integrability of the weighted joint characteristic-gap squared, of the two marginal weighted characteristic quantities and of both pairwise norm distances; it further gives V²(X,Y)≤[∫(1−|f_X|²)dω_X][∫(1−|f_Y|²)dω_Y]=E|X−X′|E|Y−Y′|, with the expectation-product equality written through the cos integrals.",
+     "at": "2027-01-01T15:17:53Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-29T08:36:16Z",
+      "verdict": "ok",
+      "readback": "In its own module, claim_1 considers a joint probability law on R^p×R^q with finite E(‖X‖+‖Y‖) and asserts, using nonnegative extended-real integrals, that the weighted joint characteristic integral is at most the product of the two marginal weighted integrals, which is the product of expected cosine-kernel integrals, which in turn equals the product of expected pairwise Euclidean distances and is finite.",
+      "note": "This is the same chain as PDF p. 4, (2.5), including the inequality direction and final finiteness. The ENNReal formulation safely handles the singular weight at t=0 or s=0; those sets have Lebesgue measure zero, and 0·∞ is interpreted as 0 as required for the numerator there.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2027-01-01T15:17:53Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_18",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

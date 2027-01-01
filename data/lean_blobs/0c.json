@@ -54159,6 +54159,33 @@
   "A10234.claim_10": {
    "original": "If X and Y are standard normal, with correlation ρ = ρ(X,Y), then (i) R(X,Y) ≤ |ρ|, (ii) R²(X,Y) = (ρ arcsin ρ + √(1−ρ²) − ρ arcsin ρ/2 − √(4−ρ²) + 1)/(1+π/3−√3), (iii) inf_{ρ≠0} R(X,Y)/|ρ| = lim_{ρ→0} R(X,Y)/|ρ| = 1/(2(1+π/3−√3)^{1/2}) ≅ 0.89066.",
    "plain": "第 4 节二元联合标准正态族的每个相关参数 ρ。−1≤ρ≤1，商的下确界排除 0，极限取两侧。bivarF 按第 18 页联合与边际特征函数之差平方除以 t²s²，R²=F(ρ)/F(1)。R 不超过 ρ 的绝对值，R² 等于原反正弦根式之和除以 K=1+π/3−√3，商的下确界和极限均为 1/(2√K)。按第 19 页取反正弦的自变量 ρ/2，0.89066 为印刷近似，未宣称精确相等。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "ok",
+     "note": "PDF p. 18, Theorem 7 gives R≤|ρ|, the displayed formula for R², and the infimum/limit constant 1/[2(1+π/3−√3)^(1/2)]. The Lean records the necessary finiteness of the defining integral and uses the correct numerator √(1−ρ²), −ρ arcsin(ρ/2), and √(4−ρ²).",
+     "readback": "Writing F(r) for the integral of the squared characteristic-function difference of standard bivariate-normal variables of correlation r divided by t²s², the Lean asserts integrability and positivity of the denominator, R=√(F(r)/F(1))≤|r|, the stated closed formula for R², and that the infimum of R/|r| over nonzero |r|≤1 equals 1/(2√(1+π/3−√3)) and is also its two-sided limiting value at 0.",
+     "at": "2027-01-01T15:17:53Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-28T17:20:27Z",
+      "verdict": "ok",
+      "readback": "In its own module, claim_1 defines the standard-normal distance covariance squared by the double integral of the characteristic gap squared, defines R² using its ratio to the distance variance, and asserts for −1≤ρ≤1 that R≤|ρ|, gives the same rational formula for R², and identifies both the infimum of R/|ρ| for ρ≠0 and its limit at zero with 1/(2√(1+π/3−√3)).",
+      "note": "This agrees with PDF p. 18, Theorem 7, including the exclusion of ρ=0 from the quotient and the restriction to the legitimate correlation range. The extra conditional in the definition of R² merely implements the familiar zero-denominator convention, and the denominator is actually positive here.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [
