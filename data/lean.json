@@ -111469,7 +111469,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A9818": {
@@ -111701,7 +111701,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "已到本轮时长上限"
    }
   },
   "A9827": {
@@ -114789,7 +114789,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A10056s2": {
@@ -115423,7 +115423,8 @@
    "package": true,
    "review_first": true,
    "ai_review": {
-    "tries": 0
+    "tries": 0,
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -123951,7 +123952,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 17s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -127177,7 +127178,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
    }
   },
   "A10246s1": {
@@ -865930,6 +865931,9 @@
    "ai_second": {
     "tries": 1,
     "source_recovered": true
+   },
+   "ai_pair": {
+    "key": "95d811a4e80f2c1dbc661aa0fe3c7bdfc90d0f9bcaab0cb1121ce0c428ef0041"
    }
   },
   "A10234.claim_44": {
@@ -866007,6 +866011,9 @@
      "key": "6898fc4200494a884c9a4034f4d1633805960527dde91e432b9a5ae1d9965bbe",
      "at": "2027-01-01T09:57:15Z"
     }
+   },
+   "ai_pair": {
+    "key": "2561ec8e6445759f22542ea2a7b964b8494a142abb0d21fe89a944ec702bd527"
    }
   },
   "A10234.claim_46": {
@@ -872703,8 +872710,32 @@
    "label": "Partial derivative (28) (PDF p. 17)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "problem",
+     "at": "2027-01-01T11:16:24Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-30T13:49:07Z",
+      "verdict": "ok",
+      "readback": "For every N_l ≥ 2, learning rate λ > 0, s ≥ 0, vector a indexed by Fin(N_l − 1), and coordinate i, with τ = 1/λ, the derivative at a_i after replacing coordinate i by a scalar of (1/(2τ))(s − ∏a_k) equals −(1/τ)(s − ∏a_k) times the product over all coordinates other than i.",
+      "note": "The paper states (28) as “∂E/∂a_i = −(1/τ)(s − ∏_{k=1}^{N_l−1}a_k)(∏_{k≠i}^{N_l−1}a_k)”, with E printed as (1/(2τ))(s − ∏a_k). This peer formulation keeps that unsquared energy and uses the paper’s τ = 1/λ convention. It includes the one-coordinate N_l = 2 case and allows s = 0, matching the singular-value convention.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10265s54.claim_1",
@@ -872729,7 +872760,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "notified": "2027-01-01T11:16:24Z"
   },
   "A10265.claim_55": {
    "id": "A10265.claim_55",
@@ -872764,6 +872796,9 @@
      "key": "5416e0f75fcb7cfc2c49bd54ef3d1bb13cec9a207efebbf30b5a1ab52f3ad5e0",
      "at": "2027-01-01T06:55:53Z"
     }
+   },
+   "ai_pair": {
+    "key": "b74cf5392a4d2a9ca38f5e0b48fdf8167c616d572bd730c2e41e2c1154712ba4"
    }
   },
   "A10265.claim_56": {
@@ -906394,10 +906429,10 @@
    "lean_archive.json": "a1e437a394cc925ab4b74f5b41e58d15fc392f83d4709b2db50b6029d93b479b",
    "lean_blobs/00.json": "e4be6949d7afd3655ba493903cc77cdcca44d31e5c4210afa5f485fb523b68ac",
    "lean_blobs/01.json": "178380c9896b43838befe9127f18fd0529086bd4603dc2e7bc0551d5fe3abf80",
-   "lean_blobs/02.json": "7e901705083b4f50b67b8a0cf29b45e4b8c3cd81f88a54c8ec78fa76a08ba7fd",
+   "lean_blobs/02.json": "24bb571bd1b3b8f33dcd7be5b81d94dd3b9aa1103f58ecd17c2c53ce6bf61438",
    "lean_blobs/03.json": "6b2158c0a1fc9606d6a5f77edf256f188da27afdd10e7e4b78e2ae763e7ff74d",
    "lean_blobs/04.json": "3b56b39c5414ebc5fafc311aedf132de00bf17b484b8e5097c8b7f87b9063a8c",
-   "lean_blobs/05.json": "869032db70e1dd49c0c501bffa77c8665089840286a2c0395251c3cb50242d6d",
+   "lean_blobs/05.json": "86baa01982e39dd6894693572a626485c4b9bcebc8e9c0dfb145b19a8d824677",
    "lean_blobs/06.json": "f10d197e43dd9b9fa55050d2e31df3e3f1ddba185048ae8f2e441850f2ec8f7f",
    "lean_blobs/07.json": "f0687059083943f48b5fd5a13785b0049e7f4a72fe96e6127a756de4630139f2",
    "lean_blobs/08.json": "657a772dda466fc9760e50df86a14af8a6d959a349e0b2104802e20274aae152",
@@ -906406,7 +906441,7 @@
    "lean_blobs/0b.json": "6689b0a88b7a7997166941f77d4ec4b3f88e83a24337702924031aa1349dc797",
    "lean_blobs/0c.json": "ba0aedad531a47916e7450788519d2e2a25972812317630962572ddad846a42d",
    "lean_blobs/0d.json": "64a6661f3fe003e14995dbe14122ebd92708978609b38ac2c706aa13714edb03",
-   "lean_blobs/0e.json": "9f90dd0b20a4f16ac7898bf56bac542d3aa55c1ee191c03258e0f2bb8a5bafd6",
+   "lean_blobs/0e.json": "88b41eb4299960915fd26c1d35ead2c192709385ef3642ae6adc27cc04ed5203",
    "lean_blobs/0f.json": "075e5e2c6b653abdae12b0d4b95845615fde21648780f1036c74287949bd6a3c"
   }
  }

@@ -56402,6 +56402,33 @@
   "A10265.claim_54": {
    "original": "Hence for each $a_i$ we have \\beq \\frac{\\partial E}{\\partial a_i} = -\\frac{1}{\\tau}\\left(s - \\prod_{k=1}^{N_l-1}a_k\\right)\\left( \\prod_{k\\neq i}^{N_l-1}a_k\\right) \\equiv f(a_i) \\eeq",
    "plain": "任意 n≥2、权重向量与正 τ、s。所有坐标 i，求 (27) 的一阶偏导。P 为全乘积，Pᵢ 为去 i 乘积。式 (28) 写作 −(s−P)Pᵢ/τ。两权重及 τ、s 全为 1 时两侧为 −1/2 与 0。正文的平方能量会给出 (28)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "problem",
+     "note": "The paper says “Hence for each a_i we have ∂E/∂a_i = −(1/τ)(s − ∏_{k=1}^{N_l−1}a_k)(∏_{k≠i}^{N_l−1}a_k)”, after printing E without a square as (1/(2τ))(s − ∏a_k). The Lean retains that unsquared printed energy rather than silently correcting it. However, it excludes the single-coordinate case N_l = 2 by requiring n ≥ 2, and it excludes zero-strength modes by requiring s > 0 rather than the nonnegative singular-value convention.",
+     "readback": "For every natural n ≥ 2, every vector a ∈ ℝ^n, every τ > 0 and s > 0, and every coordinate i, the derivative at a_i of t ↦ (s − ∏_j a_j with coordinate i replaced by t)/(2τ) equals −(1/τ)(s − ∏_j a_j) times the product of all coordinates other than i.",
+     "at": "2027-01-01T11:16:24Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-30T13:49:07Z",
+      "verdict": "ok",
+      "readback": "For every N_l ≥ 2, learning rate λ > 0, s ≥ 0, vector a indexed by Fin(N_l − 1), and coordinate i, with τ = 1/λ, the derivative at a_i after replacing coordinate i by a scalar of (1/(2τ))(s − ∏a_k) equals −(1/τ)(s − ∏a_k) times the product over all coordinates other than i.",
+      "note": "The paper states (28) as “∂E/∂a_i = −(1/τ)(s − ∏_{k=1}^{N_l−1}a_k)(∏_{k≠i}^{N_l−1}a_k)”, with E printed as (1/(2τ))(s − ∏a_k). This peer formulation keeps that unsquared energy and uses the paper’s τ = 1/λ convention. It includes the one-coordinate N_l = 2 case and allows s = 0, matching the singular-value convention.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",

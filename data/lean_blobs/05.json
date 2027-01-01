@@ -51424,6 +51424,42 @@
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
+   },
+   "ai_pair": {
+    "key": "95d811a4e80f2c1dbc661aa0fe3c7bdfc90d0f9bcaab0cb1121ce0c428ef0041",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10234,
+      "at": "2027-01-01T10:58:30Z",
+      "verdict": "problem",
+      "readback": "For every real z with |z| < 1, the nested integral over t and s of exp(-t²-s²-2zts) equals π/√(1-z²).",
+      "note": "The printed passage also states that the eigenvalues of the quadratic form are 1±z and that ∫−∞∞ e−t²λ dt = (π/λ)¹/² for λ>0. The second translation retains only the displayed V(z) integral identity, so the spectrum and one-dimensional Gaussian integral portions are missing.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For every real z with |z| < 1, the iterated Gaussian integral ∫_ℝ ∫_ℝ exp(-t²-s²-2zts) ds dt equals π/√(1-z²); every real generalized eigenvalue r of the symmetric 2×2 system u+zv=ru, zu+v=rv with a nonzero vector (u,v) is exactly 1+z or 1-z; and for every real l>0, ∫_ℝ exp(-l t²) dt equals √(π/l).",
+     "note": "第二版与原文有出入，需复查两版。The printed passage also states that the eigenvalues of the quadratic form are 1±z and that ∫−∞∞ e−t²λ dt = (π/λ)¹/² for λ>0. The second translation retains only the displayed V(z) integral identity, so the spectrum and one-dimensional Gaussian integral portions are missing.",
+     "pair_key": "95d811a4e80f2c1dbc661aa0fe3c7bdfc90d0f9bcaab0cb1121ce0c428ef0041"
+    }
    }
   },
   "A10234.claim_45": {
@@ -51462,6 +51498,42 @@
     "mcp_stuck": {
      "key": "6898fc4200494a884c9a4034f4d1633805960527dde91e432b9a5ae1d9965bbe",
      "at": "2027-01-01T09:57:15Z"
+    }
+   },
+   "ai_pair": {
+    "key": "2561ec8e6445759f22542ea2a7b964b8494a142abb0d21fe89a944ec702bd527",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": false,
+      "definitions": false,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10234,
+      "at": "2027-01-01T09:25:46Z",
+      "verdict": "ok",
+      "readback": "For every positive sample size n and positive dimensions p,q, and every real sample X of n points in ℝ^p and Y of n points in ℝ^q, if the sample covariance matrices of X and Y have nonzero determinants, then the determinant of the joint sample covariance matrix of the paired sample (X,Y), divided by the product of the marginal sample-covariance determinants, equals det(S_Y−S_YX S_X⁻¹ S_XY)/det(S_Y), where S_YX is the transpose of the sample cross-covariance.",
+      "note": "The printed formula is det(S)/(det(S11)det(S22)) = det(S22−S21 S11⁻¹ S12)/det(S22), with S11,S12,S21,S22 the marginal and cross sample covariances. The Lean definitions construct exactly those blocks from the observed X and Y samples, use the transpose for S21, and positively require n,p,q and the two inverses/denominators to be nonzero.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For all positive integers p and q and all arbitrary real block matrices A, B, C, D of sizes p×p, p×q, q×p, q×q, if det A and det D are nonzero, then det([[A,B],[C,D]]) divided by det A·det D equals det(D−C A⁻¹ B) divided by det D.",
+     "note": "Printed (5.1) concerns S, S11, S22 and S12 explicitly described in the sentence above it as “sample covariances of (X,Y), X and Y” and the covariance between X and Y; in particular S21 is the transpose of S12. The Lean claim instead quantifies over completely arbitrary block matrices, without requiring C to be Bᵀ and without expressing that A, B, C, D come from sample covariances. It is a true stronger algebraic identity, but it does not say exactly what the paper's covariance-specific displayed formula says.",
+     "pair_key": "2561ec8e6445759f22542ea2a7b964b8494a142abb0d21fe89a944ec702bd527"
     }
    }
   },
