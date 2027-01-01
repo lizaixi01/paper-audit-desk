@@ -7955,7 +7955,7 @@
   "at": "2026-12-23T21:12:15Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-31T23:48:24Z",
+  "retry_at": "2027-01-01T01:35:56Z",
   "error": "HTTP 429"
  },
  {
@@ -7972,7 +7972,7 @@
   "at": "2026-12-23T21:12:34Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-31T23:48:24Z",
+  "retry_at": "2027-01-01T01:35:56Z",
   "error": "HTTP 429"
  },
  {
@@ -8006,17 +8006,29 @@
   "title": "Concentrated Differential Privacy: Simplifications, Extensions, and Lower Bounds",
   "year": 2016,
   "field": "cs.CR",
-  "status": "pending",
+  "status": "rejected",
   "topic": "code",
-  "abstract": "\"Concentrated differential privacy\" was recently introduced by Dwork and Rothblum as a relaxation of differential privacy, which permits sharper analyses of many privacy-preserving computations. We present an alternative formulation of the concept of concentrated differential privacy in terms of the Renyi divergence between the distributions obtained by running an algorithm on neighboring inputs. With this reformulation in hand, we prove sharper quantitative results, establish lower bounds, and raise a few new questions. We also unify this approach with approximate differential privacy by giving an appropriate definition of \"approximate concentrated differential privacy.\"",
   "note": "建议审计主要结论：给出零集中差分隐私 (ρ-zCDP) 的 Rényi 散度等价定义（对所有 α>1 有 D_α(P‖Q) ≤ ρα，或 α→1 极限形式），证明自适应组合/后处理等性质、Gaussian 机制满足 Δ²/(2σ²)-zCDP，以及 zCDP 与 (ε,δ)-DP 的显式转换界与下界。只涉及概率分布、Rényi 散度、对数与实数不等式，Mathlib 的概率论与 Real 可自包含表达。",
   "user": "wzhyhxn",
   "issue": 9524,
   "at": "2026-12-23T21:12:55Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-31T23:48:24Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "Mathlib 里查不到：MeasureTheory.rnDeriv。这些结论可抽象为概率测度上的 Rényi 散度不等式、随机核组合和高斯密度积分界，Mathlib 的测度论、Radon–Nikodym 导数与实分析足以自包含表达。",
+  "claim": "",
+  "mathlib": [
+   "Real.log",
+   "Real.exp",
+   "Real.sqrt",
+   "Real.rpow",
+   "MeasureTheory.Measure",
+   "MeasureTheory.IsProbabilityMeasure",
+   "MeasureTheory.rnDeriv",
+   "MeasureTheory.integral",
+   "MeasureTheory.volume",
+   "ENNReal",
+   "NNReal"
+  ],
+  "decided_at": "2027-01-01T00:35:56Z"
  },
  {
   "id": "1004.4389",
@@ -8105,17 +8117,28 @@
   "title": "Covariance regularization by thresholding",
   "year": 2009,
   "field": "math.ST",
-  "status": "pending",
+  "status": "accepted",
   "topic": "other",
-  "abstract": "This paper considers regularizing a covariance matrix of $p$ variables estimated from $n$ observations, by hard thresholding. We show that the thresholded estimate is consistent in the operator norm as long as the true covariance matrix is sparse in a suitable sense, the variables are Gaussian or sub-Gaussian, and $(\\log p)/n\\to0$, and obtain explicit rates. The results are uniform over families of covariance matrices which satisfy a fairly natural notion of sparsity. We discuss an intuitive resampling scheme for threshold selection and prove a general cross-validation result that justifies this approach. We also compare thresholding to other covariance estimators in simulations and on an example from climate data.",
   "note": "建议审计主要定理：对稀疏协方差矩阵 Σ，观测 n 个独立样本得到样本协方差，对矩阵元素做硬阈值（阈值 ≍ √(log p/n)）；若变量为高斯或次高斯且 log p/n→0，则阈值化估计在算子范数下以显式速率一致收敛（速率依稀疏度而定），并且阈值可经交叉验证选择。只涉及有限维向量/矩阵、算子范数、次高斯集中与概率不等式，Mathlib 的 Matrix/概率论/Real 可自包含表达。",
   "user": "wzhyhxn",
   "issue": 9528,
   "at": "2026-12-23T21:13:46Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-31T23:48:24Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "这是严格证明的有限维概率统计定理；协方差、样本协方差、硬阈值、算子范数、逐行稀疏类和次高斯假设均可在有限维实矩阵与概率测度中自包含表达，不依赖 Mathlib 缺失的大块前置理论。",
+  "claim": "设 p=p_n、Σ 属于论文定义的逐行 ℓ_q 稀疏协方差类 U_q(s,p)（0≤q<1，s 可随 p,n 变化），样本为独立同分布的次高斯变量且相应方差/次高斯常数一致有界；取阈值 t_n 为充分大的常数倍 √(log p/n) 时，存在常数 C>0，使得当 log p/n→0 时 sup_{Σ∈U_q(s,p)} P(‖T_{t_n}(Σ̂_n)−Σ‖_op > C s (log p/n)^{(1−q)/2})→0，因而在 s (log p/n)^{(1−q)/2}→0 下阈值化样本协方差在算子范数下以概率一致收敛到真实协方差。",
+  "mathlib": [
+   "Nat",
+   "Real",
+   "Matrix",
+   "EuclideanSpace",
+   "Finset.sum",
+   "MeasureTheory.Measure",
+   "Filter.Tendsto",
+   "Norm",
+   "Real.log",
+   "Real.exp"
+  ],
+  "decided_at": "2027-01-01T00:35:56Z"
  },
  {
   "id": "1209.1688",
@@ -8325,7 +8348,7 @@
   "at": "2026-12-23T21:28:57Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-31T23:48:24Z",
+  "retry_at": "2027-01-01T01:35:57Z",
   "error": "HTTP 429"
  },
  {
@@ -8385,34 +8408,49 @@
   "title": "Distribution-Free Predictive Inference For Regression",
   "year": 2016,
   "field": "stat.ME",
-  "status": "pending",
+  "status": "accepted",
   "topic": "other",
-  "abstract": "We develop a general framework for distribution-free predictive inference in regression, using conformal inference. The proposed methodology allows for the construction of a prediction band for the response variable using any estimator of the regression function. The resulting prediction band preserves the consistency properties of the original estimator under standard assumptions, while guaranteeing finite-sample marginal coverage even when these assumptions do not hold. We analyze and compare, both empirically and theoretically, the two major variants of our conformal framework: full conformal inference and split conformal inference, along with a related jackknife method. These methods offer different tradeoffs between statistical accuracy (length of resulting prediction intervals) and computational efficiency. As extensions, we develop a method for constructing valid in-sample prediction intervals called {\\it rank-one-out} conformal inference, which has essentially the same computational efficiency as split conformal inference. We also describe an extension of our procedures for producing prediction bands with locally varying length, in order to adapt to heteroskedascity in the data. Finally, we propose a model-free notion of variable importance, called {\\it leave-one-covariate-out} or LOCO inference. Accompanying this paper is an R package {\\tt conformalInference} that implements all of the proposals we have introduced. In the spirit of reproducibility, all of our empirical results can also be easily (re)generated using this package.",
   "note": "建议审计核心定理：对任意回归算法和任意（不假设模型正确或噪声分布的）i.i.d. 数据，full conformal 与 split conformal 预测区间具有有限样本边际覆盖保证 P(Y_test ∈ Ĉ(X_test)) ≥ 1−α；并给出 jackknife/rank-one-out 变体的覆盖定理与效率分析。只涉及有限样本交换性、分位数、预测集与经验分布，Mathlib 的 Finset/Real/概率论可自包含表达。",
   "user": "wzhyhxn",
   "issue": 9540,
   "at": "2026-12-23T21:29:10Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-31T23:48:24Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "核心证明只需有限样本交换性、秩的对称计数和经验分位数处理，可用有限集计数与概率测度自包含表达，不依赖缺失的大块前置理论。",
+  "claim": "在样本可交换（特别地 i.i.d.）且预测算法满足可测性时，对任意回归估计量与 α∈(0,1)，采用适当的有限样本经验分位数与并列值约定，full conformal 和 split conformal 预测集均满足有限样本边际覆盖不等式 P(Y_test ∈ Ĉ(X_test)) ≥ 1−α。",
+  "mathlib": [
+   "MeasureTheory.Measure",
+   "MeasureTheory.IsProbabilityMeasure",
+   "Real",
+   "Finset.card",
+   "Finset.filter"
+  ],
+  "decided_at": "2027-01-01T00:35:57Z"
  },
  {
   "id": "0803.1909",
   "title": "Regularized estimation of large covariance matrices",
   "year": 2008,
   "field": "math.ST",
-  "status": "pending",
+  "status": "accepted",
   "topic": "other",
-  "abstract": "This paper considers estimating a covariance matrix of $p$ variables from $n$ observations by either banding or tapering the sample covariance matrix, or estimating a banded version of the inverse of the covariance. We show that these estimates are consistent in the operator norm as long as $(\\log p)/n\\to0$, and obtain explicit rates. The results are uniform over some fairly natural well-conditioned families of covariance matrices. We also introduce an analogue of the Gaussian white noise model and show that if the population covariance is embeddable in that model and well-conditioned, then the banded approximations produce consistent estimates of the eigenvalues and associated eigenvectors of the covariance matrix. The results can be extended to smooth versions of banding and to non-Gaussian distributions with sufficiently short tails. A resampling approach is proposed for choosing the banding parameter in practice. This approach is illustrated numerically on both simulated and real data.",
   "note": "建议审计主定理：对 p 维协方差矩阵 Σ，从 n 个独立样本得到样本协方差；banding/tapering 估计在算子范数下满足显式收敛速率，只要 (log p)/n→0 且 Σ 属于一致良态的稀疏/带状族；也给出逆协方差带状估计及特征值/特征向量一致性。只涉及有限矩阵、算子范数、稀疏带状结构、概率集中，Mathlib 的 Matrix/Real/概率论可自包含表达。",
   "user": "wzhyhxn",
   "issue": 9542,
   "at": "2026-12-23T21:29:25Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-31T23:48:24Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "核心是有限维随机矩阵的显式高概率算子范数界与一致性，样本协方差、带状化、谱条件、算子范数和乘积概率均可用 Mathlib 的 Matrix/MeasureTheory 在有限行内直接表述，不依赖缺失的大块理论。",
+  "claim": "对具有一致谱界且第 k 带外行绝对和按 k^{-α} 衰减的协方差矩阵 Σ，n 个独立样本的样本协方差经带宽 k 带状化后，在 log p/n→0 且 k√(log p/n)+k^{-α}→0 时，存在只依赖该矩阵族参数的常数 C，使以趋于 1 的概率有算子范数误差 ‖B_k(S)-Σ‖_op≤C(k√(log(p∨2)/n)+k^{-α})，从而依概率一致。",
+  "mathlib": [
+   "Matrix",
+   "Real",
+   "Real.log",
+   "Real.sqrt",
+   "Filter.Tendsto",
+   "MeasureTheory.Measure",
+   "MeasureTheory.IsProbabilityMeasure",
+   "MeasureTheory.Measure.pi"
+  ],
+  "decided_at": "2027-01-01T00:35:57Z"
  },
  {
   "id": "1904.06019",
@@ -8471,17 +8509,22 @@
   "title": "High-dimensional Ising model selection using ${\\ell_1}$-regularized logistic regression",
   "year": 2010,
   "field": "math.ST",
-  "status": "pending",
-  "topic": "other",
-  "abstract": "We consider the problem of estimating the graph associated with a binary Ising Markov random field. We describe a method based on $\\ell_1$-regularized logistic regression, in which the neighborhood of any given node is estimated by performing logistic regression subject to an $\\ell_1$-constraint. The method is analyzed under high-dimensional scaling in which both the number of nodes $p$ and maximum neighborhood size $d$ are allowed to grow as a function of the number of observations $n$. Our main results provide sufficient conditions on the triple $(n,p,d)$ and the model parameters for the method to succeed in consistently estimating the neighborhood of every node in the graph simultaneously. With coherence conditions imposed on the population Fisher information matrix, we prove that consistent neighborhood selection can be obtained for sample sizes $n=Ω(d^3\\log p)$ with exponentially decaying error. When these same conditions are imposed directly on the sample matrices, we show that a reduced sample size of $n=Ω(d^2\\log p)$ suffices for the method to estimate neighborhoods consistently. Although this paper focuses on the binary graphical models, we indicate how a generalization of the method of the paper would apply to general discrete Markov random fields.",
+  "status": "accepted",
+  "topic": "ai",
   "note": "建议审计主要定理：对二元 Ising Markov 随机场的图估计，用逐节点 ℓ1 正则化 logistic 回归估计邻域；在总体 Fisher 信息矩阵满足 coherence 条件时，若 n=Ω(d³ log p) 则以指数衰减概率同时恢复所有节点的邻域（d 为最大邻域大小）；若 coherence 条件直接加在样本矩阵上，则 n=Ω(d² log p) 足够。只涉及有限二值向量、有限图、logistic 凸损失、ℓ1 范数与概率集中，Mathlib 的 Matrix/Finset/Real/概率论可自包含表达。",
   "user": "wzhyhxn",
   "issue": 9545,
   "at": "2026-12-23T21:30:19Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-31T23:48:24Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "这是有限维概率不等式与显式凸优化结论；有限二元 Ising 分布、logistic 损失、ℓ1 约束、Fisher 矩阵及邻域支持均可用有限和、矩阵与实数指数自包含表达，不依赖 Mathlib 缺失的大块前置理论。",
+  "claim": "对任意有限 p 个二值节点的 Ising Markov 随机场，在各节点总体 Fisher 信息矩阵满足互不相干及相应正则、信号条件时，存在常数 C,c>0，使 n≥C d^3 log p 能保证逐节点 ℓ1 正则化 logistic 邻域估计以随 n 指数衰减的失败概率同时精确恢复所有节点的邻域；若互不相干条件直接施加于样本 Fisher 信息矩阵，则存在 C' 使 n≥C' d^2 log p 即可。",
+  "mathlib": [
+   "Finset",
+   "Matrix",
+   "Real.exp",
+   "MeasureTheory.Measure"
+  ],
+  "decided_at": "2027-01-01T00:35:57Z"
  },
  {
   "id": "1610.02351",
@@ -8550,7 +8593,7 @@
   "at": "2026-12-23T21:30:39Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-31T23:48:24Z",
+  "retry_at": "2027-01-01T01:35:57Z",
   "error": "HTTP 429"
  },
  {
@@ -8618,7 +8661,7 @@
   "at": "2026-12-23T21:31:16Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-31T23:48:24Z",
+  "retry_at": "2027-01-01T01:35:57Z",
   "error": "HTTP 429"
  },
  {
@@ -8691,7 +8734,7 @@
   "at": "2026-12-23T21:31:57Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-31T23:48:24Z",
+  "retry_at": "2027-01-01T01:35:57Z",
   "error": "HTTP 429"
  },
  {
@@ -8737,7 +8780,7 @@
   "at": "2026-12-23T21:32:14Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-31T23:48:24Z",
+  "retry_at": "2027-01-01T01:35:57Z",
   "error": "HTTP 429"
  },
  {
@@ -8847,34 +8890,34 @@
   "title": "Nearly unbiased variable selection under minimax concave penalty",
   "year": 2010,
   "field": "math.ST",
-  "status": "pending",
+  "status": "rejected",
   "topic": "other",
-  "abstract": "We propose MC+, a fast, continuous, nearly unbiased and accurate method of penalized variable selection in high-dimensional linear regression. The LASSO is fast and continuous, but biased. The bias of the LASSO may prevent consistent variable selection. Subset selection is unbiased but computationally costly. The MC+ has two elements: a minimax concave penalty (MCP) and a penalized linear unbiased selection (PLUS) algorithm. The MCP provides the convexity of the penalized loss in sparse regions to the greatest extent given certain thresholds for variable selection and unbiasedness. The PLUS computes multiple exact local minimizers of a possibly nonconvex penalized loss function in a certain main branch of the graph of critical points of the penalized loss. Its output is a continuous piecewise linear path encompassing from the origin for infinite penalty to a least squares solution for zero penalty. We prove that at a universal penalty level, the MC+ has high probability of matching the signs of the unknowns, and thus correct selection, without assuming the strong irrepresentable condition required by the LASSO. This selection consistency applies to the case of $p\\gg n$, and is proved to hold for exactly the MC+ solution among possibly many local minimizers. We prove that the MC+ attains certain minimax convergence rates in probability for the estimation of regression coefficients in $\\ell_r$ balls. We use the SURE method to derive degrees of freedom and $C_p$-type risk estimates for general penalized LSE, including the LASSO and MC+ estimators, and prove their unbiasedness. Based on the estimated degrees of freedom, we propose an estimator of the noise level for proper choice of the penalty level.",
   "note": "建议审计主要定理：对高维线性回归提出 minimax concave penalty (MCP) 惩罚与 MC+ 算法；在 universal penalty level、p≫n 与适当稀疏/非强不可表示条件下，证明 MC+ 的解以高概率正确匹配真实非零支撑（sign consistency），并证明其达到 minimax 型收敛速率；该结论只涉及有限向量/矩阵、非凸惩罚函数、局部极小解与概率界，Mathlib 的 Matrix/Real/Finset/概率论可自包含表达。",
   "user": "wzhyhxn",
   "issue": 9562,
   "at": "2026-12-23T21:39:26Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-31T23:48:24Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "这是严格的统计定理，但忠实陈述需同时定义 MCP、PLUS/MC+ 所选的特定局部极小解、高维设计条件、随机误差模型与概率收敛；Mathlib 尚缺高维变量选择、非凸正则化及相应集中不等式理论，无法在 5–30 行内自包含表达。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:35:57Z"
  },
  {
   "id": "1303.0518",
   "title": "On asymptotically optimal confidence regions and tests for high-dimensional models",
   "year": 2013,
   "field": "math.ST",
-  "status": "pending",
+  "status": "rejected",
   "topic": "other",
-  "abstract": "We propose a general method for constructing confidence intervals and statistical tests for single or low-dimensional components of a large parameter vector in a high-dimensional model. It can be easily adjusted for multiplicity taking dependence among tests into account. For linear models, our method is essentially the same as in Zhang and Zhang [J. R. Stat. Soc. Ser. B Stat. Methodol. 76 (2014) 217-242]: we analyze its asymptotic properties and establish its asymptotic optimality in terms of semiparametric efficiency. Our method naturally extends to generalized linear models with convex loss functions. We develop the corresponding theory which includes a careful analysis for Gaussian, sub-Gaussian and bounded correlated designs.",
   "note": "建议审计主要定理：对高维线性模型与广义线性模型的单个或低维参数，构造去偏/低维投影估计量并证明其渐近正态性；进一步证明所构造置信区间与检验在 semiparametric efficiency 意义下渐近最优（达到效率下界），并处理多重检验相关性。只涉及有限样本、凸损失、ℓ1 正则化、渐近分布与协方差估计，Mathlib 的 Matrix/Real/概率论可自包含表达。",
   "user": "wzhyhxn",
   "issue": 9563,
   "at": "2026-12-23T21:39:36Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-31T23:48:24Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "主要结论依赖高维统计中的大块缺失前置理论，包括经验过程、次高斯与相关设计的集中不等式、ℓ1 正则化估计的 oracle 界及半参数效率渐近理论，远超 Mathlib 现有概率论可自包含表达的范围。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:35:57Z"
  },
  {
   "id": "1110.2563",
@@ -8890,7 +8933,7 @@
   "at": "2026-12-23T21:39:47Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-31T23:48:24Z",
+  "retry_at": "2027-01-01T01:35:57Z",
   "error": "HTTP 429"
  },
  {
@@ -9029,7 +9072,7 @@
   "at": "2026-12-23T21:40:58Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-31T23:48:24Z",
+  "retry_at": "2027-01-01T01:35:57Z",
   "error": "HTTP 429"
  },
  {
@@ -9037,34 +9080,55 @@
   "title": "Compressed Sensing and Redundant Dictionaries",
   "year": 2007,
   "field": "math.PR",
-  "status": "pending",
-  "topic": "other",
-  "abstract": "This article extends the concept of compressed sensing to signals that are not sparse in an orthonormal basis but rather in a redundant dictionary. It is shown that a matrix, which is a composition of a random matrix of certain type and a deterministic dictionary, has small restricted isometry constants. Thus, signals that are sparse with respect to the dictionary can be recovered via Basis Pursuit from a small number of random measurements. Further, thresholding is investigated as recovery algorithm for compressed sensing and conditions are provided that guarantee reconstruction with high probability. The different schemes are compared by numerical experiments.",
+  "status": "accepted",
+  "topic": "code",
   "note": "建议审计主要定理：把压缩感知推广到冗余字典：若测量矩阵为随机矩阵与确定性字典的乘积，则其 restricted isometry constants 以高概率很小，因此对字典稀疏的信号可用 basis pursuit 从少量随机测量中恢复；并给出阈值化算法重构的条件。只涉及有限矩阵/向量、RIP 常数、ℓ1/ℓ2 范数与概率，Mathlib 的 Matrix/Finset/Real/概率论可自包含表达。",
   "user": "wzhyhxn",
   "issue": 9572,
   "at": "2026-12-23T21:41:12Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-31T23:48:24Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "主要结论是有限维随机矩阵的限制等距界及由其推出的 ℓ1 极小化恢复关系，可用有限实矩阵、Finset 求和/计数与概率测度直接陈述，不依赖大型缺失前置理论。",
+  "claim": "对满足相应归一化与受限正交假设的确定性字典 D，独立同分布的高斯或同型次高斯随机测量矩阵 Φ 与 D 的乘积 A=ΦD，在测量数达到论文抽样下界时以高概率具有小于基追踪恢复阈值的 2s 阶限制等距常数；因此对每个字典 s-稀疏信号，以 ℓ1 范数为目标的基追踪可由 A 的少量随机测量精确恢复原信号，满足相应条件时阈值化算法也以高概率恢复。",
+  "mathlib": [
+   "Matrix",
+   "Fin",
+   "Finset",
+   "Finset.sum",
+   "Finset.card",
+   "Real",
+   "Norm",
+   "MeasureTheory.Measure"
+  ],
+  "decided_at": "2027-01-01T00:35:57Z"
  },
  {
   "id": "math/0702301",
   "title": "Information-theoretic limits on sparsity recovery in the high-dimensional and noisy setting",
   "year": 2007,
   "field": "math.ST",
-  "status": "pending",
-  "topic": "other",
-  "abstract": "The problem of recovering the sparsity pattern of a fixed but unknown vector $β^* \\in \\real^p based on a set of $n$ noisy observations arises in a variety of settings, including subset selection in regression, graphical model selection, signal denoising, compressive sensing, and constructive approximation. Of interest are conditions on the model dimension $p$, the sparsity index $s$ (number of non-zero entries in $β^*$), and the number of observations $n$ that are necessary and/or sufficient to ensure asymptotically perfect recovery of the sparsity pattern. This paper focuses on the information-theoretic limits of sparsity recovery: in particular, for a noisy linear observation model based on measurement vectors drawn from the standard Gaussian ensemble, we derive both a set of sufficient conditions for asymptotically perfect recovery using the optimal decoder, as well as a set of necessary conditions that any decoder, regardless of its computational complexity, must satisfy for perfect recovery. This analysis of optimal decoding limits complements our previous work (ARXIV: math.ST/0605740) on sharp thresholds for sparsity recovery using the Lasso ($\\ell_1$-constrained quadratic programming) with Gaussian measurement ensembles.",
+  "status": "accepted",
+  "topic": "ai",
   "note": "建议审计主定理（信息论下界）：在噪声线性观测模型 y=Xβ*+w、随机高斯测量矩阵下，给出稀疏支撑集合恢复的样本复杂度信息论下界：若观测数 n 低于显式阈值（由 p,k、最小非零幅度 β_min、噪声方差与测量条件数决定），则任何估计量成功恢复支撑的概率趋于 0；并与 achievable 条件比较。只涉及有限矩阵/向量、高斯分布、假设检验与概率界，Mathlib 的 Matrix/Real/概率论可自包含表达。",
   "user": "wzhyhxn",
   "issue": 9573,
   "at": "2026-12-23T21:41:27Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-31T23:48:24Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "主要结论是有限维高斯线性模型中关于稀疏支撑恢复概率趋于0或1的确定渐近界；高斯乘积测度、稀疏支撑、可测解码器及概率极限均可用 Mathlib 的有限维测度与 Filter 极限直接表达。",
+  "claim": "在独立标准高斯测量矩阵与高斯噪声的线性模型中，最优支撑恢复解码器的成功概率趋于1的充分条件与任意解码器成功概率趋于0的必要条件，共同给出了观测数 n、维数 p、稀疏度 s、最小非零幅度 β_min 与噪声方差 σ² 之间的显式渐近阈值关系。",
+  "mathlib": [
+   "Real",
+   "Fin",
+   "Matrix",
+   "Finset.card",
+   "Measurable",
+   "MeasureTheory.Measure.pi",
+   "ProbabilityTheory.gaussianReal",
+   "Filter.Tendsto",
+   "Filter.atTop",
+   "nhds",
+   "ENNReal"
+  ],
+  "decided_at": "2027-01-01T00:35:57Z"
  },
  {
   "id": "0707.3390",
@@ -9080,7 +9144,7 @@
   "at": "2026-12-23T21:41:35Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-31T23:48:24Z",
+  "retry_at": "2027-01-01T01:35:57Z",
   "error": "HTTP 429"
  },
  {
@@ -9097,7 +9161,7 @@
   "at": "2026-12-23T21:41:46Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-31T23:48:24Z",
+  "retry_at": "2027-01-01T01:35:57Z",
   "error": "HTTP 429"
  },
  {
@@ -9143,7 +9207,7 @@
   "at": "2026-12-23T21:42:14Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-31T23:48:24Z",
+  "retry_at": "2027-01-01T01:35:57Z",
   "error": "HTTP 429"
  },
  {
@@ -9160,7 +9224,7 @@
   "at": "2026-12-23T21:42:20Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-31T23:48:25Z",
+  "retry_at": "2027-01-01T01:35:57Z",
   "error": "HTTP 429"
  },
  {
@@ -9168,17 +9232,28 @@
   "title": "Necessary and Sufficient Conditions on Sparsity Pattern Recovery",
   "year": 2008,
   "field": "cs.IT",
-  "status": "pending",
+  "status": "accepted",
   "topic": "code",
-  "abstract": "The problem of detecting the sparsity pattern of a k-sparse vector in R^n from m random noisy measurements is of interest in many areas such as system identification, denoising, pattern recognition, and compressed sensing. This paper addresses the scaling of the number of measurements m, with signal dimension n and sparsity-level nonzeros k, for asymptotically-reliable detection. We show a necessary condition for perfect recovery at any given SNR for all algorithms, regardless of complexity, is m = Omega(k log(n-k)) measurements. Conversely, it is shown that this scaling of Omega(k log(n-k)) measurements is sufficient for a remarkably simple ``maximum correlation'' estimator. Hence this scaling is optimal and does not require more sophisticated techniques such as lasso or matching pursuit. The constants for both the necessary and sufficient conditions are precisely defined in terms of the minimum-to-average ratio of the nonzero components and the SNR. The necessary condition improves upon previous results for maximum likelihood estimation. For lasso, it also provides a necessary condition at any SNR and for low SNR improves upon previous work. The sufficient condition provides the first asymptotically-reliable detection guarantee at finite SNR.",
   "note": "建议审计主要定理：在高斯随机测量与稀疏向量模型中，推导最大似然（ML）估计实现稀疏支撑恢复所需的观测数 m 的必要条件；并与最大相关阈值化、Lasso、OMP 的充分条件比较，给出显式 SNR 间隙公式。只涉及有限维高斯向量、体积/概率估计、稀疏支撑计数与信噪比参数，Mathlib 的 Finset/Real/概率论可自包含表达。",
   "user": "wzhyhxn",
   "issue": 9579,
   "at": "2026-12-23T21:42:48Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-31T23:48:25Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "主要结论是严格的渐近信息论上下界，高斯模型、支撑恢复事件和估计器量化可由有限维概率测度、有限和与渐近记号自包含表达，不依赖 Mathlib 缺失的大块理论。",
+  "claim": "在论文的高斯随机测量与稀疏向量渐近模型中，任意复杂度估计算法以趋于 1 的概率精确恢复 k-稀疏支撑都必须有 m=Ω(k log(n−k))，而最大相关阈值化在由最小/平均非零系数比及 SNR 显式决定的常数下取 m=O(k log(n−k)) 即足以实现渐近可靠恢复，因此该阶最优。",
+  "mathlib": [
+   "Finset.card",
+   "Real.log",
+   "Real.sqrt",
+   "Real.exp",
+   "Filter.Tendsto",
+   "Asymptotics.IsBigO",
+   "MeasureTheory.Measure",
+   "MeasureTheory.volume",
+   "NNReal",
+   "ENNReal"
+  ],
+  "decided_at": "2027-01-01T00:35:57Z"
  },
  {
   "id": "1309.6024",
@@ -9283,7 +9358,7 @@
   "at": "2026-12-23T21:43:36Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-31T23:48:25Z",
+  "retry_at": "2027-01-01T01:35:58Z",
   "error": "HTTP 429"
  },
  {
@@ -9300,7 +9375,7 @@
   "at": "2026-12-23T21:43:41Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-31T23:48:25Z",
+  "retry_at": "2027-01-01T01:35:58Z",
   "error": "HTTP 429"
  },
  {
@@ -9317,7 +9392,7 @@
   "at": "2026-12-23T21:52:03Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-31T23:48:25Z",
+  "retry_at": "2027-01-01T01:35:58Z",
   "error": "HTTP 429"
  },
  {
@@ -9477,7 +9552,7 @@
   "at": "2026-12-23T21:53:07Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-31T23:48:25Z",
+  "retry_at": "2027-01-01T01:35:58Z",
   "error": "HTTP 429"
  },
  {
@@ -9586,17 +9661,28 @@
   "title": "Distributed Stochastic Subgradient Projection Algorithms for Convex Optimization",
   "year": 2008,
   "field": "math.OC",
-  "status": "pending",
+  "status": "rejected",
   "topic": "econ",
-  "abstract": "We consider a distributed multi-agent network system where the goal is to minimize a sum of convex objective functions of the agents subject to a common convex constraint set. Each agent maintains an iterate sequence and communicates the iterates to its neighbors. Then, each agent combines weighted averages of the received iterates with its own iterate, and adjusts the iterate by using subgradient information (known with stochastic errors) of its own function and by projecting onto the constraint set. The goal of this paper is to explore the effects of stochastic subgradient errors on the convergence of the algorithm. We first consider the behavior of the algorithm in mean, and then the convergence with probability 1 and in mean square. We consider general stochastic errors that have uniformly bounded second moments and obtain bounds on the limiting performance of the algorithm in mean for diminishing and non-diminishing stepsizes. When the means of the errors diminish, we prove that there is mean consensus between the agents and mean convergence to the optimum function value for diminishing stepsizes. When the mean errors diminish sufficiently fast, we strengthen the results to consensus and convergence of the iterates to an optimal solution with probability 1 and in mean square.",
   "note": "建议审计主定理：对带随机次梯度误差（一致有界二阶矩）的分布式次梯度投影算法，在时变网络上证明迭代在均值、几乎必然与均方意义下收敛到最优解集，并给出极限性能的显式界。只涉及有限维向量、凸函数、投影、随机误差与期望，Mathlib 的 NormedSpace/ConvexOn/Finset/Real/概率论可自包含表达。",
   "user": "wzhyhxn",
   "issue": 9596,
   "at": "2026-12-23T21:54:13Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-31T23:48:25Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "Mathlib 里查不到：MeasureTheory.AEMeasurable。该结论是有限维欧氏空间中的离散随机逼近收敛与界，核心对象可由凸函数、测度、几乎处处及可积/均方可积序列直接表达，不依赖 Mathlib 缺失的大块理论。",
+  "claim": "",
+  "mathlib": [
+   "Real",
+   "Finset",
+   "ConvexOn",
+   "Filter.Tendsto",
+   "Filter.atTop",
+   "MeasureTheory.Measure",
+   "MeasureTheory.Integrable",
+   "MeasureTheory.ae",
+   "MeasureTheory.AEMeasurable",
+   "EuclideanSpace"
+  ],
+  "decided_at": "2027-01-01T00:35:58Z"
  },
  {
   "id": "1810.08240",
@@ -9637,7 +9723,7 @@
   "at": "2026-12-23T21:54:32Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-31T23:48:25Z",
+  "retry_at": "2027-01-01T01:35:58Z",
   "error": "HTTP 429"
  },
  {
@@ -9946,7 +10032,7 @@
   "at": "2026-12-23T21:59:22Z",
   "tries": 0,
   "outages": 5,
-  "retry_at": "2026-12-31T23:48:25Z",
+  "retry_at": "2027-01-01T01:35:58Z",
   "error": "HTTP 429"
  },
  {
@@ -9978,17 +10064,17 @@
   "title": "Combinatorial Auctions with Decreasing Marginal Utilities",
   "year": 2002,
   "field": "cs.GT",
-  "status": "pending",
+  "status": "rejected",
   "topic": "econ",
-  "abstract": "In most of microeconomic theory, consumers are assumed to exhibit decreasing marginal utilities. This paper considers combinatorial auctions among such submodular buyers. The valuations of such buyers are placed within a hierarchy of valuations that exhibit no complementarities, a hierarchy that includes also OR and XOR combinations of singleton valuations, and valuations satisfying the gross substitutes property. Those last valuations are shown to form a zero-measure subset of the submodular valuations that have positive measure. While we show that the allocation problem among submodular valuations is NP-hard, we present an efficient greedy 2-approximation algorithm for this case and generalize it to the case of limited complementarities. No such approximation algorithm exists in a setting allowing for arbitrary complementarities. Some results about strategic aspects of combinatorial auctions among players with decreasing marginal utilities are also presented.",
   "note": "建议审计主要定理：在子模（边际效用递减）估值的组合拍卖中，证明社会总福利最大化分配是 NP-hard，但给出高效贪心 2-近似算法并推广到有限补性情形；同时证明 gross substitutes 估值在子模估值中测度为零。只涉及有限物品/竞拍者、子模集合函数、分配与福利，Mathlib 的 Finset/Real 可自包含定义。",
   "user": "wzhyhxn",
   "issue": 9614,
   "at": "2026-12-23T22:03:44Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-31T23:48:25Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "Mathlib 缺少 NP-hard/多项式时间归约与图灵机复杂度理论，忠实表述 NP-hardness 需先自建大块前置定义；gross substitutes 的定价需求刻画及相应测度为零结论也需较多非平凡定义，整体不能作为 5–30 行自包含命题。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:35:58Z"
  },
  {
   "id": "1602.00591",
@@ -10066,17 +10152,22 @@
   "title": "Submodular meets Spectral: Greedy Algorithms for Subset Selection, Sparse Approximation and Dictionary Selection",
   "year": 2011,
   "field": "stat.ML",
-  "status": "pending",
+  "status": "accepted",
   "topic": "ai",
-  "abstract": "We study the problem of selecting a subset of k random variables from a large set, in order to obtain the best linear prediction of another variable of interest. This problem can be viewed in the context of both feature selection and sparse approximation. We analyze the performance of widely used greedy heuristics, using insights from the maximization of submodular functions and spectral analysis. We introduce the submodularity ratio as a key quantity to help understand why greedy algorithms perform well even when the variables are highly correlated. Using our techniques, we obtain the strongest known approximation guarantees for this problem, both in terms of the submodularity ratio and the smallest k-sparse eigenvalue of the covariance matrix. We further demonstrate the wide applicability of our techniques by analyzing greedy algorithms for the dictionary selection problem, and significantly improve the previously known guarantees. Our theoretical analysis is complemented by experiments on real-world and synthetic data sets; the experiments show that the submodularity ratio is a stronger predictor of the performance of greedy algorithms than other spectral parameters.",
   "note": "建议审计主要定理：引入子模比（submodularity ratio），对 k 个变量的贪心子集选择给出同时依赖子模比与设计矩阵最小 k-稀疏特征值的显式近似保证，并推广到稀疏逼近/字典选择。只涉及有限集合、子模函数、协方差矩阵/特征值、最小二乘误差，Mathlib 的 Finset/Matrix/Real 可自包含表达。",
   "user": "wzhyhxn",
   "issue": 9624,
   "at": "2026-12-23T22:14:08Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2026-12-31T23:48:25Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "主结论是有限集合函数与有限维实矩阵上的确定性近似不等式，子模比、最小二乘残差和 k-稀疏特征值均可用 Finset、Matrix、Real 在少量自包含定义中表达，不依赖缺失的大块前置理论。",
+  "claim": "对有限维协方差矩阵定义的最小二乘子集选择，贪心所得 k 元子集的目标增益至少为最优 k 元子集增益的 1−e^(−γ) 倍（γ 为子模比），并可转化为由最小 k-稀疏特征值给出的显式保证；同类贪心近似界也适用于稀疏逼近和字典选择。",
+  "mathlib": [
+   "Real",
+   "Finset",
+   "Finset.card",
+   "Matrix"
+  ],
+  "decided_at": "2027-01-01T00:35:58Z"
  },
  {
   "id": "quant-ph/0602001",
@@ -11251,17 +11342,17 @@
   "title": "iPiano: Inertial Proximal Algorithm for Non-Convex Optimization",
   "year": 2014,
   "field": "cs.CV",
-  "status": "pending",
-  "topic": "other",
-  "abstract": "In this paper we study an algorithm for solving a minimization problem composed of a differentiable (possibly non-convex) and a convex (possibly non-differentiable) function. The algorithm iPiano combines forward-backward splitting with an inertial force. It can be seen as a non-smooth split version of the Heavy-ball method from Polyak. A rigorous analysis of the algorithm for the proposed class of problems yields global convergence of the function values and the arguments. This makes the algorithm robust for usage on non-convex problems. The convergence result is obtained based on the \\KL inequality. This is a very weak restriction, which was used to prove convergence for several other gradient methods. First, an abstract convergence theorem for a generic algorithm is proved, and, then iPiano is shown to satisfy the requirements of this theorem. Furthermore, a convergence rate is established for the general problem class. We demonstrate iPiano on computer vision problems: image denoising with learned priors and diffusion based image compression.",
+  "status": "rejected",
+  "topic": "econ",
   "note": "建议核查 iPiano 的 thm:conv-rate。结论给出最小残差平方和最小相邻步差平方之间的关系及随 N 的上界。原文从 n = 0 取最小值，且初始化令 x⁻¹ = x⁰，值得逐项核对下标。",
   "user": "lizaixi01",
   "issue": 10188,
   "at": "2026-12-27T09:46:30Z",
-  "tries": 0,
-  "outages": 3,
-  "retry_at": "2026-12-31T23:08:25Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "需先自建有限维非光滑凸分析中的次微分、近端算子、惯性迭代及 Kurdyka–Łojasiewicz 性质等大块前置理论，且公式还依赖精确的迭代下标与整体 KL 收敛框架，远超 5–30 行自包含定义，Mathlib 中亦无对应现成体系。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:35:58Z"
  },
  {
   "id": "1809.10505",
@@ -13263,17 +13354,17 @@
   "title": "On the Global Convergence of Gradient Descent for Over-parameterized Models using Optimal Transport",
   "year": 2018,
   "field": "math.OC",
-  "status": "pending",
+  "status": "rejected",
   "topic": "econ",
-  "abstract": "Many tasks in machine learning and signal processing can be solved by minimizing a convex function of a measure. This includes sparse spikes deconvolution or training a neural network with a single hidden layer. For these problems, we study a simple minimization method: the unknown measure is discretized into a mixture of particles and a continuous-time gradient descent is performed on their weights and positions. This is an idealization of the usual way to train neural networks with a large hidden layer. We show that, when initialized correctly and in the many-particle limit, this gradient flow, although non-convex, converges to global minimizers. The proof involves Wasserstein gradient flows, a by-product of optimal transport theory. Numerical experiments show that this asymptotic behavior is already at play for a reasonable number of particles, even in high dimension.",
   "note": "建议核对 v2 的 th:mainhomogeneous 第一项。保留 ass:2homogeneous 全部假设，μₜ 是 F 的 Wasserstein 梯度流。对某 0<rₐ<rᵦ，初始支集包含在 B(0,rᵦ) 内且分隔半径 rₐ 与 rᵦ 的同心球面。若 μₜ 在 W₂ 中收敛到 μ∞，则 μ∞ 是 F 在所有非负测度 M₊(Ω) 上的全局极小点。不可把条件收敛改成无条件收敛，也不能只比较概率测度。",
   "user": "lizaixi01",
   "issue": 10290,
   "at": "2026-12-27T18:42:53Z",
-  "tries": 0,
-  "outages": 2,
-  "retry_at": "2026-12-31T22:58:25Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "核心依赖 Mathlib 尚缺的大块无限维最优传输理论：W₂ Wasserstein 空间、测度泛函的 Wasserstein 梯度流/次微分及相关的全局极小性定理；忠实陈述无法在 5–30 行内自包含，也不能降格为仅概率测度的结论。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:35:58Z"
  },
  {
   "id": "1805.06530",
@@ -13381,17 +13472,17 @@
   "title": "Clarke subgradients of stratifiable functions",
   "year": 2006,
   "field": "math.OC",
-  "status": "pending",
+  "status": "rejected",
   "topic": "econ",
-  "abstract": "We establish the following result: if the graph of a (nonsmooth) real-extended-valued function $f:\\mathbb{R}^{n}\\to \\mathbb{R}\\cup\\{+\\infty\\}$ is closed and admits a Whitney stratification, then the norm of the gradient of $f$ at $x\\in{dom}f$ relative to the stratum containing $x$ bounds from below all norms of Clarke subgradients of $f$ at $x$. As a consequence, we obtain some Morse-Sard type theorems as well as a nonsmooth Kurdyka-Łojasiewicz inequality for functions definable in an arbitrary o-minimal structure.",
   "note": "请核对 v1 的投影公式。下半连续扩展实值函数 f 的图有满足 H 的 Whitney 分层，即每个分层切空间都不含竖直单位向量。对定义域中每个 x，极限次微分和 Clarke 次微分在 TₓXₓ 上的正交投影都包含于黎曼梯度的单点集，奇异次微分的投影等于 {0}。保留包含与相等的区别。",
   "user": "lizaixi01",
   "issue": 10296,
   "at": "2026-12-27T19:22:25Z",
-  "tries": 0,
-  "outages": 2,
-  "retry_at": "2026-12-31T22:58:25Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "Mathlib 缺少 Whitney 分层、分层切空间、条件 H、Clarke 次微分/o-minimal 可定义性等定义与整套前置理论，无法用 5–30 行自包含写出主要结论。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:35:58Z"
  },
  {
   "id": "1605.00267",
@@ -13908,17 +13999,17 @@
   "title": "Generalized Forward-Backward Splitting",
   "year": 2011,
   "field": "math.OC",
-  "status": "pending",
+  "status": "rejected",
   "topic": "econ",
-  "abstract": "This paper introduces the generalized forward-backward splitting algorithm for minimizing convex functions of the form $F + \\sum_{i=1}^n G_i$, where $F$ has a Lipschitz-continuous gradient and the $G_i$'s are simple in the sense that their Moreau proximity operators are easy to compute. While the forward-backward algorithm cannot deal with more than $n = 1$ non-smooth function, our method generalizes it to the case of arbitrary $n$. Our method makes an explicit use of the regularity of $F$ in the forward step, and the proximity operators of the $G_i$'s are applied in parallel in the backward step. This allows the generalized forward backward to efficiently address an important class of convex problems. We prove its convergence in infinite dimension, and its robustness to errors on the computation of the proximity operators and of the gradient of $F$. Examples on inverse problems in imaging demonstrate the advantage of the proposed methods in comparison to other splitting algorithms.",
   "note": "请审 v3 广义前向后向分裂定理。在最小点存在和强相对内部条件满足、松弛参数符合 A0、误差范数可和，且 A1 或 A2 成立时，原文的迭代序列弱收敛到最小点。在 A2 和 F 一致凸的附加条件下，序列强收敛到唯一最小点。请按原文保留两类步长的区别。",
   "user": "lizaixi01",
   "issue": 10333,
   "at": "2026-12-27T20:01:23Z",
-  "tries": 0,
-  "outages": 2,
-  "retry_at": "2026-12-31T22:58:25Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "主要结论依赖无限维凸分析中的 Moreau 邻近算子、次微分、强相对内部条件、两类步长及弱收敛等大块前置理论，Mathlib 尚不足以在 5–30 行内自包含定义这些对象并陈述该收敛定理。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:35:58Z"
  },
  {
   "id": "1107.2526",
@@ -14322,17 +14413,17 @@
   "title": "Distributed Online Optimization in Dynamic Environments Using Mirror Descent",
   "year": 2016,
   "field": "math.OC",
-  "status": "pending",
+  "status": "rejected",
   "topic": "econ",
-  "abstract": "This work addresses decentralized online optimization in non-stationary environments. A network of agents aim to track the minimizer of a global time-varying convex function. The minimizer evolves according to a known dynamics corrupted by an unknown, unstructured noise. At each time, the global function can be cast as a sum of a finite number of local functions, each of which is assigned to one agent in the network. Moreover, the local functions become available to agents sequentially, and agents do not have a prior knowledge of the future cost functions. Therefore, agents must communicate with each other to build an online approximation of the global function. We propose a decentralized variation of the celebrated Mirror Descent, developed by Nemirovksi and Yudin. Using the notion of Bregman divergence in lieu of Euclidean distance for projection, Mirror Descent has been shown to be a powerful tool in large-scale optimization. Our algorithm builds on Mirror Descent, while ensuring that agents perform a consensus step to follow the global function and take into account the dynamics of the global minimizer. To measure the performance of the proposed online algorithm, we compare it to its offline counterpart, where the global functions are available a priori. The gap between the two is called dynamic regret. We establish a regret bound that scales inversely in the spectral gap of the network, and more notably it represents the deviation of minimizer sequence with respect to the given dynamics. We then show that our results subsume a number of results in distributed optimization. We demonstrate the application of our method to decentralized tracking of dynamic parameters and verify the results via numerical experiments.",
   "note": "请审 v1 的分布式在线镜像下降定理 theorem1。在 Banach 空间凸集、1-强凸正则项及假设 A1–A5 下，动态遗憾≤2R²/η_{T+1}+Σ_{t=1}^T[K‖x*_{t+1}−A x*_t‖/η_{t+1}+L²η_t/2]+4L²√n Σ_{t=1}^T Σ_{τ=0}^{t−1}η_τ σ₂(W)^{t−τ−1}。请保留 Bregman 散度条件与双随机网络，核实 η₀ 的约定。",
   "user": "lizaixi01",
   "issue": 10373,
   "at": "2026-12-27T20:59:56Z",
-  "tries": 0,
-  "outages": 2,
-  "retry_at": "2026-12-31T22:58:25Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "虽属确定优化遗憾界，但核心的 Bregman 散度、镜像下降迭代、次梯度/强凸性、动态遗憾及双随机网络谱隙等前置理论在 Mathlib 中缺乏或需远超 30 行自包含搭建，且定理还依赖未具体展开的 A1–A5，难以忠实形式化。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:35:58Z"
  },
  {
   "id": "1508.05161",
@@ -14482,17 +14573,17 @@
   "title": "Optimal algorithms for smooth and strongly convex distributed optimization in networks",
   "year": 2017,
   "field": "math.OC",
-  "status": "pending",
+  "status": "rejected",
   "topic": "econ",
-  "abstract": "In this paper, we determine the optimal convergence rates for strongly convex and smooth distributed optimization in two settings: centralized and decentralized communications over a network. For centralized (i.e. master/slave) algorithms, we show that distributing Nesterov's accelerated gradient descent is optimal and achieves a precision $\\varepsilon &gt; 0$ in time $O(\\sqrt{κ_g}(1+Δτ)\\ln(1/\\varepsilon))$, where $κ_g$ is the condition number of the (global) function to optimize, $Δ$ is the diameter of the network, and $τ$ (resp. $1$) is the time needed to communicate values between two neighbors (resp. perform local computations). For decentralized algorithms based on gossip, we provide the first optimal algorithm, called the multi-step dual accelerated (MSDA) method, that achieves a precision $\\varepsilon &gt; 0$ in time $O(\\sqrt{κ_l}(1+\\fracτ{\\sqrtγ})\\ln(1/\\varepsilon))$, where $κ_l$ is the condition number of the local functions and $γ$ is the (normalized) eigengap of the gossip matrix used for communication between nodes. We then verify the efficiency of MSDA against state-of-the-art methods for two problems: least-squares regression and classification by logistic regression.",
   "note": "请审 v2 的集中式优化下界 th:global_lb。给定直径 Δ>0 的图和 β_g≥α_g>0，存在 ℓ₂ 上的局部函数，平均目标 α_g 强凸且 β_g 光滑，使任一文中规定的黑箱过程在节点 i、时间 t 的目标差≥(α_g/2)(1−4/√κ_g)^(1+t/(1+Δτ))‖θ_{i,0}−θ*‖²。核对 κ_g=β_g/α_g，注意底数为负时实数幂的含义，不擅自增补参数限制。",
   "user": "lizaixi01",
   "issue": 10379,
   "at": "2026-12-27T21:00:59Z",
-  "tries": 0,
-  "outages": 2,
-  "retry_at": "2026-12-31T22:58:25Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "原文未限制 κ_g，故 1≤κ_g<16 时底数 1−4/√κ_g 为负，而指数 1+t/(1+Δτ) 一般为非整数实数，标准实数幂无定义；用 Lean 的 Real.rpow 约定或补加 κ_g≥16/取整都会改变命题，且黑箱过程类也需额外建模，不能忠实形式化。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:35:58Z"
  },
  {
   "id": "1706.05671",
@@ -15185,17 +15276,17 @@
   "title": "Bandit learning in concave $N$-person games",
   "year": 2018,
   "field": "cs.GT",
-  "status": "pending",
+  "status": "rejected",
   "topic": "econ",
-  "abstract": "This paper examines the long-run behavior of learning with bandit feedback in non-cooperative concave games. The bandit framework accounts for extremely low-information environments where the agents may not even know they are playing a game; as such, the agents' most sensible choice in this setting would be to employ a no-regret learning algorithm. In general, this does not mean that the players' behavior stabilizes in the long run: no-regret learning may lead to cycles, even with perfect gradient information. However, if a standard monotonicity condition is satisfied, our analysis shows that no-regret learning based on mirror descent with bandit feedback converges to Nash equilibrium with probability $1$. We also derive an upper bound for the convergence rate of the process that nearly matches the best attainable rate for single-agent bandit stochastic optimization.",
   "note": "请审 v1 的 thm:convergence。单调博弈的玩家按 MD-0 行动，步长和查询半径都趋零，步长之和发散，二者乘积之和与步长除以半径的平方和均有限。请核实实际行动序列几乎必然收敛到纳什均衡的结论。",
   "user": "lizaixi01",
   "issue": 10458,
   "at": "2026-12-28T01:16:04Z",
-  "tries": 0,
-  "outages": 2,
-  "retry_at": "2026-12-31T22:58:25Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "忠实陈述需要成套定义随机 bandit 梯度 oracle、Bregman 镜下降投影、单调变分不等式及随机逼近的几乎必然收敛，涉及大块概率与凸优化前置理论，远非 Mathlib 现有定义加 5–30 行可自包含写出。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:35:58Z"
  },
  {
   "id": "1204.0562",
@@ -15295,13 +15386,17 @@
   "title": "The Loss Surfaces of Multilayer Networks",
   "year": 2014,
   "field": "cs.LG",
-  "status": "pending",
+  "status": "rejected",
   "topic": "ai",
-  "abstract": "We study the connection between the highly non-convex loss function of a simple model of the fully-connected feed-forward neural network and the Hamiltonian of the spherical spin-glass model under the assumptions of: i) variable independence, ii) redundancy in network parametrization, and iii) uniformity. These assumptions enable us to explain the complexity of the fully decoupled neural network through the prism of the results from random matrix theory. We show that for large-size decoupled networks the lowest critical values of the random loss function form a layered structure and they are located in a well-defined band lower-bounded by the global minimum. The number of local minima outside that band diminishes exponentially with the size of the network. We empirically verify that the mathematical model exhibits similar behavior as the computer simulations, despite the presence of high dependencies in real networks. We conjecture that both simulated annealing and SGD converge to the band of low critical points, and that all critical points found there are local minima of high quality measured by the test error. This emphasizes a major difference between large- and small-size networks where for the latter poor quality local minima have non-zero probability of being recovered. Finally, we prove that recovering the global minimum becomes harder as the network size increases and that it is in practice irrelevant as global minimum often leads to overfitting.",
   "note": "请审 v3 的 thm:redun。约简网络与原网络连接图相同，使用 s≤N 个不同权值，ε∈[0,1/2]。请按原文约简定义和期望输出公式核实两者输出取符号后的相关系数至少为 (1−2ε)/(1+2ε)，逐项对照预测准确率、分类分歧比例和标准差的条件。",
   "user": "lizaixi01",
   "issue": 10463,
-  "at": "2026-12-28T01:44:03Z"
+  "at": "2026-12-28T01:44:03Z",
+  "tries": 1,
+  "why": "核心结论依赖随机矩阵理论、球面自旋玻璃哈密顿量及临界点计数的渐近分布等大块前置理论，Mathlib 尚未提供；论文的部分相关结论还是猜想并依赖数值仿真，无法忠实写成 Lean 命题。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:35:58Z"
  },
  {
   "id": "1610.03425",
