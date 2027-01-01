@@ -110775,7 +110775,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 17s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A9797": {
@@ -111459,7 +111459,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "已到本轮时长上限"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A9818": {
@@ -111650,7 +111650,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "已到本轮时长上限"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A9826": {
@@ -111671,7 +111671,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A9827": {
@@ -114759,7 +114759,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A10056s2": {
@@ -115394,7 +115394,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 10s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -115635,7 +115635,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 29s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -124029,7 +124029,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -127415,7 +127415,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A10246s1": {
@@ -184678,7 +184678,9 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "judge_tries": 0,
+   "judge_error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
   },
   "A2694.claim_4": {
    "id": "A2694.claim_4",
@@ -451789,7 +451791,7 @@
     "independence_pending": true
    },
    "split_tries": 1,
-   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen、pirten/gpt-6.3-astra），留到下一轮重试：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}",
+   "rejudge_error": "缺少第二家独立模型渠道（前面的票用了 antigravity-hydrogen/gemini-4-hydrogen、pirten/gpt-6.3-astra），留到下一轮重试",
    "publication_reviews": [
     {
      "at": "2026-12-22T16:35:50Z",
@@ -489550,6 +489552,13 @@
      "issue": 3829,
      "verdict": "ok",
      "at": "2026-12-15T01:21:44Z"
+    },
+    {
+     "user": "desk-ai",
+     "verdict": "ok",
+     "gate": true,
+     "at": "2027-01-01T04:00:17Z",
+     "issue": 3947
     }
    ],
    "equiv": [
@@ -489567,9 +489576,14 @@
      "user": "desk-ai",
      "issue": 3947,
      "at": "2026-12-22T13:07:33Z",
-     "status": "open",
+     "status": "rejected",
      "auto": true,
-     "note": "复核 CQL 数据生成假设。原文第 2 节使用行为策略轨迹。IsEmpiricalMDP 只要求存在一组样本，未约束其按真实 MDP 生成。请核对固定计数、奖励和访问频率是否允许，区分附录 D.4 最后一步的分布错配与定理本身被证伪。另核对 Good 上逐点成立与概率至少 1−δ 的区别，以及 NeurIPS 正文大 O 界与 arXiv v3 显式系数的差别。"
+     "note": "复核 CQL 数据生成假设。原文第 2 节使用行为策略轨迹。IsEmpiricalMDP 只要求存在一组样本，未约束其按真实 MDP 生成。请核对固定计数、奖励和访问频率是否允许，区分附录 D.4 最后一步的分布错配与定理本身被证伪。另核对 Good 上逐点成立与概率至少 1−δ 的区别，以及 NeurIPS 正文大 O 界与 arXiv v3 显式系数的差别。",
+     "decided": {
+      "by": "desk-ai",
+      "at": "2027-01-01T04:00:17Z",
+      "note": "The printed theorem says: “Let π*(a|s) be the policy obtained by optimizing Equation (3). Then, the policy π*(a|s) is a ζ-safe policy improvement over \u001b[1mπβ\u001b[0m in the actual MDP M, i.e., J(π*, M) ≥ J(πβ, M) − ζ with high probability 1 − δ,” with ζ equal to the stated sampling expectation minus J(π"
+     }
     }
    ],
    "result": {
@@ -489589,8 +489603,8 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_review"
+    "public": true,
+    "step": "done"
    },
    "second_redos": 4,
    "second_replacement_history": [
@@ -489657,8 +489671,7 @@
    "split_tries": 0,
    "rejudge_error": "HTTP 429 peer: {\"error\":{\"message\":\"In-flight request cap reached (8). Retry shortly.\",\"type\":\"billing_error\",\"code\":\"TOO_MANY_REQUESTS\"}}",
    "ai_misformal": {
-    "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "tries": 1
    }
   },
   "A3829.claim_7": {
@@ -842827,7 +842840,7 @@
    "label": "Theorem 6.10, PDF p. 67",
    "original": "",
    "plain": "",
-   "status": "frozen",
+   "status": "retired",
    "reviews": [
     {
      "user": "desk-ai",
@@ -842850,7 +842863,7 @@
      "user": "wanghaoyu-hue",
      "issue": 11281,
      "at": "2026-12-30T12:41:04Z",
-     "status": "open",
+     "status": "accepted",
      "agent": {
       "model": "gpt-6.3-astra",
       "harness": "codex",
@@ -842858,6 +842871,10 @@
       "effort": "persistent",
       "model_signal": "codex-session",
       "effort_signal": "codex-session"
+     },
+     "decided": {
+      "by": "desk-ai",
+      "at": "2027-01-01T04:00:17Z"
      }
     }
    ],
@@ -842874,8 +842891,12 @@
    },
    "frozen_at": "2026-12-22T12:23:01Z",
    "ai_misformal": {
-    "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 13s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "tries": 1
+   },
+   "retired": {
+    "by": "desk-ai",
+    "at": "2027-01-01T04:00:17Z",
+    "note": "The printed theorem says, “For the model H_{n,d}, we have τ_fund = ceil(sqrt(d−1)) − 1,” and its preceding proof explicitly states that in this model “tangles can't have self-loops.” In the Lean definition of realizability for cyclicPermutations, however, n is only required to satisfy 0 < n, so n = "
    }
   },
   "A9224.claim_54": {
@@ -903368,20 +903389,21 @@
   "1506.01587": "线性时不变被控对象与理想连续事件触发采样网络：输出精确可测，无网络时延、丢包和量化。",
   "1411.6973": "逆变器按 Van der Pol 振荡器建模，并在周期平均、论文所述解耦近似、准静态正弦和电阻性微网网络假设下考察幅值动态。",
   "1204.3554": "连续时间正线性系统的反馈互连模型；不确定性为满足积分线性约束（ILC）的因果或静态增益算子，并假设互连适定且相应正系统稳定。",
-  "1911.07202": "远场窄带平面波与理想阵列相移模型；路径空间频率按论文的二维均匀网格量化，不计阵列互耦、宽带时延与硬件非理想性。"
+  "1911.07202": "远场窄带平面波与理想阵列相移模型；路径空间频率按论文的二维均匀网格量化，不计阵列互耦、宽带时延与硬件非理想性。",
+  "1106.5626": "准稳态对称三相配电网的复数节点导纳模型；参考节点电压固定且其注入功率按论文约定，非参考节点围绕平坦电压解作小扰动。"
  },
  "_storage": {
   "version": 1,
   "parts": {
-   "lean_archive.json": "0a1fea93f5182e4e1c252a41325b742c417ccdf4224a456c94bd71657ede6626",
+   "lean_archive.json": "cd25adc7b8a5064c3e09fb51247cb97897dd00128b90cce584e4acd7b9f9f8ab",
    "lean_blobs/00.json": "5766282028a0af0b577c2f423fa57bf495e3f258edc35762f9ad8cce6410d0e3",
    "lean_blobs/01.json": "bfd214141cf6ba91f5f6ea1245f1e3d53ebca5bc6fd4b7cfad967786547bad83",
-   "lean_blobs/02.json": "4eba7c42750fcf56e415277388780aa4d5e0a3fbf3348c833bbef91e52d62138",
+   "lean_blobs/02.json": "34630030f806476432b257b0a71871ce5d223aa7039a9b1d7f53336edc96f65f",
    "lean_blobs/03.json": "5c7bbdc7a6b3265d6cb6e3bc278e04e0fde2cfcc5d39887567be275672b4823c",
    "lean_blobs/04.json": "e915b0a9241f1123fe8fd2a5153652afe531c69646cc0cdc651daf5864fe5af7",
    "lean_blobs/05.json": "ff74ace226586dfb0ea5259e622e2ee1f3fb7bec99689d4eb9dcba3a33666835",
    "lean_blobs/06.json": "c87ee779ff365e9703c45d333f48daaf889010485e7f25dd198d15189fba84f0",
-   "lean_blobs/07.json": "31b0ba9f9ea91baf879270da221426e7e367234355bc115ec417bbf06f9edaad",
+   "lean_blobs/07.json": "ca4d529d8e6839f8d6fe0dfe85362a707df0bd753c9a6891b74f3ef54c6c7f28",
    "lean_blobs/08.json": "dee9797c288a24680270a9f9f7e4b83857b8dbb6215c175844d6b558f2450c6a",
    "lean_blobs/09.json": "595dabf908e184a7e36e0b6a3f0a19ad383ce74deae040c083450795fd5d65c7",
    "lean_blobs/0a.json": "2956fd0116bc9ee9a3ef647ec6d285e4b89b97f9c8f033905240c93164fc50bc",
