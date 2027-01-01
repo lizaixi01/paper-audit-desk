@@ -17407,7 +17407,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 15s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 14s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "5d8e04f1a4598cbcb9a96af949ebe4fced6fc28fea9fb3c812077747ddea95d0",
@@ -55425,7 +55425,7 @@
      "at": "2027-01-01T13:47:30Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 7s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -55499,7 +55499,7 @@
      "at": "2027-01-01T11:36:36Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -55628,7 +55628,7 @@
      "at": "2027-01-01T12:07:14Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -55702,7 +55702,7 @@
      "at": "2027-01-01T14:01:02Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -55762,7 +55762,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55934,7 +55934,7 @@
      "at": "2027-01-01T11:21:14Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 16s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -56054,10 +56054,10 @@
     },
     "lsp_stuck": {
      "key": "568c9d202aedd40d9479d0dad0438d8da3b435c9a0ef3e6aef883b2daf27964d",
-     "at": "2027-01-01T08:59:37Z"
+     "at": "2027-01-01T14:22:24Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56574,6 +56574,21 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "4372d88e629c04575e02d5d836a47a238381cc48b332e5ccd5cac52b1cccac86"
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "dae12456eafc589e1c1b5de328b3c760bf893ad16c2190f16ee30d095b385b9d",
+     "vote": {
+      "equivalent": false,
+      "matches": "neither",
+      "difference": "First fixes `discrepancyQ k (kept E) (2 * exp 1) (discConst m n (3 / 2))` and restricts to `0 < k`, with positivity guards `0 < u ∧ 0 < z ∧ 0 < a`; second existentially quantifies `∃ ξ₁ ξ₂ : ℝ → ℝ`, uses `hasDiscrepancy (ξ₁ α) (ξ₂ α)`, quantifies over every `k ≤ m * n` including zero, and its second disjunct only guards `0 < e`.",
+      "why": "The existential wording `for two numerical constants ξ₁, ξ₂ (independent of n and eps)` favours the second version, but both silently repair the printed Q definition: it says `Q_{ij}=1` if `(i,j)∈E` and `i∉A_r, j∉A_l`, whereas both Lean versions retain edges with `i∈A_l` and `j∈A_r`. Thus neither keeps the printed definition, even though it conflicts with the parenthetical description.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A10903.claim_45": {
