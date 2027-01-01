@@ -53447,6 +53447,47 @@
   "A10219.claim_71": {
    "original": "For reference, if $\\mtx{X}$ is an $n \\times n$ matrix and $q \\ge\n\\log n$, we have\n\\[\n\\|\\mtx{X}\\| \\le \\|\\mtx{X}\\|_{S_q} \\le e \\|\\mtx{X}\\|,\n\\]\nso that the Schatten $q$-norm is within a multiplicative constant from\nthe operator norm. Observe now that with $q' \\ge q$",
    "plain": "任意方阵及其全 SVD，包括零奇异值。Schatten 定义 q≥1，另有 q≥log n。schattenList 为奇异值实 q 范数，opSvd 对照谱范数。谱范数≤Schatten q 范数≤e 倍谱范数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "The paper states: 'if X is an n × n matrix and q ≥ log n, we have ||X|| ≤ ||X||_{S_q} ≤ e ||X||.' The Lean statement retains both non-strict inequalities, the logarithmic lower bound on q, and the standard q≥1 convention for a Schatten norm; defining the norms through an SVD does not alter the statement.",
+     "readback": "For a positive-size square real matrix X equipped with a thin decomposition X=U diag(s) Vᵀ with U,V orthonormal and all s_i nonnegative, whenever q≥1 and q≥log n, the spectral norm of X is at most the Schatten q-norm (∑ s_i^q)^(1/q), and that Schatten norm is at most e times the spectral norm.",
+     "at": "2027-01-01T12:12:33Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:17:17Z",
+      "verdict": "ok",
+      "readback": "For every positive n, real n×n matrix X and real q with q≥1 and q≥log n, the largest singular value of X is no greater than the q-powered singular-value norm, and that q-order Schatten norm is at most e times the largest singular value.",
+      "note": "This directly uses the square roots of the eigenvalues of XᵀX to obtain the same Schatten norms as the paper's inequality after Lemma 6.1. It preserves q≥log n, q≥1, non-strict bounds and the constant e=exp(1).",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T12:12:33Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_71",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
