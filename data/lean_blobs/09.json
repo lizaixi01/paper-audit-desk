@@ -53816,6 +53816,33 @@
   "A10232.claim_23": {
    "original": "Consider a rank deficient submatrix X_{T∪T′} with 2S columns (lowest eigenvalue is 0=1−δ_{2S}), and with indices in T and T′, each of size S. Then there is a vector h obeying Xh=0 and which can be decomposed as h=β−β′, where β is supported on T and likewise for β′; that is, Xβ=Xβ′. In short, this says that the model is not identifiable since both β and β′ are S-sparse.",
    "plain": "任意两个互不相交的 S 元列集，其并上的子矩阵秩亏。秩亏按存在非零核向量表述，2S≤p。cut 在两个支撑上分解，第二个向量带负号。存在不同的稀疏参数、观测相同且差在核内。只验证由秩亏到不可辨识的推论，括号中的 δ 等式单独留证，不用它加强前提。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "problem",
+     "note": "PDF p. 9 says: 'Consider a rank deficient submatrix X_{T∪T′} with 2S columns (lowest eigenvalue is 0 = 1−δ_{2S}) ... Then there is a vector h obeying Xh=0'. The Lean proposition assumes only the existence of a nonzero kernel vector and omits the printed assertion δ_{2S}=1, so it is a strictly weaker and less exact rendering of the stated case.",
+     "readback": "For disjoint S-element index sets T and U, if X has a nonzero kernel vector supported on T∪U, then there are distinct vectors b and b′ supported respectively on T and U with Xb=Xb′ and hence a nonzero kernel vector b−b′ supported on T∪U.",
+     "at": "2027-01-01T11:28:07Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-31T11:15:30Z",
+      "verdict": "ok",
+      "readback": "For disjoint S-element T,T′ with δ_{2S}=1, if X has a nonzero kernel vector supported on T∪T′, then that vector can be written h=β−β′ with β supported on T and β′ supported on T′, and Xβ=Xβ′.",
+      "note": "The source sentence on PDF p. 9 explicitly specifies a rank-deficient 2S-column submatrix and writes 'lowest eigenvalue is 0 = 1−δ_{2S}', followed by h=β−β′ and Xβ=Xβ′. The Lean statement retains δ_{2S}=1, disjoint size-S supports, and the required decomposition.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

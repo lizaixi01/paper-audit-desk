@@ -111469,7 +111469,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 29s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A9818": {
@@ -111701,7 +111701,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "已到本轮时长上限"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A9827": {
@@ -115424,7 +115424,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 17s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -115665,8 +115665,7 @@
    "package": true,
    "review_first": true,
    "ai_review": {
-    "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "tries": 0
    },
    "coverage": {
     "results": [
@@ -123952,7 +123951,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 17s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -127178,7 +127177,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A10246s1": {
@@ -725352,7 +725351,7 @@
    "frozen_at": "2026-12-18T03:26:34Z",
    "ai_misformal": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 12s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 19s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A5825.claim_2": {
@@ -829943,7 +829942,7 @@
    "frozen_at": "2026-12-22T12:23:00Z",
    "ai_misformal": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 14s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 19s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A8996.claim_1": {
@@ -863093,8 +863092,32 @@
    "label": "§1.2 Convexity and LP (1.9) (PDF p. 5)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "ok",
+     "at": "2027-01-01T11:28:07Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-30T13:57:39Z",
+      "verdict": "ok",
+      "readback": "For positive dimensions, unit-column X, positive λ and nonnegative σ, the feasible set is convex, the ℓ1 norm is convex and linear-objective compatible, LP (1.9) is represented by finitely many linear inequalities, it has the same feasible projections and infimum as the Dantzig problem, minimizers correspond, and every LP minimizer has u_i = |β_i|.",
+      "note": "PDF p. 5 says the Dantzig program 'is convex, and can easily be recast as a linear program (LP)' with variables u and β and the displayed componentwise constraints (1.9). This translation includes not only convexity but also the finite-inequality LP equivalence, its minimum value, and the forced equality u=|β| at an optimum, all consistent with (1.9).",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10232s14.claim_1",
@@ -863106,7 +863129,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2027-01-01T11:28:07Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_14"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -863120,7 +863150,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "frozen_at": "2027-01-01T11:28:07Z"
   },
   "A10232.claim_15": {
    "id": "A10232.claim_15",
@@ -863156,6 +863187,9 @@
      "key": "8e1ae9911998bd3ac509dc212f9c656e9a3f6ffe1c3983d969d2d4dfdc3ba172",
      "at": "2027-01-01T09:52:54Z"
     }
+   },
+   "ai_pair": {
+    "key": "52bdb435382fcb80044bc6f2807473186a843e4dbd148d39edce7de8d484498d"
    }
   },
   "A10232.claim_16": {
@@ -863472,6 +863506,9 @@
      "key": "3d5840760b6460aa3252c071699f87cb518e4072c93a13a329248647e849cbed",
      "at": "2027-01-01T10:17:22Z"
     }
+   },
+   "ai_pair": {
+    "key": "6138facab826ac1db42842849fe4f142443f2f0e57d62016002c16c890d8b6c6"
    }
   },
   "A10232.claim_23": {
@@ -863482,8 +863519,32 @@
    "label": "§1.3 Rank deficiency and nonidentifiability (PDF p. 9)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "problem",
+     "at": "2027-01-01T11:28:07Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-31T11:15:30Z",
+      "verdict": "ok",
+      "readback": "For disjoint S-element T,T′ with δ_{2S}=1, if X has a nonzero kernel vector supported on T∪T′, then that vector can be written h=β−β′ with β supported on T and β′ supported on T′, and Xβ=Xβ′.",
+      "note": "The source sentence on PDF p. 9 explicitly specifies a rank-deficient 2S-column submatrix and writes 'lowest eigenvalue is 0 = 1−δ_{2S}', followed by h=β−β′ and Xβ=Xβ′. The Lean statement retains δ_{2S}=1, disjoint size-S supports, and the required decomposition.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10232s23.claim_1",
@@ -863509,7 +863570,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "notified": "2027-01-01T11:28:07Z"
   },
   "A10232.claim_24": {
    "id": "A10232.claim_24",
@@ -863519,8 +863581,32 @@
    "label": "§1.3 Necessity for model identifiability (PDF p. 9)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "problem",
+     "at": "2027-01-01T11:28:07Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-30T14:54:49Z",
+      "verdict": "ok",
+      "readback": "If X has unit-norm columns, 2S≤p, and no two distinct S-sparse vectors have the same image under X, then the restricted isometry constant δ_{2S} is strictly less than 1.",
+      "note": "The statement on PDF p. 9 that model identifiability forces δ_{2S}<1 is captured by uniqueness of S-sparse preimages and the conclusion ric_X(2S)<1. The dimension condition 2S≤p is exactly what is needed for subsets of up to 2S columns to exist.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10232s24.claim_1",
@@ -863546,7 +863632,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "notified": "2027-01-01T11:28:07Z"
   },
   "A10232.claim_25": {
    "id": "A10232.claim_25",
@@ -863582,6 +863669,9 @@
      "key": "0bafd3c71db1782b1c55c8739c9941f178575c2ec632ab1a13b00f5df1850a7e",
      "at": "2027-01-01T07:57:02Z"
     }
+   },
+   "ai_pair": {
+    "key": "c6c1d55f96dfb361b2ecbbe10587992b6eedff6b0939bd834781f969b2c1b5dd"
    }
   },
   "A10232.claim_26": {
@@ -868622,8 +868712,32 @@
    "label": "Example I Table 4, comparisons across models (PDF p. 21)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "problem",
+     "at": "2027-01-01T11:28:07Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-31T17:30:28Z",
+      "verdict": "ok",
+      "readback": "For all twenty configurations in the table, the Lean requires ISIS accuracy to be 100%, SIS accuracy ≤ Lasso accuracy ≤ ISIS accuracy, and also SIS ≤ ISIS. It requires that at n=20 or 50 the p=1000 SIS and Lasso accuracies be no greater than the corresponding p=100 accuracies, and that at ρ=0.9 both SIS and Lasso accuracies be no greater than at ρ=0 for every tabulated p,n pair. Finally, it states that all three methods select n−1 variables in every tabulated configuration. The numerical fractions use the printed decimal entries, including the p=1000,n=20 Lasso entry .556.",
+      "note": "This matches the printed comparison that “large value of ρ and high-dimensionality deteriorate the performance of SIS and Lasso, and Lasso outperforms SIS somewhat” and “ISIS always picks all true variables” (PDF p. 21). Non-strict inequalities correctly allow the several table ties, while the exact table entries make the other comparisons strict where the printed values are strict. It also preserves, rather than correcting, the printed statement “All of these three methods select n−1-variables.”",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10236s71.claim_1",
@@ -868648,7 +868762,8 @@
    },
    "ai_equiv": {
     "tries": 2
-   }
+   },
+   "notified": "2027-01-01T11:28:07Z"
   },
   "A10236.claim_74": {
    "id": "A10236.claim_74",
@@ -899177,7 +899292,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -906482,18 +906597,18 @@
   "version": 1,
   "parts": {
    "lean_archive.json": "a1e437a394cc925ab4b74f5b41e58d15fc392f83d4709b2db50b6029d93b479b",
-   "lean_blobs/00.json": "a868391202ec89629589dd98d1e7e9756e11bfb835a1a6de4163d3ba16bae63d",
+   "lean_blobs/00.json": "9f81fd152886a3204ad062c788b4c96f6f4f2438c3b2bf1fe9e425ee614b179d",
    "lean_blobs/01.json": "b742523796320ecc0f2b759709dd88dd086cef8535dd5a75e8432d5cc62ebfb3",
    "lean_blobs/02.json": "e363eb8a945162634f53c8c4caf6782d9d729f0556f477f3244094616705309c",
    "lean_blobs/03.json": "ac64ebf8bdf3c45d47b0840e2d4a5e1cfb68551b67a4d5959066139e56e6c14e",
    "lean_blobs/04.json": "3633dd7a2db1cbcbffd25ce8162b172b053ff730d2d870be5d9a7d7ad6644e2b",
    "lean_blobs/05.json": "6734cdc31758702b077ebfbfc551be0c639877daa72df0786945357fe253a3c1",
-   "lean_blobs/06.json": "489cd0a2345546ca1cf962d19dd8137b977a3d895c0cda1165d993b27676295d",
-   "lean_blobs/07.json": "37ee934e21983995f0be5cd1b63975ccf9c051052b705d49c9fe847b9fd3419b",
-   "lean_blobs/08.json": "e5f6098de4bc20027ea583584fc9d59ca3aefe1ec98e5ce774baba25204eab03",
-   "lean_blobs/09.json": "86a19295d7ceb640799766d792e5dba78fbe1ea920f51b7b1dc7175169ad381f",
+   "lean_blobs/06.json": "8201052c8b91e5e2b90951d467a13b722ccad2a10da501a13344ef65572959b8",
+   "lean_blobs/07.json": "e7a305bfb4be6405dfdfc00dcaeb05b7e96edac5ff2fc99e5d63323f6d9bf7da",
+   "lean_blobs/08.json": "c75ef2208252d1f99b342d6856d127df8701cb25b276ddeb281ae9d5e074e960",
+   "lean_blobs/09.json": "279e15a2748249ba56541e6c2dc58533ee95c996af90df548eb36cfb277b6336",
    "lean_blobs/0a.json": "b0e29eb5e7c250f25c7b0f378deab0fb3b4dc42fcbf542694c2040b4a8956223",
-   "lean_blobs/0b.json": "8e5a9712a251d2f3a020f0e656a8fe9e5e703cf0ce540f6959f9df2c4cedbd8d",
+   "lean_blobs/0b.json": "4fb34e01a033b98b0328aa4cd2cf7d41b178fd7d0c1689af0924f57740c58210",
    "lean_blobs/0c.json": "947459226a8d0b0b07f2ef86d33bd3551e1b8fc90ab5505200a9df8824e7a5ef",
    "lean_blobs/0d.json": "3b786a07b220b14e1975c6b5269f70d2bac304c027aaf56b9c5071522aeed79b",
    "lean_blobs/0e.json": "dac1bbc2c913d3e1dc029875b1eb5f08d55d88fc9c35f52d421878f3cd399a95",

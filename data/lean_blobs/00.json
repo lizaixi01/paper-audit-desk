@@ -53666,6 +53666,47 @@
   "A10232.claim_14": {
    "original": "Again, the program (DS) is convex, and can easily be recast as a linear program (LP), (1.9) min ∑_i u_i subject to −u≤β̃≤u and −λ_p σ 1≤X*(y−Xβ̃)≤λ_p σ 1, where the optimization variables are u,β̃∈ℝ^p, and 1 is a p-dimensional vector of ones.",
    "plain": "任意观测和单位列设计、正 λₚ、非负 σ 与凸组合系数。组合权重非负且和为 1，辅助量逐项上下夹住 β̃。epigraph 明写两对线性不等式，lpMin 最小化各辅助分量之和。原目标凸、可行域凸，原极小点等价于可提升到相同目标值的 LP 极小点。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "ok",
+     "note": "PDF p. 5 states: 'Again, the program (DS) is convex, and can easily be recast as a linear program (LP)', followed by (1.9). The Lean formulation preserves the convex combination condition, the componentwise residual bound, and the epigraph equivalence using the sum of the u coordinates.",
+     "readback": "For every unit-column matrix X, observation vector y, positive λ and nonnegative σ, the ℓ1 objective and the Dantzig feasible set are convex, and a vector v is a Dantzig-selector minimizer if and only if there is a vector z minimizing the epigraph formulation of LP (1.9) whose coordinate sum equals the ℓ1 norm of v.",
+     "at": "2027-01-01T11:28:07Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-30T13:57:39Z",
+      "verdict": "ok",
+      "readback": "For positive dimensions, unit-column X, positive λ and nonnegative σ, the feasible set is convex, the ℓ1 norm is convex and linear-objective compatible, LP (1.9) is represented by finitely many linear inequalities, it has the same feasible projections and infimum as the Dantzig problem, minimizers correspond, and every LP minimizer has u_i = |β_i|.",
+      "note": "PDF p. 5 says the Dantzig program 'is convex, and can easily be recast as a linear program (LP)' with variables u and β and the displayed componentwise constraints (1.9). This translation includes not only convexity but also the finite-inequality LP equivalence, its minimum value, and the forced equality u=|β| at an optimum, all consistent with (1.9).",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2027-01-01T11:28:07Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_14",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -53729,6 +53770,42 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "52bdb435382fcb80044bc6f2807473186a843e4dbd148d39edce7de8d484498d",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10232,
+      "at": "2027-01-01T01:15:40Z",
+      "verdict": "ok",
+      "readback": "For β supported exactly on T₀ of cardinality S and restricted-isometry constant δ_S<1, the least-squares oracle estimator equals β plus the zero-extended Gram inverse applied to X_T₀ᵀ z; its mean squared risk is σ² trace of that Gram inverse and is at least Sσ²/(1+δ_S).",
+      "note": "The printed passage on PDF p. 6 defines the oracle least-squares projection, its noise perturbation formula, its trace risk, and the lower bound using 1+δ_S. The Lean statement explicitly defines the inverse Gram matrix on T₀ and reproduces all three assertions.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "When β is supported exactly on a set T of size S and δ_S<1, every suitable generalized inverse G supported on T gives the oracle prediction as β plus G Xᵀz; its integrated squared risk equals σ² times the trace of G, and this risk is at least Sσ²/(1+δ_S).",
+     "note": "PDF p. 6 gives β* = β + (X_TᵀX_T)⁻¹X_Tᵀz, Ekβ*−βk² = σ²Tr((X_TᵀX_T)⁻¹), and the lower bound Sσ²/(1+δ_S). The Lean assumptions on G force its nonzero block to be the inverse Gram matrix, so the prediction identity, trace formula, and lower bound match the printed calculation.",
+     "pair_key": "52bdb435382fcb80044bc6f2807473186a843e4dbd148d39edce7de8d484498d"
+    }
    }
   },
   "A10236.claim_53": {
