@@ -13008,7 +13008,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "12bad5ecada6d7302ff8bf8b21b64c16504e7a496b5d5d08a351549629605ef2",
@@ -23311,6 +23311,40 @@
    "ai_equiv": {
     "tries": 2,
     "errors": []
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Theorem 1.2 as printed allows α arbitrarily close to 1; taking c₁=c₂=1 and A=B={1,...,N−1} with α=(N−1)/N gives A+B⊆{2,...,2N−2}, while the claimed progression length exp(c(√α/log(1/α))√log N) eventually exceeds 2N as N grows. This is a boundary failure that is repaired by requiring α to be bounded away from 1 or small relative to the constants, matching the range used in the paper's application. The result is an auxiliary demonstration of the paper's methods, and the desk's main theorem, Theorem 1.1, does not depend on it.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v2",
+     "ok": true,
+     "journal": {
+      "doi": "10.1112/jlms/jdw010",
+      "venue": "Journal of the London Mathematical Society",
+      "year": 2016,
+      "checked": true
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Instance family: c1=c2=1, A=B={1,...,N-1}, alpha=(N-1)/N.\nSize hypotheses hold exactly: |A|=|B|=alpha*N=N-1.\nMoreover A+B={2,...,2N-2}, so its maximum AP length is exactly 2N-3.\nFor every c>0 and every N0, choose k>=1 with c>=2^(-k) and N=2^(2^(k+2))>=N0.\nThen exact integer bounds give (N-1)/2^k >= t+1 > log(2N), where t=2^(k+2).\nHence exp(c*f(alpha)*sqrt(log N)) > 2N > 2N-3, so no AP of the required length exists.\nConcrete first member: k=1, N=256, alpha=255/256, max AP length=509, certified bound>2N=512.\nCONFIRMED\n",
+     "script": "from fractions import Fraction\n\n# Paper's definitions:\n# A, B subset {1,...,N}; here c1=c2=1 and A=B={1,...,N-1}.\n# alpha = |A|/N = (N-1)/N.\n#\n# For every positive c and every proposed threshold N0, choose k >= 1 such that\n# c >= 2^{-k} and N = 2^(2^(k+2)) >= N0.\n#\n# All comparisons below use integers/Fractions.  The transcendental bounds are\n# certified by elementary inequalities:\n#   -log(1-x) <= x/(1-x) for 0 < x < 1,\n#   ln(2) > 1/2  (e.g. ln(2) > 1 - 1/2 + 1/3 - 1/4 = 7/12),\n#   ln(2) < 1.\n\ndef verify_k(k):\n    assert k >= 1\n\n    # t = 2^(k+2), N = 2^t\n    t = 1 << (k + 2)\n    N = 1 << t\n\n    # Exact density and cardinalities.\n    alpha = Fraction(N - 1, N)\n    card_A = N - 1\n    card_B = N - 1\n\n    # The hypotheses of the printed theorem:\n    # c1*alpha*N <= |A| <= |B| <= c2*alpha*N, with c1=c2=1.\n    assert Fraction(1) * alpha * N == card_A\n    assert card_A == card_B\n    assert Fraction(1) * alpha * N == card_B\n    assert 0 < alpha < 1\n\n    # A+B = {2, 3, ..., 2N-2}.  The longest AP contained in it has d=1\n    # and length 2N-3; no longer AP is possible in an interval of that width.\n    lo = 2\n    hi = 2 * N - 2\n    max_ap_length = hi - lo + 1\n    assert max_ap_length == 2 * N - 3\n\n    # Exact integer certificate that, whenever c >= 2^(-k),\n    # c * f(alpha) * sqrt(log N) > log(2N).\n    #\n    # For N >= 2:\n    #   sqrt(alpha) >= 1/2,\n    #   log(1/alpha) <= 1/(N-1),\n    # so f(alpha) >= (N-1)/2.\n    # Also log(N) = t*log(2) > t/2 >= 4, hence sqrt(log N) > 2.\n    # Therefore c*f(alpha)*sqrt(log N) >= (N-1)/2^k.\n    #\n    # log(2N) = (t+1)*log(2) < t+1.\n    # The following integer inequality certifies (N-1)/2^k >= t+1.\n    assert t >= 8\n    assert (N - 1) >= (t + 1) * (1 << k)\n\n    # Consequently exp(c*f(alpha)*sqrt(log N)) > 2N > 2N-3.\n    return {\n        \"k\": k,\n        \"t\": t,\n        \"N\": N,\n        \"alpha_num\": N - 1,\n        \"alpha_den\": N,\n        \"cardinality\": card_A,\n        \"max_ap_length\": max_ap_length,\n        \"strictly_exceeds\": 2 * N,\n    }\n\n# Check several concrete members of the infinite family.\nwitnesses = [verify_k(k) for k in range(1, 9)]\n\n# The same integer inequality holds for every k >= 1. Indeed:\n#   t = 2^(k+2) >= 2k+4,\n#   t-k-1 >= k+3,\n#   2^(t-k-1) >= 2^(k+3) = 2t > t+1,\n# and hence (2^t - 1) >= 2^k (t+1).\n# Thus the construction covers every c > 0 after possibly increasing k so that\n# also N >= N0.\n\nfirst = witnesses[0]  # k=1: N=256, useful as a concrete check\nprint(\"Instance family: c1=c2=1, A=B={1,...,N-1}, alpha=(N-1)/N.\")\nprint(\"Size hypotheses hold exactly: |A|=|B|=alpha*N=N-1.\")\nprint(\"Moreover A+B={2,...,2N-2}, so its maximum AP length is exactly 2N-3.\")\nprint(\"For every c>0 and every N0, choose k>=1 with c>=2^(-k) and \"\n      \"N=2^(2^(k+2))>=N0.\")\nprint(\"Then exact integer bounds give (N-1)/2^k >= t+1 > log(2N), \"\n      \"where t=2^(k+2).\")\nprint(\"Hence exp(c*f(alpha)*sqrt(log N)) > 2N > 2N-3, \"\n      \"so no AP of the required length exists.\")\nprint(f\"Concrete first member: k={first['k']}, N={first['N']}, \"\n      f\"alpha={first['alpha_num']}/{first['alpha_den']}, \"\n      f\"max AP length={first['max_ap_length']}, certified bound>2N={first['strictly_exceeds']}.\")\nprint(\"CONFIRMED\")"
+    },
+    "fact": "按论文第 1 节的定理 1.2，在 c1=c2=1、A=B={1,…,N−1}、α=(N−1)/N 时，A+B 应含有长度至少为 exp(c α^{1/2}/log(1/α) sqrt(log N)) 的等差数列，而 A+B={2,…,2N−2} 中实际最大长度为 2N−3。",
+    "at": "2027-01-01T21:41:12Z",
+    "passed": true,
+    "publish_at": "2027-01-01T21:41:12Z"
    }
   },
   "A3496.claim_10": {
@@ -28833,14 +28867,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "4a8425642e51c69685e5da0695b95bec2f542a4ac096987e78667e253ea00750",
-     "at": "2027-01-01T17:35:40Z"
+     "at": "2027-01-01T22:00:12Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "5b2de136c73bf1a32844f6f5878211346db864657a6c3e8c57a2e9dfcaaf3ee2",
-     "at": "2027-01-01T17:59:02Z"
+     "at": "2027-01-01T22:00:11Z"
     }
    }
   },
@@ -28882,14 +28916,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "2410741fe4cb68544c315aeeb49395cad0871cd8b4a76ddd9aff23918eb2d3c7",
-     "at": "2027-01-01T17:35:41Z"
+     "at": "2027-01-01T22:00:12Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ],
     "lsp_stuck": {
      "key": "04fd49f7ad4eca7064f1323cf6b609f6f3fedf986354dc47252ed2e4e1d8a895",
-     "at": "2027-01-01T17:58:57Z"
+     "at": "2027-01-01T22:00:09Z"
     }
    }
   },
@@ -51314,7 +51348,7 @@
      "at": "2027-01-01T19:15:51Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "5180475b568e66abe02cea5ef14206967b74ac8174cf48ba269a486095867b91",
@@ -51412,11 +51446,11 @@
      "at": "2027-01-01T18:52:39Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
     ],
     "lsp_stuck": {
      "key": "ab209f7742e9a7ca9ea435c7b89e0d0102222c354350468d217205405d37455c",
-     "at": "2027-01-01T17:59:07Z"
+     "at": "2027-01-01T22:00:12Z"
     }
    },
    "ai_pair": {
@@ -51701,7 +51735,7 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "8c4e65524bd7a8cbd9232aa01aa71d247064575b74676e62d44264253f6db734",
-     "at": "2027-01-01T13:05:16Z"
+     "at": "2027-01-01T21:26:37Z"
     },
     "lsp_stuck": {
      "key": "ec6f6336cc26f4a7ad41530498de00b3932942fc661c180533de0f9f061c6a07",
@@ -51879,7 +51913,7 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "e4f34a5fe0e7328147d9549b40f8a357f4272054d5e881c3f9b17cdd6939ba56",
-     "at": "2027-01-01T13:48:10Z"
+     "at": "2027-01-01T21:26:36Z"
     },
     "lsp_stuck": {
      "key": "1e795d411d47be4d82388f8097e6860e86572641f8eb45c124dfec8e3c3f2f0e",
@@ -51954,7 +51988,7 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "d78f883a95abcd8368fe3c7c136a606664447a6b829a3f20cebf36ab982465c4",
-     "at": "2027-01-01T14:32:10Z"
+     "at": "2027-01-01T21:26:36Z"
     },
     "lsp_stuck": {
      "key": "a0dd7c23bac62735df859655c17d8bf81d84709cdfd338cb1c8227b5f22d9530",
@@ -52015,7 +52049,7 @@
     "tries": 1,
     "mcp_stuck": {
      "key": "e4ef216e88895a667e0e0f6f1f8432afa3a1023026924f1dfaf72f55ac7b431e",
-     "at": "2027-01-01T15:19:06Z"
+     "at": "2027-01-01T21:26:35Z"
     },
     "lsp_stuck": {
      "key": "9fc185f60071775778ccffe90bf858a7c72030b4bea437fcc04b0818d0bb0bb3",
@@ -52734,9 +52768,9 @@
    "original": "\\begin{lemma}\n\\begin{equation}\\label{eigenvector norm L}\n\\sum_{z\\in L} \\mathbf{v}_z \\leq  \\epsilon \\sqrt{2n-4} + \\frac{18}{\\epsilon}\n\\end{equation}\n\\noindent and\n \\begin{equation}\\label{eigenvector norm S}\n \\sum_{z\\in S} \\mathbf{v}_z \\leq (1+3\\epsilon)\\sqrt{2n-4}.\n \\end{equation}\n\n\\end{lemma}",
    "plain": "固定任意正 ε，充分大的最大谱半径平面图上，按归一化特征向量的分量是否严格大于 ε 划分顶点。两部分的分量和分别满足原文上界。",
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+     "没有可用的模型"
     ]
    }
   },

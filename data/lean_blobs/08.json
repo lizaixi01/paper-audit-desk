@@ -52427,7 +52427,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -52488,11 +52488,11 @@
      "at": "2027-01-01T18:30:24Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 524 strong: error code: 524"
     ],
     "lsp_stuck": {
      "key": "70ba559f880fc55682e77ae1f3e2e06b8aba8b7d7b6a977894651bb4ddb7aadb",
-     "at": "2027-01-01T18:00:56Z"
+     "at": "2027-01-01T22:22:31Z"
     }
    },
    "ai_pair": {
@@ -52945,7 +52945,7 @@
     ],
     "mcp_stuck": {
      "key": "9562c56458eff0cd7d6a74acc5f75e29464cd0baaa600d0fa5e69bcbd0febab0",
-     "at": "2027-01-01T13:47:16Z"
+     "at": "2027-01-01T21:26:37Z"
     }
    },
    "ai_first": {
@@ -53014,14 +53014,14 @@
     "tries": 0,
     "lsp_stuck": {
      "key": "97ad7e74b32ff23077879b4d0790ff00572d48eb8402ec573ec45a263d28da06",
-     "at": "2027-01-01T15:18:26Z"
+     "at": "2027-01-01T21:26:36Z"
     },
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ],
     "mcp_stuck": {
      "key": "6fe1aa7960c2ccd80136bca0fc9aa68abc051c7154eb41487d2c19dac380c19e",
-     "at": "2027-01-01T15:40:49Z"
+     "at": "2027-01-01T21:26:38Z"
     }
    },
    "ai_pair": {
@@ -53098,7 +53098,7 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "5604e0febb3784ded5b77b49f563d3588149d1b1ac22d1f55240704c5ad00485",
-     "at": "2027-01-01T15:48:56Z"
+     "at": "2027-01-01T21:26:39Z"
     },
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
@@ -53163,9 +53163,9 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+     "没有可用的模型"
     ]
    }
   },
@@ -53182,7 +53182,7 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "8ed3e6eb6ee7a364216f49d0f5af5f726f47299d1856934b313171d6c7081ec5",
-     "at": "2027-01-01T15:26:52Z"
+     "at": "2027-01-01T21:26:40Z"
     },
     "lsp_stuck": {
      "key": "56bd3e400e7f928eac3dec7449af4c073bea544b01661e6b7941046594e65663",
@@ -53191,6 +53191,42 @@
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
+   },
+   "ai_pair": {
+    "key": "09ec61a64c60c12a09b93eb621ec87f48ce88c8513fae7f5e5e0bafd6bbce53a",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-31T17:07:04Z",
+      "verdict": "ok",
+      "readback": "For each fixed n>0 and p>n, the proposition chooses constants c>1, c1>1 and C1>0 and asserts that for a product standard-normal n×p matrix and every injective selection of q>cn columns with q≤p, the normalized sample Gram matrix exceeds the upper threshold or falls below the lower threshold with product-Gaussian probability at most exp(-C1 n).",
+      "note": "This matches the concentration property stated around equation (16): there exist c,c1>1 and C1>0 for the given random matrix, with the inequality imposed on every submatrix satisfying cn<p̃≤p. The column subset cannot be empty because c>1 and n>0, so the Rayleigh quotient and its infimum/supremum are well defined.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "The proposition chooses constants c>1, a>1 and C>0 once and uniformly, and then asserts that for every probability space, every n>0, every p>n, and every matrix whose entries are jointly independent standard normals, every column subset of size greater than cn has Gram matrix whose largest eigenvalue exceeds a and whose smallest eigenvalue is below 1/a with probability at most exp(-Cn).",
+     "note": "The source defines Property C for the random matrix Z: \"there exist some c,c1>1 and C1>0 such that\" inequality (16) holds for its n×p̃ submatrices, and Appendix A.7 says that this holds when bx is Gaussian. The Lean statement hoists the existential choice of constants outside all choices of n and p, requiring one triple of constants to work uniformly for all dimensions and all normal matrices; that uniform quantifier order is not what the printed definition states. This is the only substantive discrepancy.",
+     "pair_key": "09ec61a64c60c12a09b93eb621ec87f48ce88c8513fae7f5e5e0bafd6bbce53a"
+    }
    }
   },
   "A10246.claim_19": {
@@ -53228,6 +53264,42 @@
     "mcp_stuck": {
      "key": "ff00b19e7de7b8305591e232157f9a60907516497910187cff9e0ed224f6e6f2",
      "at": "2027-01-01T17:32:00Z"
+    }
+   },
+   "ai_pair": {
+    "key": "0a1455f619741e5c35e3d7edccaecfd8ef6fd83244c2c4f482c6a19aa57f1c7b",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-31T13:35:09Z",
+      "verdict": "ok",
+      "readback": "If a nonnegative KL-like function is zero at θ_k and has the stated second-order expansion there with symmetric matrix H, then H is positive semidefinite. Moreover, under positive definiteness of H, linearizations of any objective and finitely many constraint functions at θ_k, and δ > 0, the feasible set consisting of the linearized inequalities and 1/2(θ−θ_k)^T H(θ−θ_k) ≤ δ is convex.",
+      "note": "The source says the FIM is always positive semidefinite and that, assuming positive definiteness, problem (11) is convex. The Lean derives semidefiniteness from nonnegativity and the quadratic expansion of KL, and convexity from the positive-definite quadratic sublevel set intersected with affine half-spaces.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "If a real functional is nonnegative on every nonnegative real-valued function, then all expectations of squared linear score forms are nonnegative. Separately, for any finite-dimensional positive-definite symmetric bilinear form, every set defined by finitely many affine inequalities c_i + B_i(x) ≤ 0 and the quadratic bound B(x,x)/2 ≤ d is convex, and the bilinear form is linear in each vector argument.",
+     "note": "The paper states: “the Fisher information matrix (FIM) H is always positive semi-definite (and we will assume it to be positive-definite in what follows), this optimization problem is convex”. The Lean separates the Gram/score proof of semidefiniteness from the strict-convex trust-region ellipsoid intersected with half-spaces, matching (11).",
+     "pair_key": "0a1455f619741e5c35e3d7edccaecfd8ef6fd83244c2c4f482c6a19aa57f1c7b"
     }
    }
   },
@@ -53267,6 +53339,42 @@
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
+   },
+   "ai_pair": {
+    "key": "a5319163bd5956bb1b839530ff903410190116326098650de2deebfb44d63b7f",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": false,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": false,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-31T15:09:08Z",
+      "verdict": "problem",
+      "readback": "With δ > 0, positive-definite symmetric H, and a feasible point for the linearized constraints together with 1/2 x^T H x ≤ δ, there exists a real number M that is the least upper bound of the set of all values −1/(2λ)(q−2r·ν+ν^T Sν)+ν^T c−λδ/2 obtained with λ > 0 and ν ≥ 0.",
+      "note": "Equation (12) is printed as a maximum over λ ≥ 0 and ν ⪰ 0. The Lean only asserts existence of a least upper bound for the set of dual values, so it does not assert that a maximizing pair (λ,ν) exists, and it also does not state the dual/primal optimal-value relation implied by calling (12) “a dual to (11)”. These are weaker than the printed maximization.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "Whenever the trust-region problem is strictly feasible and d > 0, for every λ > 0 and nonnegative multiplier vector t, the Lean asserts that the proposed dual expression −B(u−Σt_iB_i,u−Σt_iB_i)/(2λ)+Σt_i c_i−λd/2 is the greatest lower bound of all values −B(u,x)+Σt_i(c_i+B(B_i,x))+λ(B(x,x)/2−d).",
+     "note": "The Lean combines the printed half-quadratic constraint “1/2(θ−θ_k)^T H(θ−θ_k) ≤ δ” from (11) with the printed dual term “−λδ/2” from (12), but then identifies that expression with the infimum of the Lagrangian using the half-quadratic constraint. Completing the square makes the actual infimum −B(u−Σt_iB_i,u−Σt_iB_i)/(2λ)+t·c−λd, differing from the Lean value by λd/2, which is nonzero under its hypotheses. Thus the asserted GLB equality is false even though both printed constants were retained.",
+     "pair_key": "a5319163bd5956bb1b839530ff903410190116326098650de2deebfb44d63b7f"
+    }
    }
   },
   "A10246.claim_43": {

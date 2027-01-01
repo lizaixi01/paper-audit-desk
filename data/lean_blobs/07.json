@@ -50778,7 +50778,7 @@
     ],
     "lsp_stuck": {
      "key": "a1ec24e421fddbc005ce1036e586a57b79a26b7a9c0fcdfb511ebd1761016e0c",
-     "at": "2027-01-01T17:12:16Z"
+     "at": "2027-01-01T21:13:24Z"
     }
    }
   },
@@ -50788,7 +50788,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -50975,7 +50975,7 @@
      "at": "2027-01-01T21:02:37Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
    },
    "ai_pair": {
@@ -51193,7 +51193,7 @@
     "tries": 2,
     "mcp_stuck": {
      "key": "141616cf4dd5fb01dae388483a6a1f28841b12cfa2c72d60ac82d74c855c713d",
-     "at": "2027-01-01T15:18:52Z"
+     "at": "2027-01-01T21:26:35Z"
     },
     "lsp_stuck": {
      "key": "7cb39721c073a86c3208e12f3bef5b24e3a48d72258b9b8e8a3ed6cb7a972df2",
@@ -51276,7 +51276,7 @@
     ],
     "mcp_stuck": {
      "key": "62c9b788166f4db2f6fe94d3745ccdc3301e1e876afb85d8563c89fec01aa858",
-     "at": "2027-01-01T15:18:27Z"
+     "at": "2027-01-01T21:26:39Z"
     }
    },
    "ai_pair": {
@@ -51436,7 +51436,7 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "9ed28932f740bd0499937245f56eee41ba380b77d863010aa6246b3682fe48cf",
-     "at": "2027-01-01T13:10:46Z"
+     "at": "2027-01-01T21:26:36Z"
     },
     "lsp_stuck": {
      "key": "6d8b87dc786c407d6ea9aa40cc486b5d970349a73ffbd7fe159141dacaa4a7de",
@@ -51510,7 +51510,7 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "6124cce88d64c176f92063134987e0870df8e44ca9f3ae0a1e11365dcebe307e",
-     "at": "2027-01-01T15:48:54Z"
+     "at": "2027-01-01T21:26:39Z"
     },
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
@@ -51753,6 +51753,33 @@
   "A10236.claim_60": {
    "original": "Section 3.3. For each of them, we applied the technique of ISIS with SCAD and $d=[n/\\log n]$ to select $q=[n/\\log n]$ variables. After that, we estimated the $q$-vector $\\bbeta$ by using SCAD. This method is referred to as ISIS-SCAD. We report in Table 7 the median of the selected model sizes and median of the estimation errors $\\|\\hbbeta -\\bbeta \\|$ in $\\ell_2$-norm. We can see clearly that ISIS improves over the simple SIS.  The improvements are more drastic for simulation II in which covariates are more correlated and the variable selections are more challenging.",
    "plain": "表 7 五组和表 1、2 对应的 SIS-SCAD 格。规模乘二保留 13.5，误差乘千。逐组比较这两个中位数，再在相同 p 下比较误差降幅。五组 ISIS 两个中位数都下降，同维数下模拟 II 的误差绝对降幅较大。不把更明显扩展到所有指标或任意数据。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "problem",
+     "note": "第二版与原文有出入，需复查两版。Table 7 values and the within-setting domination of SIS-SCAD are represented correctly, including the half-integer size 13.5 as 27/2 and the rational errors. However, the printed sentence also states that \"The improvements are more drastic for simulation II in which covariates are more correlated and the variable selections are more challenging.\" The peer proposition contains no comparison between the Simulation II gains and the corresponding Simulation I gains, so it omits that part of the reported conclusion.",
+     "readback": "The proposition says that, for five matched simulation settings, the scaled ISIS-SCAD median model size and scaled estimation error are both strictly smaller than the corresponding scaled SIS-SCAD values, and the scaled error reduction for each Simulation II setting is strictly larger than that for the corresponding Simulation I setting.",
+     "at": "2027-01-01T21:59:52Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-31T17:30:28Z",
+      "verdict": "problem",
+      "readback": "The proposition asserts the exact five ISIS-SCAD median pairs in Table 7 and says that in each of the five matched settings either the ISIS-SCAD median model size or median estimation error is strictly smaller than the corresponding SIS-SCAD entry.",
+      "note": "Table 7 values and the within-setting domination of SIS-SCAD are represented correctly, including the half-integer size 13.5 as 27/2 and the rational errors. However, the printed sentence also states that \"The improvements are more drastic for simulation II in which covariates are more correlated and the variable selections are more challenging.\" The peer proposition contains no comparison between the Simulation II gains and the corresponding Simulation I gains, so it omits that part of the reported conclusion.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
