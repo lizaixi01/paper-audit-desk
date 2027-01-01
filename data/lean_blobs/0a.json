@@ -52305,6 +52305,42 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "0ce97a3bda81658d1cd2f2daa6aeac20340ca3bb3bf2cb54bf24be3a37729bb2",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10246,
+      "at": "2027-01-01T15:36:17Z",
+      "verdict": "problem",
+      "readback": "For every finite dimension n, g and b, scalars c and delta, symmetric positive-definite H, and lambda > 0, assuming delta > 0 and existence of a strictly feasible point, if nu ≥ 0 maximizes phi(y) = -(q + 2*y*r + y^2*s)/(2*lambda) + y*c - lambda*delta/2 over all y ≥ 0, then nu equals max((lambda*c - r)/s, 0), where q, r and s are g^T H^{-1}g, g^T H^{-1}b and b^T H^{-1}b.",
+      "note": "The printed theorem says nu* = ((lambda* c - r)/s)_+, and adds \"When there is at least one strictly feasible point\"; the Lean version correctly reproduces Sym(H)>0, delta>0 and strict feasibility. However, it never requires s > 0 or b ≠ 0, so b = 0 is allowed, with strict feasibility merely forcing c < 0. Then s = 0 and Lean evaluates (lambda*c)/0 as 0, whereas the printed expression divides by s and is undefined in that allowed degenerate case. Thus Lean silently relies on its division-by-zero convention rather than keeping the needed domain restriction.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": true
+      }
+     },
+     "readback": "For all real q, r, s, c, d and positive l, when s is positive, the number nu = max((l*c - r)/s, 0) is nonnegative and maximizes over every t ≥ 0 the scalar quadratic dual expression -(q + 2*t*r + t^2*s)/(2*l) + t*c - l*d/2.",
+     "note": "第二版与原文有出入，需复查两版。The printed theorem says nu* = ((lambda* c - r)/s)_+, and adds \"When there is at least one strictly feasible point\"; the Lean version correctly reproduces Sym(H)>0, delta>0 and strict feasibility. However, it never requires s > 0 or b ≠ 0, so b = 0 is allowed, with strict feasibility merely forcing c < 0. Then s = 0 and Lean evaluates (lambda*c)/0 as 0, whereas the printed expression divides by s and is undefined in that allowed degenerate case. Thus Lean silently relies on its division-by-zero convention rather than keeping the needed domain restriction.",
+     "pair_key": "0ce97a3bda81658d1cd2f2daa6aeac20340ca3bb3bf2cb54bf24be3a37729bb2"
+    }
    }
   },
   "A10265.claim_25": {
