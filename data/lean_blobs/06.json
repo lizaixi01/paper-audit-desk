@@ -55627,7 +55627,7 @@
      "at": "2027-01-01T07:57:02Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 15s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55651,7 +55651,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 23s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55677,7 +55677,7 @@
      "at": "2027-01-01T05:37:33Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ]
    },
    "ai_pair": {
@@ -56072,6 +56072,42 @@
     "errors": [
      "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 21s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "31447872732a414a9c794a2c45cd6e9642a17a2e71e3620889bb9ba7e48eabca",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-31T15:55:50Z",
+      "verdict": "ok",
+      "readback": "Given finite MDP data, γ ∈ [0,1), stochastic initial, transition and policy distributions, any reward R and potential f, the Lean asserts that the raw discounted return J equals Σ_s μ(s)f(s) plus 1/(1−γ) times the state-, policy- and transition-weighted expectation of R + γf(s') − f(s).",
+      "note": "The printed identity is 'J(π) = E_μ[f(s)] + 1/(1−γ) E[R+γf(s')−f(s)]' in equation (20) (PDF p. 11). The Lean's trajectory-sum definition of J is equivalent to the paper's discounted-return convention.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every environment, stationary process, reward function, and potential f, the Lean says that the discounted expected return equals E_μ[f] plus 1/(1−γ) times E_{s∼dπ}[E_{a∼π,s'∼P}(R(s,a,s') + γf(s') − f(s))]. ",
+     "note": "The paper says 'Combining this with (jpi), we obtain ... J(π) = E_{s∼μ}[f(s)] + 1/(1−γ) E[R+γf(s')−f(s)]' (PDF p. 11, equation (20)). The Lean expectation order through the policy and transition kernel matches the printed expression, and 1−γ is nonzero.",
+     "pair_key": "31447872732a414a9c794a2c45cd6e9642a17a2e71e3620889bb9ba7e48eabca"
+    }
    }
   },
   "A10265.claim_8": {

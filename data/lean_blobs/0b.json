@@ -53577,7 +53577,7 @@
      "at": "2027-01-01T06:00:44Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 24s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 8s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53944,6 +53944,42 @@
     "errors": [
      "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "d228b65f951b216c498d9760bc13becacb295023496976dfc501a67cfbb2b92c",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-31T13:58:32Z",
+      "verdict": "ok",
+      "readback": "For every layer count N_l≥3 and positive reals s and τ, there exists δ>0 such that every initial real scalar a with 0<a<δ has an (N_l−1)×(N_l−1) Hessian, with diagonal a^(2N_l−4)/τ and off-diagonal 2a^(2N_l−4)/τ − s a^(N_l−3)/τ, which is not positive definite; furthermore, the Newton sequence a_{t+1}=a_t−f(a_t)/λ1(a_t), where f(a)=−((1/τ)(s−a^(N_l−1))a^(N_l−2)) and λ1=(2N_l−3)a^(2N_l−4)/τ − (N_l−2)s a^(N_l−3)/τ, does not converge to the positive optimum s^(1/(N_l−1)).",
+      "note": "The source sentence in Appendix B is: \"Note that the basin of attraction does not include small initial conditions, because for small a the Hessian is not positive definite.\" This version states non-positive-definiteness directly via the quadratic form and states non-convergence of the same scalar Newton recursion to the printed optimum a_opt=s^(1/(N_l−1)); on the sufficiently small positive initial interval used in the existential quantifier, the principal eigenvalue and values of a are nonzero, so no division-by-zero default is used.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every integer n≥2 and every positive real s and τ, there exists ε>0 such that for every real a with 0<a<ε, the scalar eigenvalue λ1 = ((2n−1)/τ)a^(2n−2) − ((n−1)s/τ)a^(n−2) is nonpositive; moreover, if the n×n symmetric matrix with diagonal a^(2n−2)/τ and off-diagonal (2a^(2n−2)−s a^(n−2))/τ has nonzero determinant at every Newton iterate, then the iteration a ↦ a − f(a)/λ1(a), with f(a) = −(s−a^n)a^(n−1)/τ, does not converge to s^(1/n). Thus n is the number N_l−1 of weight variables.",
+     "note": "Appendix B says: \"Note that the basin of attraction does not include small initial conditions, because for small a the Hessian is not positive definite.\" The Lean formulation uses n=N_l−1 and the printed λ1, f, h and g formulas; λ1≤0 witnesses non-positive-definiteness of the Hessian for small positive a, and the nonzero-determinant antecedent ensures that the Newton update does not depend on division by zero.",
+     "pair_key": "d228b65f951b216c498d9760bc13becacb295023496976dfc501a67cfbb2b92c"
+    }
    }
   },
   "A10306.claim_1": {
