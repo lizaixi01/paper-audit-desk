@@ -53265,6 +53265,42 @@
      "key": "ff00b19e7de7b8305591e232157f9a60907516497910187cff9e0ed224f6e6f2",
      "at": "2027-01-01T17:32:00Z"
     }
+   },
+   "ai_pair": {
+    "key": "0a1455f619741e5c35e3d7edccaecfd8ef6fd83244c2c4f482c6a19aa57f1c7b",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-31T13:35:09Z",
+      "verdict": "ok",
+      "readback": "If a nonnegative KL-like function is zero at θ_k and has the stated second-order expansion there with symmetric matrix H, then H is positive semidefinite. Moreover, under positive definiteness of H, linearizations of any objective and finitely many constraint functions at θ_k, and δ > 0, the feasible set consisting of the linearized inequalities and 1/2(θ−θ_k)^T H(θ−θ_k) ≤ δ is convex.",
+      "note": "The source says the FIM is always positive semidefinite and that, assuming positive definiteness, problem (11) is convex. The Lean derives semidefiniteness from nonnegativity and the quadratic expansion of KL, and convexity from the positive-definite quadratic sublevel set intersected with affine half-spaces.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "If a real functional is nonnegative on every nonnegative real-valued function, then all expectations of squared linear score forms are nonnegative. Separately, for any finite-dimensional positive-definite symmetric bilinear form, every set defined by finitely many affine inequalities c_i + B_i(x) ≤ 0 and the quadratic bound B(x,x)/2 ≤ d is convex, and the bilinear form is linear in each vector argument.",
+     "note": "The paper states: “the Fisher information matrix (FIM) H is always positive semi-definite (and we will assume it to be positive-definite in what follows), this optimization problem is convex”. The Lean separates the Gram/score proof of semidefiniteness from the strict-convex trust-region ellipsoid intersected with half-spaces, matching (11).",
+     "pair_key": "0a1455f619741e5c35e3d7edccaecfd8ef6fd83244c2c4f482c6a19aa57f1c7b"
+    }
    }
   },
   "A10246.claim_20": {
@@ -53303,6 +53339,42 @@
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
+   },
+   "ai_pair": {
+    "key": "a5319163bd5956bb1b839530ff903410190116326098650de2deebfb44d63b7f",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": false,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": false,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-31T15:09:08Z",
+      "verdict": "problem",
+      "readback": "With δ > 0, positive-definite symmetric H, and a feasible point for the linearized constraints together with 1/2 x^T H x ≤ δ, there exists a real number M that is the least upper bound of the set of all values −1/(2λ)(q−2r·ν+ν^T Sν)+ν^T c−λδ/2 obtained with λ > 0 and ν ≥ 0.",
+      "note": "Equation (12) is printed as a maximum over λ ≥ 0 and ν ⪰ 0. The Lean only asserts existence of a least upper bound for the set of dual values, so it does not assert that a maximizing pair (λ,ν) exists, and it also does not state the dual/primal optimal-value relation implied by calling (12) “a dual to (11)”. These are weaker than the printed maximization.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "Whenever the trust-region problem is strictly feasible and d > 0, for every λ > 0 and nonnegative multiplier vector t, the Lean asserts that the proposed dual expression −B(u−Σt_iB_i,u−Σt_iB_i)/(2λ)+Σt_i c_i−λd/2 is the greatest lower bound of all values −B(u,x)+Σt_i(c_i+B(B_i,x))+λ(B(x,x)/2−d).",
+     "note": "The Lean combines the printed half-quadratic constraint “1/2(θ−θ_k)^T H(θ−θ_k) ≤ δ” from (11) with the printed dual term “−λδ/2” from (12), but then identifies that expression with the infimum of the Lagrangian using the half-quadratic constraint. Completing the square makes the actual infimum −B(u−Σt_iB_i,u−Σt_iB_i)/(2λ)+t·c−λd, differing from the Lean value by λd/2, which is nonzero under its hypotheses. Thus the asserted GLB equality is false even though both printed constants were retained.",
+     "pair_key": "a5319163bd5956bb1b839530ff903410190116326098650de2deebfb44d63b7f"
+    }
    }
   },
   "A10246.claim_43": {
