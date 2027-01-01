@@ -53873,7 +53873,7 @@
      "at": "2027-01-01T04:36:25Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ]
    },
    "ai_pair": {
@@ -53973,7 +53973,7 @@
      "at": "2027-01-01T04:03:50Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 12s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -54214,6 +54214,21 @@
     "lsp_stuck": {
      "key": "e7741cdc2f9195ab31b0fd3bd0d7ecd46127063c1091c536a1c19a7a6ad7ccf7",
      "at": "2027-01-01T04:13:09Z"
+    }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "7573a2cc196fc96811d7c10d95646eef1ae5b13d3e68520412ea54626c51d73d",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "claim_40 is the single-size statement `(∀ j, b j ≠ 0 → j ∈ S) → y = X *ᵥ b + e → ∀ i, y i = (∑ j ∈ S, X i j * b j) + e i`, whereas claim_1 requires whole sequences `p, γ, X, y, ε, β`, the premises `n < p n`, `0 < γ n < 1`, `standardizedColumns`, `fullLinearModel`, `IsLittleO floorPart`, `IsMgamma ... M` and `trueModel (β n) ⊆ M`, and concludes `∃ e : Fin (floorPart (γ n) n) → Fin (p n), IsEnum M e ∧ ...` together with equality of the retained and original true-model cardinalities.",
+      "why": "The printed paragraph says that correlation learning shrinks to `M=Mγ` with `size d=[γn]=o(n)`, and then “reduces to estimating a sparse d-vector” in `y = X_M β + ε`, where `X_M` is “obtained by extracting its columns corresponding to the indices in M”; the second statement encodes exactly that Mγ/top-score condition, d-column extraction and retained-coefficient vector, whereas the first is only a generic rewriting that ignores all that context.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
     }
    }
   },
