@@ -53650,6 +53650,47 @@
   "A10219.claim_53": {
    "original": "This is of interest because suppose the low-rank matrix we wish to\nrecover is of the form\n\\begin{equation}\\label{eq:example-inc-svd2}\n   \\mtx{M} = \\sum_{k=1}^r \\lambda_k \\vct{u}_k \\vct{v}_k^*\n\\end{equation}\nwith scalars $\\lambda_k$.  Since the vectors $\\{\\vct{u}_k\\}$ and\n$\\{\\vct{v}_k\\}$ are orthogonal, the singular values of $\\mtx{M}$ are\ngiven by $|\\lambda_k|$ and the singular vectors are given by\n$\\sgn(\\lambda_k) \\vct{u}_k$ and $\\vct{v}_k$ for $k = 1,\\ldots, r$.\nHence, in this model {\\bf A1} concerns the maximum entry of the matrix\ngiven by \\eqref{eq:example-inc-svd} with\n$\\epsilon_k=\\sgn(\\lambda_k)$. That is to say, for most sign patterns,",
    "plain": "正交列及秩 r 展开中的每个非零实系数。允许负数，奇异值取绝对值，负号移入左列。thinSVD 与对角 signOf，允许同步重排列。给出奇异值、两组奇异向量和 A1 所用矩阵逐项求和。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "The paper says that because the u_k and v_k are orthogonal, “the singular values of M are given by |λ_k| and the singular vectors are given by sgn(λ_k)u_k and v_k.” The nonzero-coefficient assumption avoids any ambiguity in sgn(0), and the thinSVD condition plus signed-entry identity expresses exactly that sign adjustment; rectangular dimensions are within the rectangular extension noted at the start of Section 2.",
+     "readback": "Whenever U and V have orthonormal columns, the coefficients s_k are all nonzero, and a real matrix equals ∑ s_k u_k v_kᵀ, replacing each u_k by sign(s_k)u_k and each s_k by |s_k| gives a thin singular-value decomposition with the same V, and the corresponding signed matrix has entries ∑ sign(s_k)u_{ik}v_{jk}.",
+     "at": "2027-01-01T03:05:14Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:17:16Z",
+      "verdict": "ok",
+      "readback": "For square matrices, if λ_k are all nonzero, u and v are orthonormal families, and M = ∑ λ_k u_k v_kᵀ, then M is represented by singular values |λ_k| with left singular vectors sign(λ_k)u_k and right singular vectors v_k.",
+      "note": "This translation keeps the square n-by-n setting used in Section 2 and explicitly states that the adjusted families are orthonormal and reconstruct M through positive coefficients |λ_k|. That is the square-coordinate content of the paper's sentence about the singular values |λ_k| and singular vectors sgn(λ_k)u_k, v_k.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T03:05:14Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_53",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

@@ -52472,6 +52472,47 @@
   "A10219.claim_49": {
    "original": "Our notion of incoherence generalizes the concept of the same name\nin compressive sampling.  Notably, in~\\cite{CR07}, the authors\nintroduce the notion of the incoherence of a unitary transformation.\nLetting $\\mtx{U}$ be an $n \\times n$ unitary matrix, the\n\\emph{coherence} of $\\mtx{U}$ is given by\n\\[\n\\mu(\\mtx{U}) = n\\max_{j,k} |U_{jk}|^2.\n\\]\nThis quantity ranges in values from $1$ for a unitary transformation\nwhose entries all have the same magnitude to $n$ for the identity\nmatrix.  Using this notion, \\cite{CR07} showed that with high",
    "plain": "任意正阶复酉矩阵。指标为 n 倍模平方的最大值，范围 [1,n]。unitaryIndex 给出上界和达到最大值的坐标。所有模相等时取 1，恒等矩阵取 n。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "The paper states: “This quantity ranges in values from 1 for a unitary transformation whose entries all have the same magnitude to n for the identity matrix” after defining μ(U)=n max |U_jk|^2. The existential equality condition in unitaryIndex makes a the actual finite maximum, and the stated lower bound, upper bound, equal-entry implication, and identity-matrix endpoint all match.",
+     "readback": "For every positive dimension n, every n-by-n complex unitary matrix U, and every real number a that is the exact maximum of n times the squared entry moduli of U, a lies between 1 and n; if all entries of U have the same magnitude then a = 1, and if U is the identity matrix then a = n.",
+     "at": "2027-01-01T03:05:14Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:17:16Z",
+      "verdict": "ok",
+      "readback": "For every positive n and every unitary n-by-n complex matrix U, its coherence n times the supremum of the squared entry moduli lies in [1,n], equals 1 when all entry moduli agree, and the identity matrix has coherence exactly n.",
+      "note": "This second translation uses Complex.normSq and the supremum over the finite set of matrix positions, which is the same maximum as in the paper's definition. Its separate evaluation at the identity matrix and its equal-magnitude implication reproduce the printed range and endpoint statement.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T03:05:14Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_49",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

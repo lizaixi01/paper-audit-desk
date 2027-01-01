@@ -50967,6 +50967,47 @@
   "A10219.claim_50": {
    "original": "Finally, we would like to briefly discuss the possibility of other\nrecovery algorithms when the sampling happens to be chosen in a very\nspecial fashion.  For example, suppose that $\\mtx{M}$ is generic and\nthat we precisely observe every entry in the first $r$ rows and\ncolumns of the matrix.  Write $\\mtx{M}$ in block form as\n\\begin{equation*}\n   \\mtx{M} = \\left[\\begin{array}{cc} \\mtx{M}_{11} &  \\mtx{M}_{12}\\\\ \\mtx{M}_{21} & \\mtx{M}_{22}\n\\end{array}\\right]\n\\end{equation*}\nwith $\\mtx{M}_{11}$ an $r\\times r$ matrix. In the special case that\n$\\mtx{M}_{11}$ is invertible and $\\mtx{M}$ has rank $r$, then it is\neasy to verify that $\\mtx{M}_{22} =\n\\mtx{M}_{21}\\mtx{M}_{11}^{-1}\\mtx{M}_{12}$. One can prove this\nidentity by forming the SVD of $\\mtx{M}$, for example. That is, if\n$\\mtx{M}$ is generic, and the upper $r\\times r$ block is invertible,\nand we observe \\emph{every} entry in the first $r$ rows and columns,\nwe can recover $\\mtx{M}$.  This result immediately generalizes to\nthe case where one observes precisely $r$ rows and $r$ columns and\nthe $r \\times r$ matrix at the intersection of the observed rows and\ncolumns is invertible. However, this scheme has many practical",
    "plain": "任意秩 r 分块矩阵，观测交块 A 为可逆 r 阶矩阵。允许矩形余块，首 r 行列通过重排表示任意所选行列。fromBlocks 整体秩等于 r，IsUnit 控制逆矩阵。未观测块 D 等于 C A⁻¹ B。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "The paper states: “In the special case that M11 is invertible and M has rank r, then it is easy to verify that M22 = M21 M11^{-1} M12.” The Lean proposition has exactly these hypotheses and conclusion; allowing different lower-block row and column counts is consistent with the paper's stated rectangular extension and contains the square case.",
+     "readback": "For any rectangular block matrix whose leading r-by-r block A is invertible, if the entire block matrix has rank r, then the lower-right block D equals C A⁻¹ B, where C is the lower-left block and B the upper-right block.",
+     "at": "2027-01-01T03:05:14Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:53:15Z",
+      "verdict": "ok",
+      "readback": "For blocks A, B, C, D with A square and invertible, if the row-space dimension of the assembled block matrix is r, then D = C A⁻¹ B.",
+      "note": "The source sentence is again “M11 is invertible and M has rank r” followed by M22 = M21 M11^{-1} M12. Over the reals, row-span rank equals matrix rank for finite matrices, so the custom rowSpanRank condition is equivalent to the rank hypothesis.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T03:05:14Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_50",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

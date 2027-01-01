@@ -55338,6 +55338,47 @@
   "A10219.claim_5": {
    "original": "\\begin{lemma}\n  Let $Y_d$ be distributed as a chi-squared random\n  variable with $d$ degrees of freedom. Then for each $t > 0$\n  \\begin{equation}\n    \\label{eq:chi2}\n    \\P(Y_d - d \\ge t \\, \\sqrt{2d}  + t^2)\n\\le e^{-t^2/2} \\quad\n\\text{ and } \\quad  \\P(Y_d - d \\le -t \\,\n\\sqrt{2d}) \\le e^{-t^2/2}.\n  \\end{equation}\n\\end{lemma}",
    "plain": "任意正整数自由度、服从卡方律的实随机变量。每个 t>0，上尾加 t²，下尾没有 t²，两侧均含等号。chiLaw 以整个 z<1/2 上的矩母函数刻画分布。两项概率分别至多 exp(−t²/2)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "The paper says: “Let Y_d be distributed as a chi-squared random variable with d degrees of freedom. Then for each t>0 ...” and displays precisely these two tails. Describing the chi-squared law through its support and moment-generating function in a neighborhood of zero is mathematically equivalent, and the strict inequalities and the asymmetric t² term are preserved.",
+     "readback": "For every positive integer d, every real probability measure μ whose support is nonnegative and whose moment-generating function equals (1−2z)^(−d/2) for all real z < 1/2, and every t > 0, the μ-measure of {y : y−d ≥ t√(2d)+t²} and of {y : y−d ≤ −t√(2d)} are each at most exp(−t²/2).",
+     "at": "2027-01-01T03:05:14Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:17:16Z",
+      "verdict": "ok",
+      "readback": "For every positive integer d and every t > 0, if a chi-square random variable of d degrees of freedom is defined as the sum of squares of d independent standard Gaussian real variables, then the probabilities that Y_d−d is at least t√(2d)+t² and at most −t√(2d) are each at most exp(−t²/2).",
+      "note": "This translation constructs the usual chi-square law directly by mapping the Gaussian product measure through the sum of squares. The two events, non-strict inequalities, square root of 2d, t² only in the upper tail, and bound exp(−t²/2) agree with Lemma 2.3.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T03:05:14Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_5",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -55545,6 +55586,42 @@
     "lsp_stuck": {
      "key": "d12fc0038d0f3904e14e085c7700300adfca82340ecf5ef639a4e062865142da",
      "at": "2026-12-31T23:48:17Z"
+    }
+   },
+   "ai_pair": {
+    "key": "22efaab0300d974711e8d94a65d9b6f2b33f6f714902a76c3471474dd8f5ad0e",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-28T17:20:28Z",
+      "verdict": "problem",
+      "readback": "For every positive p and q and every nominal significance level α with 0 < α ≤ 0.215, under a probability law on R^p × R^q with finite first moments, the rejection probability under the independent-sample null computed from the two marginals converges to some limit at most α, and the supremum of those limiting null rejection probabilities among laws with distance covariance zero is exactly α; rejection is defined by strict inequality with (Φ^{-1}(1-α/2))² as the threshold.",
+      "note": "Theorem 6 (PDF p. 15) says the test rejects when nVn²/S2 > (Φ^{-1}(1-α/2))², and states lim α(X,Y,n) ≤ α and the corresponding supremum over V(X,Y)=0 equal to α; this translation keeps the strict inequality, finite-first-moment condition, and supremum. It nevertheless includes degenerate marginals in its universal quantifiers, where empS2 = 0 and Lean's x/0 = 0 convention makes the rejection test simply false. The printed statistic has an undefined 0/0 expression there, so the Lean proposition assigns a rejection probability not specified by the paper.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": true
+      }
+     },
+     "readback": "For every nominal level a with 0 < a ≤ 0.215 there is a threshold t ≥ 0 whose standard-normal cumulative probability is 1 - a/2; for every independent pair of finite-first-moment random vectors with positive product expected pairwise distance and every i.i.d. sample sequence, both the probability that the test statistic strictly exceeds t² and the probability that its square root is at least t converge to limits at most a; moreover, the least upper bound of all limiting strict-tail null rejection probabilities over laws with V(X,Y)=0 and positive distance means is exactly a.",
+     "note": "Theorem 6 (PDF p. 15) defines rejection by the strict inequality nVn²/S2 > (Φ^{-1}(1-α/2))² and states lim α(X,Y,n) ≤ α together with sup over V(X,Y)=0 equal to α. The Lean proposition adds the restriction that the product of expected pairwise distance norms is positive, excluding constant vectors, and also requires convergence for the non-strict event t ≤ sqrt(ratio) in addition to the strict test. The IsLUB formulation does express the supremum in part (ii), but these additions mean the formalized statement is not exactly the printed theorem.",
+     "pair_key": "22efaab0300d974711e8d94a65d9b6f2b33f6f714902a76c3471474dd8f5ad0e"
     }
    }
   },
