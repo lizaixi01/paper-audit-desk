@@ -17343,7 +17343,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "5d8e04f1a4598cbcb9a96af949ebe4fced6fc28fea9fb3c812077747ddea95d0",
@@ -55015,6 +55015,47 @@
   "A10219.claim_52": {
    "original": "Consider the matrix\n\\begin{equation}\\label{eq:example-inc-svd}\n    \\sum_{k=1}^r \\epsilon_k \\vct{u}_k \\vct{v}_k^*,\n\\end{equation}\nwhere $\\{\\epsilon_k\\}_{1 \\le k \\le r}$ is an arbitrary sign\nsequence. For almost all choices of sign sequences, {\\bf A1} is\nsatisfied with $\\mu_1 = O(\\mu_B \\sqrt{\\log n})$. Indeed, if one\nselects the signs uniformly at random, then for each $\\beta > 0$,\n\\begin{equation}\n  \\label{eq:incoherent1}\n  \\P(\\|  \\sum_{k=1}^r \\epsilon_k \\vct{u}_k \\vct{v}_k\\|_\\infty \\ge \\mu_B \\, \\sqrt{8\\beta r \\log n}/n) \\le (2n^2)  \\, n^{-\\beta}. \n\\end{equation}",
    "plain": "任意固定有界元素标架，所有符号串均匀。β>0，坏事件含等号，门槛 μB√(8βr log n)/n。signPr 对 2^r 个选择平均，存在超标坐标表示最大值事件。上界 2 n² n^(-β)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "The paper displays P(||∑ ε_k u_k v_k^*||_∞ ≥ μ_B√(8β r log n)/n) ≤ (2n²)n^(−β). The Lean existential over matrix positions is equivalent to the infinity norm reaching the threshold, and signPr is exactly the uniform distribution on the 2^r sign sequences; the inequality is non-strict as printed.",
+     "readback": "For square orthonormal column families U and V satisfying entry bounds with parameter μ_B > 0, and for every β > 0, under a uniformly random choice of independent signs ε_k, the probability that some entry of ∑ ε_k u_k v_kᵀ has absolute value at least μ_B √(8β r log n)/n is at most 2 n² n^(−β).",
+     "at": "2027-01-01T03:05:14Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:53:16Z",
+      "verdict": "ok",
+      "readback": "Under the same orthonormality and entry-size assumptions, for every β > 0 a uniformly random sign sequence has probability at most 2 n² n^(−β) that the maximum over matrix positions of |∑ ε_k u_k v_kᵀ| is at least μ_B√(8β r log n)/n.",
+      "note": "The source bound in (2.2) is exactly the displayed tail event. Here entryMaxAbs is a finite supremum over Fin n × Fin n, so it equals the printed infinity norm for the positive dimension enforced by 0 < r ≤ n; the exponent −β and factor 2n² match.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T03:05:14Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_52",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -55201,7 +55242,7 @@
      "at": "2027-01-01T00:59:01Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 17s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 12s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55368,7 +55409,7 @@
      "at": "2026-12-31T23:12:05Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -55442,7 +55483,7 @@
      "at": "2027-01-01T00:42:42Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 16s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },

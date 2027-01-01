@@ -5920,7 +5920,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 35s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "759e4e9697aa1c94cc8cdb3bb535ddd5d382fcfacfda0fb9ae53d1893217d394",
@@ -52071,7 +52071,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 30s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 36s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52264,7 +52264,7 @@
      "at": "2027-01-01T00:57:50Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 34s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -52419,7 +52419,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 25s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -52552,7 +52552,7 @@
    "ai_second": {
     "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52645,7 +52645,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 15s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52926,6 +52926,42 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 14s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "8aa8bf9456a676b52f7bc2a73604f58f71e9ba6225ff64e403fe016c6b4f963c",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": false,
+      "hypotheses": false,
+      "conventions": false,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10544,
+      "at": "2027-01-01T01:15:40Z",
+      "verdict": "problem",
+      "readback": "For every finite field K, positive naturals n,k,r and finite point set A together with a degree-(r+1) good polynomial constant on a partition of A into blocks of size r+1, assuming r≤k≤n, r divides k, r+1 divides n, n≤|K|, and |A|=n, the span C of all evaluations of the prescribed polynomial family has dimension k and cardinality |K|^k, has locality r in the formal recovery-function sense, and has minimum nonzero Hamming weight exactly n-k-ceil(k/r)+2.",
+      "note": "Section 3.1, Theorem 3.1 says: “The linear code C defined in (4) has dimension k and is an optimal (n,k,r) LRC code, namely its minimum distance meets the bound (2) with equality.” This version faithfully packages the good-polynomial hypothesis, evaluation code, dimension and cardinality, locality, and exact minimum-distance bound. However, `n - k - ceilDivNat k r + 2` is evaluated using natural-number subtraction, which truncates at zero; for allowed parameters n=k=4 and r=1 it yields 2 instead of the paper’s integer expression -2. Thus the Lean proposition has different semantics on parameter values not excluded by its hypotheses.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": true
+      }
+     },
+     "readback": "For every finite field K and every positive r, m, b, every polynomial g with natDegree r+1, and every injective assignment x from b blocks of r+1 indices into K that makes g equal on each block, the evaluation map from arrays indexed by Fin r × Fin m to vectors indexed by those locations is represented by a K-linear map whose image has dimension r*m.",
+     "note": "Section 3.1, Theorem 3.1 states: “The linear code C defined in (4) has dimension k and is an optimal (n,k,r) LRC code, namely its minimum distance meets the bound (2) with equality.” This Lean proposition only asserts injectivity of the evaluation map, omitting both the locality property and equality in the minimum-distance bound. It also permits block counts where r*m exceeds the possible evaluation dimension; for example, r=1, b=2, m=3 with g(x)=x^2 on four nonzero points of F_5 satisfies its hypotheses but the evaluation map cannot have rank 3.",
+     "pair_key": "8aa8bf9456a676b52f7bc2a73604f58f71e9ba6225ff64e403fe016c6b4f963c"
+    }
    }
   },
   "A3450s12.claim_1": {

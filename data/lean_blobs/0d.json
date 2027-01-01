@@ -51667,7 +51667,7 @@
      "at": "2027-01-01T02:05:12Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "b7decccad3615d9131e3aff87738c77b70233c66b52ba91662466e0276de942a",
@@ -51723,7 +51723,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 27s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 34s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51733,7 +51733,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 21s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 26s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51786,7 +51786,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 30s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51826,7 +51826,7 @@
      "at": "2027-01-01T00:58:15Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51836,7 +51836,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 8s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 20s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51858,7 +51858,7 @@
      "at": "2026-12-31T23:48:19Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 17s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "1179c40d01a7d8de22507ac9a35b420580a78b5904bd4a9d20f557e3216a9810",
@@ -51883,11 +51883,47 @@
      "at": "2026-12-31T23:48:19Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "a090f076670a5e50e7dfb0701e1c79d5c6a601e033d5308f4550c88a613b378e",
      "at": "2026-12-31T23:48:17Z"
+    }
+   },
+   "ai_pair": {
+    "key": "081a4043cce3f0bef71f459a982477137d5cd4cfd23643c204359cc94b8dba1b",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-28T17:20:28Z",
+      "verdict": "problem",
+      "readback": "For positive p and q, finite-first-moment measurable random vectors X and Y, and for every sample size n an i.i.d. sample of n pairs with the same joint law as (X,Y), if X and Y are independent then n times empirical distance covariance squared divided by the sample product distance average converges in distribution to a probability measure supported by a nonnegative, almost-surely convergent series of nonnegative multiples of squared independent standard normals with expectation 1; if they are dependent, the same statistic tends to infinity in probability.",
+      "note": "The translation otherwise follows Corollary 2 (PDF p. 14): “If E(|X|p + |Y|q) < ∞ ... almost surely” applies to the statistical conclusions, and the quadratic-form limit is encoded by the independent standard-normal series. However, the Lean hypotheses allow X or Y to be almost surely constant. Then sampleS2 is zero, and Lean's Real division gives sampleStat = 0 via 0/0, whereas the paper's denominator S2 is zero and the ratio is undefined; moreover, the independent branch demands a Gaussian quadratic-form limit with expectation 1, which the constant-zero statistic cannot have. This is a junk-value failure, not a correction of a printed misprint.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": true
+      }
+     },
+     "readback": "For every positive p and q, every probability space carrying measurable integrable random vectors X and Y with positive product of their expected pairwise distance norms, and every independent sequence of pairs having the same joint law as (X,Y), the probability that the sample product distance average vanishes tends to zero; if X,Y are independent then n times empirical distance covariance squared divided by the sample product distance average converges in distribution to a nonnegative a.s. sum of nonnegative multiples of squares of independent standard normals with expectation 1, while if they are dependent the ratio tends in probability to positive infinity.",
+     "note": "Corollary 2 (PDF p. 14) states: “If E(|X|p + |Y|q) < ∞, then: (i) If X and Y are independent, ... (ii) If X and Y are dependent, then ...”. The Lean proposition adds the unprinted hypothesis that the product of the two expected pairwise distance norms is positive and also adds a separate conjunct that the probability of S2 = 0 tends to zero. Hence it restricts the printed universal statement and does not state quite the same collection of claims, although its weak-limit and divergence formulations otherwise match the corollary.",
+     "pair_key": "081a4043cce3f0bef71f459a982477137d5cd4cfd23643c204359cc94b8dba1b"
     }
    }
   },
@@ -51926,7 +51962,7 @@
      "at": "2027-01-01T00:59:02Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 21s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 12s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -52044,14 +52080,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "66267dd61a0273f03b8b42d46b36c6b2d850d26d75c89424c3535a7ac65118d0",
-     "at": "2026-12-31T21:52:58Z"
+     "at": "2027-01-01T02:30:44Z"
     },
     "lsp_stuck": {
      "key": "bdea57688fe003f7401507c6cb8c21d8b872210d8cf0db854f13c2165e9c6c2c",
      "at": "2027-01-01T02:07:52Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 26s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 21s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_first": {
@@ -52206,7 +52242,7 @@
      "at": "2027-01-01T00:27:52Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52244,7 +52280,7 @@
      "at": "2027-01-01T01:47:06Z"
     },
     "errors": [
-     "模型出错：HTTP 524 peer: error code: 524"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
