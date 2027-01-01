@@ -54150,6 +54150,42 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "658e6b117663fee8279592c794ca701e76c2335f4f5c6123dd26a7bf7f844eff",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": false,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10903,
+      "at": "2027-01-01T01:15:40Z",
+      "verdict": "ok",
+      "readback": "For every m and n with 1 <= n <= m, every real matrix M, and every observed set E, zeroing entries whose row or column degree exceeds the trimming cutoff is the same as first sampling M on E and then keeping exactly those entries whose row and column satisfy the equivalent A_l and A_r cutoff inequalities.",
+      "note": "The paper states \"Note that \\tM^E = M^{E,\\cA}\" in Section 3.2 just before Eq. (14). With alpha = m/n and epsilon = |E|/sqrt(mn), the definitions give 2 epsilon/sqrt(alpha) = 2|E|/m and 2 epsilon sqrt(alpha) = 2|E|/n, so the two cutoff descriptions coincide. The hypotheses 1 <= n <= m preserve the paper's standing normalization.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every pair of natural numbers m and n, every real m-by-n matrix M, and every finite set E of observed cells, trimming E according to the row and column cutoffs must give the same matrix as first sampling M on E and then masking entries whose row or column fails those same cutoffs.",
+     "note": "In Section 3.2 the paper states, immediately before Eq. (14), \"Note that \\tM^E = M^{E,\\cA}\". The equality itself is represented faithfully using the non-strict trimming cutoffs, but the Lean statement ranges over all m and n, including n = 0 or m < n, whereas the paper's standing assumptions are m >= n, n positive, and hence alpha >= 1. Thus the universal range and standing hypotheses are broader than those printed.",
+     "pair_key": "658e6b117663fee8279592c794ca701e76c2335f4f5c6123dd26a7bf7f844eff"
+    }
    }
   },
   "A10903.claim_78": {

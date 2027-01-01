@@ -53375,6 +53375,43 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_first": {
+    "key": "f8bab0a535168516b408f8b1e9431a7cdd084c6b0a7f8d49e3b370eca60602e0",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10903,
+      "at": "2026-12-31T22:34:10Z",
+      "verdict": "ok",
+      "readback": "For natural m,n, positive n, real alpha >= 1 satisfying m = n alpha, and any E contained in [1,m] x [1,n], define the 0-1 matrix Q by the printed condition i not in A_r and j not in A_l; then all row sums of Q are at most 2 epsilon/sqrt(alpha) and all column sums are at most 2 epsilon sqrt(alpha).",
+      "note": "This version uses the paper's one-based indexing [N] and the printed Q condition \"i notin A_r, j notin A_l\" from Section 4.3. It then asserts exactly the two bounds in Appendix C, Eqs. (69)-(70), with epsilon = |E|/sqrt(mn). The hypotheses m = n alpha, alpha >= 1, and E subset of the matrix index product state the paper's standing m >= n normalization without adding an unintended boundary or division by zero.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every n > 0 and m >= n and every observed set E, define Q using the paper's printed condition that the row-index is not in the column set A_r and the column-index is not in the row set A_l; then every row degree of Q is at most 2 epsilon/sqrt(alpha), and every column degree is at most 2 epsilon sqrt(alpha).",
+     "note": "The Q definition in Section 4.3 is printed as \"Q_{ij}=1 if (i,j) in E and i notin A_r, j notin A_l\", with the swapped subscripts and negated memberships, and Appendix C gives the bounds \"deg(i) <= 2 epsilon/sqrt(alpha)\" and \"deg(j) <= 2 epsilon sqrt(alpha)\" as Eqs. (69)-(70). The Lean definition preserves those printed features rather than silently correcting them. The positive-dimensional and m >= n conditions keep alpha and the square roots well defined and nondegenerate."
+    },
+    "provider": "strong",
+    "model": "deepseek-v4.1-flash-1214"
    }
   },
   "A10903.claim_54": {
