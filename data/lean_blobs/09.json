@@ -28895,7 +28895,7 @@
    "ai_second": {
     "tries": 1,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 39s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "differ": {
@@ -53518,14 +53518,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "27c791471bf6f4e02925722b70eb565b7d3cc76870141a8f7246e4646c1e59a6",
-     "at": "2027-01-01T02:05:19Z"
+     "at": "2027-01-01T06:24:08Z"
     },
     "lsp_stuck": {
      "key": "337439a52650a2bc89edb990dd9d027aada43239d1b361bc886e4b903bcf85c3",
-     "at": "2027-01-01T01:42:25Z"
+     "at": "2027-01-01T05:59:58Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 28s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53653,7 +53653,7 @@
      "at": "2027-01-01T04:03:18Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 36s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 524 peer: error code: 524"
     ],
     "mcp_stuck": {
      "key": "f5ac7326a65c2a7eee3665ea6506c336f884291a18f89fd12f04c96e6ea88281",
@@ -53829,14 +53829,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "c69130f5dbfc8362d6dbd6ecda7081517689fcb0fda01855abcb431ab5e10327",
-     "at": "2027-01-01T00:36:39Z"
+     "at": "2027-01-01T05:14:21Z"
     },
     "lsp_stuck": {
      "key": "94306df7f98e27fff2fd54365bda89ab53feeb6944ab7104d6f8844176f07ba2",
      "at": "2027-01-01T04:50:14Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 17s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53941,7 +53941,7 @@
      "at": "2027-01-01T02:08:10Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -53984,6 +53984,47 @@
   "A10236.claim_46": {
    "original": "followed by the Dantzig selector can achieve the ideal risk up to a factor of $\\log d $ with $d<n$, rather than the original $\\log p$. In particular, if dimension $p$ is growing exponentially fast, i.e., $p=\\exp(O(n^\\xi))$ for some $\\xi > 0$, then a direct application of the Dantzig selector results in a loss of a factor $O(n^\\xi)$ which could be too large to be acceptable. On the other hand, with the dimensionality first reduced by SIS the loss is now merely of a factor $\\log d $, which is less than $\\log n$.",
    "plain": "任意 p、d 序列和 ξ>0，p 最终不超过 exp(Bn^ξ)。B 为正常数，最终 1≤d<n 且 p≥1。用自然对数保留原始维数因子。存在 C>0，所有充分大 n 满足绝对 log p≤Cn^ξ 且 log d<log n。只比较已给损失因子的增长，不将其写成新的误差定理。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "ok",
+     "note": "The paper contrasts the direct loss of factor O(n^ξ) when p grows exponentially with the SIS-reduced loss log d, “which is less than log n”. The strict comparison is justified by 1≤d<n, and positivity of p ensures that the logarithm in the first bound is not a junk value.",
+     "readback": "For any positive sequences p(n) and d(n), any ξ>0, if eventually 1≤d(n)<n and log p(n)=O(n^ξ), then there is a constant C>0 such that eventually |log p(n)|≤C n^ξ and log d(n)<log n.",
+     "at": "2027-01-01T06:44:06Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2027-01-01T01:39:13Z",
+      "verdict": "ok",
+      "readback": "For any strictly positive integer sequence p that satisfies log p(n)≤C n^ξ eventually for some ξ>0 and C>0, every n and γ∈(0,1) satisfying 1≤⌊γn⌋<n give log ⌊γn⌋<log n.",
+      "note": "This captures the SIS choice d=[γn]<n and the printed assertion that the resulting factor log d “is less than log n”. The exponential-growth assumption on p is retained as the surrounding regime, while positivity and d≥1 avoid Real.log 0 and the strict bound matches d<n.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2027-01-01T06:44:06Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_46",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -54005,23 +54046,40 @@
     ]
    },
    "ai_equiv": {
-    "tries": 0,
-    "lsp_stuck": {
-     "key": "9c9e533a6afa9162ff654619a8697003d7faa04c89d8e9a691dacdf236ecdf96",
-     "at": "2027-01-01T01:46:31Z"
-    },
-    "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
-    ],
-    "mcp_stuck": {
-     "key": "c0bdf2f99d52a9fae115fd8f0c5c1dc5ca8547c1505b88538ce82f9349345224",
-     "at": "2027-01-01T02:08:41Z"
-    }
+    "tries": 1,
+    "errors": []
    }
   },
   "A10236.claim_49": {
    "original": "(2002). The SIS-SCAD-LD and SIS-SCAD-NB both chose 16 genes and made 1 test error with training errors 0 and 4, respectively, while the nearest shrunken centroids method picked up 21 genes and made 1 training error and 2 test errors.",
    "plain": "三种方法的报告数按 38 个训练、34 个测试样本核对。错误数与样本量比较，基因数按末列。依 LD、NB、最近收缩质心的顺序分别读为 (0,1,16)、(4,1,16)、(1,2,21)。两个 SIS 方法均选较少基因，测试错误率为第三法一半，训练与测试数自洽。只核内部计数，不把这个比例外推到新病人。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "problem",
+     "note": "The paper gives 7129 genes, 47 ALL and 25 AML samples, and the split 38=27+11 training versus 34=20+14 test before reporting the Table 3 errors. The Lean proposition omits the gene count and all class-by-class split counts, reducing the sample-split statement to 38+34=72, while adding unsigned comparison clauses such as the test-error division by 34 and the training count being at most 38.",
+     "readback": "It asserts 38+34=72, fixes the three method triples (training errors, test errors, gene counts) at (0,1,16), (4,1,16) and (1,2,21), and says both SIS-SCAD methods use fewer genes than the nearest-shrunken-centroids method, have exactly half its test error, and have error counts no larger than the training and test denominators.",
+     "at": "2027-01-01T06:44:06Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-31T17:53:49Z",
+      "verdict": "ok",
+      "readback": "It records exactly the paper's 7129 genes, 72 samples split as 47 ALL and 25 AML, 38 training samples split as 27 and 11, 34 test samples split as 20 and 14, and the Table 3 training error, test error and gene counts for SIS-SCAD-LD, SIS-SCAD-NB and nearest shrunken centroids.",
+      "note": "The source explicitly states the 7129-gene, 72-sample data with 47/25 class counts and the 38=27+11 training and 34=20+14 test splits. The Table 3 entries (0/38 and 1/34 with 16 genes; 4/38 and 1/34 with 16 genes; 1/38 and 2/34 with 21 genes) are also reproduced by the recorded counts. No extra quantitative comparison is introduced.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -54043,18 +54101,8 @@
     ]
    },
    "ai_equiv": {
-    "tries": 0,
-    "lsp_stuck": {
-     "key": "4feefa6676d9d04694c5723f43693016c3fc4ce5b27f5d002b72731a0e16767b",
-     "at": "2027-01-01T02:31:54Z"
-    },
-    "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
-    ],
-    "mcp_stuck": {
-     "key": "79c6087a1f0a1e5dfdaac0f45d9702480e33ab33c161cdaed81f0539ceb0f355",
-     "at": "2027-01-01T03:12:54Z"
-    }
+    "tries": 1,
+    "errors": []
    }
   },
   "A10236.claim_51": {
@@ -54111,7 +54159,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 34s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54211,10 +54259,10 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "936c3c93ca2866180c55bc79024f2731ba045addf252c3d9dd31cb6f956d9502",
-     "at": "2027-01-01T01:26:52Z"
+     "at": "2027-01-01T05:27:47Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54248,7 +54296,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54272,7 +54320,7 @@
      "at": "2027-01-01T03:48:45Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54324,7 +54372,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54362,7 +54410,7 @@
      "at": "2027-01-01T01:36:17Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -55539,6 +55587,9 @@
   },
   "A10236s46.claim_1": {
    "original": "We will show in Theorem 4 in Section 5 that an application of SIS followed by the Dantzig selector can achieve the ideal risk up to a factor of $\\log d $ with $d<n$, rather than the original $\\log p$. In particular, if dimension $p$ is growing exponentially fast, i.e., $p=\\exp(O(n^\\xi))$ for some $\\xi > 0$, then a direct application of the Dantzig selector results in a loss of a factor $O(n^\\xi)$ which could be too large to be acceptable. On the other hand, with the dimensionality first reduced by SIS the loss is now merely of a factor $\\log d $, which is less than $\\log n$."
+  },
+  "A10232s41.claim_1": {
+   "original": "We now consider the case where the design matrix has i.i.d. entries taking on values ±1, each with probability 1/2 (the entries are then divided by √n so that the columns have unit norm). This simply amounts to measuring differences among randomly selected subsets of coordinates."
   }
  }
 }

@@ -52180,6 +52180,33 @@
   "A9825.claim_1": {
    "original": "If $\\cG\\cong\\cH$ then $\\sigma_{i,j}^{-1}(\\cG)\\cong\\cH$.",
    "plain": "引理 14。对每个 i,j∈[n]，任取一个相交的 r-一致原像族。若依原文第 2 节逐集移动所得的族同构于 H，则该原像亦同构于 H。这里的逆指第 4 节相交族证明中的前一族，未假设 j<i；另证去掉相交条件的版本不成立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9825,
+     "verdict": "problem",
+     "note": "Lemma 14 in the paper states: \"If G ≅ H then σ_{i,j}^{-1}(G) ≅ H.\" The Lean statement instead assumes that the forward (i,j)-shift of F is of type H and concludes that F is of type H, reversing the implication and replacing application of the inverse shifting operation with a preimage condition. It also explicitly adds that F is intersecting, which is not a hypothesis of the printed lemma.",
+     "readback": "For all natural numbers n and r with 2 ≤ r and 2r < n, all i and j in {1,...,n}, and every r-uniform intersecting family F of subsets of {1,...,n}, if shifting F by the (i,j)-shift (moving i to j unless the moved set is already present) produces a family isomorphic to the Hilton–Milner family H, then F itself is isomorphic to H.",
+     "at": "2027-01-01T06:26:04Z",
+     "pair": {
+      "issue": 9901,
+      "at": "2026-12-26T18:22:50Z",
+      "verdict": "problem",
+      "readback": "For all natural n and r with 2 ≤ r and 2r < n, all distinct i and j in an n-element type, and every r-uniform intersecting family F, if the forward (i,j)-shift of F is isomorphic to the Hilton–Milner family H, then F is isomorphic to H.",
+      "note": "The printed Lemma 14 says: \"If G ≅ H then σ_{i,j}^{-1}(G) ≅ H.\" The Fin n representation is harmless, but the Lean statement again replaces that implication by \"if the forward shift of F has type H, then F has type H,\" requiring an additional intersecting hypothesis on F and reversing the direction of the printed implication. The explicit i ≠ j restriction is also additional, although normally implicit in shifting conventions.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
@@ -52400,7 +52427,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 40s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 29s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52458,14 +52485,50 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "8046d3857856ce27f986dc94803381546e221c7ddaf8a161a247e5fb776099ab",
-     "at": "2027-01-01T01:18:56Z"
+     "at": "2027-01-01T05:35:12Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 16s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "70ba559f880fc55682e77ae1f3e2e06b8aba8b7d7b6a977894651bb4ddb7aadb",
-     "at": "2027-01-01T00:57:27Z"
+     "at": "2027-01-01T05:13:33Z"
+    }
+   },
+   "ai_pair": {
+    "key": "bfa2c6ad5ef037f8171a55f09f5b5ad225ba910ae80308cfb4fe089bd01837bd",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": false,
+      "definitions": false,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:17:16Z",
+      "verdict": "ok",
+      "readback": "For any two orthonormal bases f and g of ℝⁿ, there exist unitary matrices F and G sending f_j to the j-th standard basis vector and g_j to the j-th standard basis vector, respectively, and for every matrix X, the bilinear form f_i* X g_j equals e_i*(F X Gᵀ)e_j.",
+      "note": "The printed passage says: ‘there exist unitary transformations F and G such that e_j = F f_j and e_j = G g_j’ and then ‘f_i* X g_j = e_i*(F X Gᵀ)e_j’. This translation states exactly those facts for real finite-dimensional spaces, with orthonormal basis and unitary matrices given explicitly.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "First, for orthonormal-column F,G, the bilinear coordinate ∑ₐ∑_b F(i,a)X(a,b)G(j,b) equals (F X Gᵀ)(i,j). Second, there exist positive C,c such that for every rank-r matrix M whose transformed form has an orthonormal singular expansion obeying incoherence assumptions, every β>2, and every budget k satisfying the printed sufficient sample-size alternatives, sampling k entries uniformly from an n×n measurement grid recovers M with probability at least 1−c n^(−β), where recovery means every candidate X satisfying the observed bilinear equalities and either nuclear norm or rank no larger than M must equal M.",
+     "note": "The paper’s sentence is simply that unitary F,G satisfy e_j=F f_j and e_j=G g_j, hence f_i* X g_j = e_i*(F X Gᵀ)e_j, and that nuclear-norm recovery follows under Theorem 1.1’s conditions. The Lean replaces the recovery consequence with a stronger condition using ‘nuc X ≤ nuc M ∨ rank X ≤ rank M’ and also introduces an explicit sampling budget; the disjunction is not the paper’s assertion that the minimizer of the nuclear-norm program is unique, and the formal statement therefore says something different.",
+     "pair_key": "bfa2c6ad5ef037f8171a55f09f5b5ad225ba910ae80308cfb4fe089bd01837bd"
     }
    }
   },
@@ -52760,11 +52823,11 @@
      "at": "2027-01-01T04:37:00Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ],
     "mcp_stuck": {
      "key": "9562c56458eff0cd7d6a74acc5f75e29464cd0baaa600d0fa5e69bcbd0febab0",
-     "at": "2027-01-01T00:58:40Z"
+     "at": "2027-01-01T05:14:35Z"
     }
    }
   },
@@ -52847,7 +52910,7 @@
      "at": "2027-01-01T03:12:27Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "2bdd317144029040bea3dc988f45eb53b843e3eaf3ada8624f4b18692bb78894",
@@ -52911,7 +52974,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 10s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 35s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52969,7 +53032,7 @@
      "at": "2027-01-01T02:10:18Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ],
     "mcp_stuck": {
      "key": "ff00b19e7de7b8305591e232157f9a60907516497910187cff9e0ed224f6e6f2",
@@ -53004,11 +53067,11 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "575c9b8bb4cc77c5859d0bf92d95087d7a7c0cfd7726bd76a867dc3a513ee311",
-     "at": "2027-01-01T00:27:53Z"
+     "at": "2027-01-01T05:27:46Z"
     },
     "lsp_stuck": {
      "key": "4f09cb08fac884e3334c8f68a5a06b3d025b15db7e4e09baf8076b42b03abe4b",
-     "at": "2027-01-01T00:27:52Z"
+     "at": "2027-01-01T05:27:45Z"
     },
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
@@ -53118,8 +53181,44 @@
      "at": "2027-01-01T02:39:05Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ]
+   },
+   "ai_pair": {
+    "key": "7022c997a884a7c3f105eece2c5a6b5500d43078cb84c628f64767a22d4b2597",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": false,
+      "hypotheses": false,
+      "conventions": false,
+      "definitions": false,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10246,
+      "at": "2027-01-01T02:25:39Z",
+      "verdict": "problem",
+      "readback": "For every finite dimension and every symmetric positive-definite matrix H, vectors g and b, and scalars c,δ with δ>0, if the linear and quadratic constraints admit a strictly feasible point, then the value obtained from the two projected square-root branch points, selecting the first on equality, is a maximizer of the piecewise dual function over all λ≥0.",
+      "note": "The printed tie rule is strict: “λ* = λ_a* if f_a(λ_a*) > f_b(λ_b*) and λ* = λ_b* otherwise,” while Lean uses f_a(...) ≥ f_b(...). Projection is taken over the closure of a set, with fallback to the input point if no minimizer exists, rather than the paper's Proj on the stated Λ set. Moreover, s may be zero and δ−c²/s may be non-positive, while Lean's real division and square root silently return 0, and IsArgMax also evaluates λ=0 where the printed reciprocal expressions are undefined.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": false,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": false
+      }
+     },
+     "readback": "For every finite dimension, symmetric positive-definite bilinear form H, vectors u and v, and scalars c,d with d>0, if the linear and quadratic constraints admit a strictly feasible point, b(v,v)>0, and c²/b(v,v)≤d, then there exists λ such that both projected branch values are strictly positive and nearest points to the two active/inactive parameter sets, λ selects the first branch when its value is ≥ the second, and λ is a positive global maximizer of the piecewise dual function over all positive λ.",
+     "note": "The printed theorem says “λ* = λ_a* if f_a(λ_a*) > f_b(λ_b*) and λ* = λ_b* otherwise,” whereas selectL with weak=true chooses the a-branch on equality, i.e. uses ≥. It also requires both projected branch values to be strictly positive and maximizes only over t>0, while the paper uses Λ sets constrained by λ≥0 and an argmax over λ≥0. In addition, the same H.b is used both for xᵀHx in strict feasibility and for quantities that the paper defines using H⁻¹, and an extra c²/s≤d restriction is imposed that does not appear in the printed hypotheses.",
+     "pair_key": "7022c997a884a7c3f105eece2c5a6b5500d43078cb84c628f64767a22d4b2597"
+    }
    }
   },
   "A10246.claim_53": {
@@ -53149,14 +53248,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "60cf31fa4b4806d455cfdb03ffe260689c5bc5e790b28512a87ef345210392e0",
-     "at": "2027-01-01T01:27:25Z"
+     "at": "2027-01-01T05:28:31Z"
     },
     "lsp_stuck": {
      "key": "6439268de47f49546f6da0bda8c341e5733d37c73fe590502dc9885ed98c4e77",
-     "at": "2027-01-01T01:27:24Z"
+     "at": "2027-01-01T05:28:30Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -53292,14 +53391,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "889dc6391eefe939f92a61b76ba9870c64f552de673ef9e7b5761cfc8370b01f",
-     "at": "2027-01-01T01:06:02Z"
+     "at": "2027-01-01T05:29:33Z"
     },
     "lsp_stuck": {
      "key": "1dbdf609c7f3d3334186a0d83ed936efffa4f1ebbdc787c2ee7f7958d905d35e",
-     "at": "2027-01-01T01:06:01Z"
+     "at": "2027-01-01T05:29:31Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53354,14 +53453,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "8f5522b7af5cfe613c2dac08963471ad365ce3e0f9cd89846f8472d444d47ec8",
-     "at": "2027-01-01T00:48:49Z"
+     "at": "2027-01-01T05:29:17Z"
     },
     "lsp_stuck": {
      "key": "dfbb8e00a22a7564f6ce5376de93e2e2d7f55f7ca0aea103e56567f486d99016",
-     "at": "2027-01-01T00:48:49Z"
+     "at": "2027-01-01T05:29:16Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53454,7 +53553,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54423,6 +54522,21 @@
      "readback": "For every finite-dimensional real normed space, convex set function h, differentiable f and h with derivatives df and dh, every L>0, μ≥0 and every sequence X in Q satisfying the relative smoothness/strong-convexity inequalities on the intrinsic interior and minimizing the primal-gradient model over Q at every step, the sequence f(X k) is nonincreasing, and for every k≥1 and every x∈Q, f(X k)−f(x) is at most the piecewise rate pgRate(L,μ,D_h(x,X0),k), which in turn is at most (L−μ)/k times D_h(x,X0).",
      "note": "Theorem 3.1 is stated for L>0, μ≥0, all k≥1 and x∈Q, with middle expression μ D_h(x,x^0)/((1+μ/(L−μ))^k−1), interpreted by a limit when μ=0. The Lean statement omits the paper's standing assumptions that Q is closed and convex and that f is convex; it assumes only that h is convex on Q. Moreover, pgRate silently sets the middle expression to 0 whenever L≤μ, whereas the printed theorem has no such branch (and its denominator is not defined at μ=L). Thus it does not reproduce the printed statement exactly.",
      "pair_key": "d480bd69af5a5258949d0c56b6c8fec95fcf74d877b694ae0318cf908475944e"
+    }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "f9399d1ca16431df458ac2c196530a9eeb96acd4654ac75ec38e005d88942700",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "In the rate conclusion, the first uses `pgRate L μ (pgD h dh x (X 0)) k`, whose definition contains `if μ = 0 then L / k * D else if L ≤ μ then 0 else μ * D / ((1 + μ / (L - μ)) ^ k - 1)`, and directly asserts the two inequalities with that value. The second instead requires `∃ b : ℝ, printed31 L μ (gap31 h H x (u 0)) k b ∧ f (u k) - f x ≤ b ∧ b ≤ (L - μ) / k * gap31 h H x (u 0)`, where for `μ ≠ 0`, `printed31` requires `L - μ ≠ 0` and `(1 + μ/(L-μ))^k - 1 ≠ 0` and fixes `b = μ * D / ((1 + μ/(L-μ))^k - 1)`. The first also omits the second's `IsClosed Q`, `Convex ℝ Q`, and `ConvexOn ℝ Q f` hypotheses.",
+      "why": "The paper's standing set-up says `Q` is a closed convex set and `f` is a differentiable convex function, and Theorem 3.1 prints the middle quantity `\\frac{\\mu D_h(x,x^0)}{(1+\\frac{\\mu}{L-\\mu})^k-1}` with only the special instruction that when `μ = 0` it is defined by the limit; it contains no `L ≤ μ ↦ 0` replacement, so the first silently adds a branch, whereas the second retains the printed fraction and its required nonzero denominators.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
     }
    }
   },

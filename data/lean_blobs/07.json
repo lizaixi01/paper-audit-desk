@@ -50771,10 +50771,10 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "a913c4c654244b06f578dbddc410ae0d193ac80b45a5589b78331751ce05eea8",
-     "at": "2027-01-01T02:05:11Z"
+     "at": "2027-01-01T06:23:56Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "a1ec24e421fddbc005ce1036e586a57b79a26b7a9c0fcdfb511ebd1761016e0c",
@@ -50788,13 +50788,40 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 32s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 31s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
   "A10219.claim_42": {
    "original": "\\item The second example is more general and, in a nutshell, simply\n  requires that the components of the singular vectors of $\\mtx{M}$\n  are small.  Assume that the $\\vct{u}_j$ and $\\vct{v}_j$'s obey\n\\begin{equation}\n  \\label{eq:muB}\n  \\max_{ij} |\\<\\vct{e}_i, \\vct{u}_j\\>|^2 \\le \\mu_B/n, \\quad  \\max_{ij} |\\<\\vct{e}_i, \\vct{v}_j\\>|^2\n  \\le \\mu_B/n,\n\\end{equation}\nfor some value of $\\mu_B=O(1)$. Then the maximum coherence is at\nmost $\\mu_B$ since $\\mu(U) \\le \\mu_B$ and $\\mu(V) \\le \\mu_B$.",
    "plain": "方阵两组每个元素平方≤μB/n 的正交列。0<r≤n，A0 取 μB。boundedEntries 逐元，aZero 对各行求和。两边相干度同时有上界 μB。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "problem",
+     "note": "第二版与原文有出入，需复查两版。Printed equation (1.12) is ‘max_{ij} |⟨e_i,u_j⟩|² ≤ μ_B/n’ and the same with n, in the section where n is the common square dimension. This translation divides by max(n1,n2) even for a rectangular n2<n1, although for u supported on n1 coordinates the paper’s scaled expression would use the corresponding ambient dimension, not the larger one for both. It therefore changes the bound when n1≠n2.",
+     "readback": "For positive r≤n and orthonormal-column U,V, if every entry squared of both U and V is at most b/n for some b>0, then the row-coherence bounds for both matrices hold with parameter b: every squared row norm is at most b·r/n.",
+     "at": "2027-01-01T06:14:49Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:53:15Z",
+      "verdict": "problem",
+      "readback": "For positive n1,n2,r and orthonormal families u,v, if every component squared is at most μ_B divided by the larger of n1,n2, then both coherences are at most μ_B.",
+      "note": "Printed equation (1.12) is ‘max_{ij} |⟨e_i,u_j⟩|² ≤ μ_B/n’ and the same with n, in the section where n is the common square dimension. This translation divides by max(n1,n2) even for a rectangular n2<n1, although for u supported on n1 coordinates the paper’s scaled expression would use the corresponding ambient dimension, not the larger one for both. It therefore changes the bound when n1≠n2.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": false,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -50907,7 +50934,7 @@
      "at": "2027-01-01T03:41:35Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
@@ -51040,7 +51067,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 20s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51076,7 +51103,7 @@
      "at": "2027-01-01T04:38:14Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "62c9b788166f4db2f6fe94d3745ccdc3301e1e876afb85d8563c89fec01aa858",
@@ -51155,7 +51182,7 @@
      "at": "2027-01-01T04:05:44Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -51230,7 +51257,7 @@
      "at": "2027-01-01T04:42:12Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -51300,7 +51327,7 @@
      "at": "2027-01-01T03:12:27Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 14s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "a49376d1f6b6a9d000b98d00b50316be7332b02978b4330027fa73d88b4616fc",
@@ -51485,6 +51512,33 @@
   "A10236.claim_48": {
    "original": "and $d' =[\\frac{3}{2}n/\\log n]$, $[\\frac{3}{2}n/\\log n]$, and $[n/\\log n]$, respectively. The simulation results are similarly summarized in Figure 6 (based on 500 simulations) and Table 2. Similar conclusions as those from simulation I can be drawn. As in simulation I, we did not include the Gauss-Dantzig selector for simplicity. It is interesting to observe that in the first setting here, the Lasso gives large models and its estimation errors are noticeable compare to the norm of the true coefficient vector $\\bbeta$.",
    "plain": "表 2 的 (1000,5)、(1000,8)、(20000,14) 三组。规模乘二，误差乘千，未报告原始 DS 时不作跨列比较。对所有报告格沿用表 1 的比较，首组另对照真支撑 5 及真系数范数 3.304。三组 SIS-SCAD 两项中位数均最小，原始 Lasso 首组规模大于 5 且误差超过真范数三分之一。三分之一是由 1.257 与 3.304 算出的可核下界，论文没有给形容词的通用阈值。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "problem",
+     "note": "The paper reports Table 2 and says “Similar conclusions as those from simulation I can be drawn”, adding that in the first setting the Lasso gives large models and noticeable errors relative to the norm of β. The Lean proposition adds the unprinted numerical thresholds s<Lasso_size/2 and Lasso_error>‖β‖/3 and encodes the qualitative comparisons as a particular collection of strict pairwise inequalities. These extra quantitative assertions are not stated in the paper.",
+     "readback": "For the three Simulation II rows, SIS-SCAD must have both smaller median selected size and smaller median error than SIS-DS, SIS-DS-SCAD and SIS-DS-AdaLasso, SIS-DS-SCAD must have smaller error than SIS-DS-AdaLasso, and for the two p=1000 rows SIS-SCAD must beat DS and Lasso while SIS-DS must improve on DS. In addition, for the first row the true model size must be less than half the Lasso size and the Lasso error must exceed one third of the printed coefficient L2 norm.",
+     "at": "2027-01-01T06:44:06Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-31T17:30:28Z",
+      "verdict": "problem",
+      "readback": "The proposition records the first Simulation II setting as n=200, p=1000, s=5, ‖β‖=3.304, Lasso median size 91 and Lasso median error 1.257, and asserts assertions including s<91, 91<200, and 3.304/3<1.257<3.304.",
+      "note": "The printed text gives 3.304, Lasso size 91 and error 1.257 for this first setting, and says only that the errors are “noticeable compare to the norm” of β. The inequalities replacing “noticeable” by an exact one-third threshold, together with 91<200, are translator-added bounds; the proposition also covers only the first of the three Simulation II settings.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": false,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51586,7 +51640,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51624,7 +51678,7 @@
      "at": "2027-01-01T03:48:22Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 13s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -51698,7 +51752,7 @@
      "at": "2027-01-01T01:47:47Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
@@ -51796,14 +51850,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "f4d917d34243ee749680bf8429f72c5f581faf6980fd294a19fbc822807d9057",
-     "at": "2027-01-01T01:06:44Z"
+     "at": "2027-01-01T05:30:39Z"
     },
     "lsp_stuck": {
      "key": "b3c81a07d03e2e98888fa88500a86382e534e1772f5fff8ba7bca24e934642ac",
-     "at": "2027-01-01T01:06:43Z"
+     "at": "2027-01-01T05:30:38Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
@@ -52710,6 +52764,24 @@
   },
   "A10234s40.claim_1": {
    "original": "For random samples $\\mathbf{X}$ from the distribution of $X$ in $\\mathbb{R}^p$ and $\\mathbf{Y}$ from the distribution of $Y$ in $\\mathbb{R}^q$, define the scaled samples $\\mathbf{X}^*$ and $\\mathbf{Y}^*$ by\n(3.2)                   $\\mathbf{X}^* = \\mathbf{X}S_X^{-1/2}, \\qquad \\mathbf{Y}^* = \\mathbf{Y}S_Y^{-1/2},$\nwhere $S_X$ and $S_Y$ are the sample covariance matrices of $X$ and $Y$, respectively. Although the sample vectors in (3.2) are not invariant to affine transformations, the distances $|X_k^* - X_l^*|$ and $|Y_k^* - Y_l^*|$, $k,l=1,\\ldots,n$, are invariant to affine transformations. Then the affine distance correlation statistic $R_n^*(\\mathbf{X},\\mathbf{Y})$ between random samples $\\mathbf{X}$ and $\\mathbf{Y}$ is the square root of\n$R_n^{*2}(\\mathbf{X},\\mathbf{Y}) = \\frac{V_n^2(\\mathbf{X}^*,\\mathbf{Y}^*)}{\\sqrt{V_n^2(\\mathbf{X}^*)V_n^2(\\mathbf{Y}^*)}}.$"
+  },
+  "A11445.claim_1": {
+   "original": "Suppose that the demand requirements $F_i$ for all $i$ are positive. Then for any node $i$, at least one node $j$ in $i$'s one-hop neighborhood in $\\hat{G}$, i.e., $\\mathcal{N}_i^{\\alpha D}$, must have $x_j=1$ in the optimal solution of \\eqref{originalprob}.",
+   "plain": "所有需求严格为正时，每个节点 i 的闭 αD 邻域中都有原选址问题最优解选中的站点 j。允许 j=i，否则 i 与 j 在阈值 D 的图中相邻。该结论对每个二元覆盖解均成立，适用于原文两种入流读法和选中子图连通的模型。对任意保留二元性及覆盖约束的选址问题，每个最优解还可在每个中心的邻域选定这样的 j，加入 xⱼ=1 后原解仍是最优解。",
+   "attached": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 11445,
+    "at": "2027-01-01T06:52:22Z",
+    "module": "Audit.A11445",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }

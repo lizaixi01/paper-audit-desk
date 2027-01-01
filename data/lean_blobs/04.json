@@ -53893,7 +53893,7 @@
      "at": "2027-01-01T04:49:29Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -53968,7 +53968,7 @@
      "at": "2027-01-01T02:55:48Z"
     },
     "errors": [
-     "模型出错：HTTP 524 peer: error code: 524"
+     "模型出错：已到本轮时长上限（TimeoutError）"
     ]
    },
    "ai_pair": {
@@ -54029,7 +54029,7 @@
      "at": "2027-01-01T04:50:07Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
@@ -54054,7 +54054,7 @@
      "at": "2027-01-01T02:07:23Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -54207,6 +54207,47 @@
   "A10236.claim_52": {
    "original": "could directly use $w_1,\\ w_2$ and $w_3$ as the input variables in a linear regression model, but a better way of model selection in this case is to use less correlated predictors such as $(w_1, w_2-w_1, w_3-w_2)^T$, which is a linear transformation of $(w_1, w_2, w_3)^T$ that specifies the changes of the weights instead of the weights",
    "plain": "任意三次实值测量组成的向量。保留第一次测量，随后取相邻差。用实线性同构表达，逆为累积和。变换等于 (w₁,w₂−w₁,w₃−w₂) 且可逆。不将例子里建议的较低相关性写成对所有联合律成立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "ok",
+     "note": "The paper gives the transformed predictors “(w_1, w_2−w_1, w_3−w_2)^T” as a linear transformation of (w_1,w_2,w_3)^T. The displayed lower-triangular map is indeed invertible over ℝ, so using a linear equivalence does not change the assertion.",
+     "readback": "There exists a real linear equivalence from three-dimensional column vectors to three-dimensional column vectors that sends each (w0,w1,w2) to (w0,w1−w0,w2−w1).",
+     "at": "2027-01-01T06:44:06Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-31T15:32:23Z",
+      "verdict": "ok",
+      "readback": "There exists a real linear map on triples that sends every (w1,w2,w3) to (w1,w2−w1,w3−w2).",
+      "note": "This is precisely the displayed linear transformation (w_1,w_2−w_1,w_3−w_2) from §4.1.2. Using a general linear map rather than a linear equivalence still preserves the printed formula, and over ℝ the displayed map is automatically bijective.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2027-01-01T06:44:06Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_52",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -54252,7 +54293,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54276,7 +54317,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 29s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54314,7 +54355,7 @@
      "at": "2027-01-01T02:12:47Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 12s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_first": {
@@ -54385,11 +54426,11 @@
      "at": "2027-01-01T03:47:11Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 18s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "37c45c57d755130a9233a31c62e15eba83d26614b26349a4a0b752363fa5ba77",
-     "at": "2027-01-01T00:27:39Z"
+     "at": "2027-01-01T05:27:43Z"
     }
    }
   },
@@ -54427,7 +54468,7 @@
      "at": "2027-01-01T02:33:09Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54465,7 +54506,7 @@
      "at": "2027-01-01T03:47:28Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
@@ -54531,7 +54572,7 @@
      "at": "2027-01-01T03:48:12Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
@@ -54569,7 +54610,7 @@
      "at": "2027-01-01T03:48:57Z"
     },
     "errors": [
-     "模型出错：HTTP 524 peer: error code: 524"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },

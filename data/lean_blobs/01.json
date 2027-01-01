@@ -51755,6 +51755,42 @@
       "model": "deepseek-v4.1-flash-1214"
      }
     }
+   },
+   "ai_pair": {
+    "key": "54de13580b88e8bd70f6b5595adc1e8dd8b7018c86a1b5ef7197fbac666c1d90",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": false,
+      "hypotheses": false,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10083,
+      "at": "2026-12-27T07:23:12Z",
+      "verdict": "problem",
+      "readback": "For every bounded lattice K, every r≠⊥ and elements e,q, and every total binary operation V that is a uninorm on [0,r] with neutral e, if q is strictly between ⊥ and e or is incomparable with e and comparable with r, then with extendU(r,e,q,V): if r=⊤ then extendU=V; if V satisfies the lower-class condition U_b relative to [0,r] then extendU satisfies U_b on K; and extendU belongs to the whole-lattice max class if and only if V belongs to the max class relative to [0,r].",
+      "note": "Remark 3.5 is quoted from Section 3 as “(2) If U*∈U_b, then U_{[0,ρ]}^1∈U_b” and “(3) U_{[0,ρ]}^1∈U_max if and only if U*∈U_max.” This translation neither includes the pair-top and q-jump hypotheses from the surrounding Theorem 3.1 context nor the comparability needed for the extension to be a uninorm, so it asserts the two class conclusions for every V on [0,r] in the stated q region. It also applies all three clauses uniformly even when r=⊤, although those extra instances are mostly tautological.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": false,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For every bounded lattice L, the proposition first says that every binary operation U which is a commutative, associative, monotone uninorm on [⊥,⊤]=L with neutral e, together with every q, satisfies the expanded formula with r=⊤ identically equal to U. Second, it says that for every r strictly between ⊥ and ⊤, every U that is a uninorm on [0,r] with neutral e, and every q strictly between ⊥ and e or incomparable with e but comparable with r, if the top-join condition on pairs incomparable with both e and r and the q-jump condition hold, then U∈U_b implies the expanded operation belongs to U_b on the whole lattice, and when ⊥<e<r, the expanded operation lies in the max class on L if and only if U lies in the corresponding relative max class on [0,r].",
+     "note": "Remark 3.5 in Section 3 states: “If U*∈U_b, then U^1∈U_b” and “U^1∈U_max if and only if U*∈U_max.” The Lean statement adds the Theorem 3.1 assumptions about pairs and q, but does not include the comparability hypothesis under which Theorem 3.1 actually concludes that the extension is a uninorm; it also restricts the third assertion to ⊥<e<r, which the Remark does not state. Thus the packaged universal claim is not exactly the printed remark.",
+     "pair_key": "54de13580b88e8bd70f6b5595adc1e8dd8b7018c86a1b5ef7197fbac666c1d90"
+    }
    }
   },
   "A9804.claim_1": {
@@ -52164,7 +52200,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 32s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 33s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52227,6 +52263,47 @@
   "A10219.claim_40": {
    "original": "To state our main result, we introduce two assumptions about an\n$n_1\\times n_2$ matrix $\\mtx{M}$ whose SVD is given by $\\mtx{M} =\n\\sum_{1 \\le k \\le r} \\sigma_k \\vct{u}_k \\vct{v}_k^*$ and with column\nand row spaces denoted by $U$ and $V$ respectively.\n\\begin{description}\n\\item[{A0}] The coherences obey $\\max(\\mu(U), \\mu(V)) \\le \\mu_0$ for\n  some positive $\\mu_0$.\n\\item[{A1}] The $n_1 \\times n_2$ matrix $\\sum_{1 \\le k \\le r}\n  \\vct{u}_k \\vct{v}_k^*$ has a maximum entry bounded by $\\mu_1\n  \\sqrt{r/(n_1 n_2)}$ in absolute value for some positive $\\mu_1$.\n\\end{description}\nThe $\\mu$'s above may depend on $r$ and $n_1, n_2$. Moreover, note\nthat {\\bf A1} always holds with $\\mu_1 = \\mu_0 \\, \\sqrt{r}$ since\nthe $(i,j)$th entry of the matrix $\\sum_{1\\le k \\le r} \\vct{u}_k\n\\vct{v}_k^*$ is given by $\\sum_{1\\le k \\le r} u_{ik} v_{jk}$ and by\nthe Cauchy-Schwarz inequality,\n\\[\n\\left|\\sum_{1\\le k \\le r} u_{ik} v_{jk}\\right| \\le \\sqrt{\\sum_{1\\le k\n    \\le r} |u_{ik}|^2}\\, \\sqrt{\\sum_{1\\le k \\le r} |v_{jk}|^2} \\le\n\\frac{\\mu_0 r}{\\sqrt{n_1 n_2}}.\n\\]",
    "plain": "任意矩形 A0 正交标架。μ₁ 取 μ₀√r，矩形归一化为 √(r/(mn))。aZero 和 aOne 用行能量及逐坐标绝对值。由 A0 的 Cauchy 界得到 A1。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "The paper states: ‘note that A1 always holds with μ1 = μ0√r’ and proves it using the Cauchy–Schwarz bound μ0 r/√(n1 n2). The Lean hypothesis aZero U V u is precisely max coherence bounding rows by u r/dimension, and its conclusion aOne U V (u√r) is the stated bound.",
+     "readback": "For every m,n,r with 0<r≤m,n, every pair of orthonormal-column matrices U and V, and every μ0>0, if A0 holds with coherence bound u then A1 holds with bound u√r for the matrix UVᵀ.",
+     "at": "2027-01-01T06:14:49Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:17:15Z",
+      "verdict": "ok",
+      "readback": "For positive n1,n2,r, positive singular values σ, and orthonormal left and right families u,v whose induced rank-r matrix is M, if A0 holds with μ0>0 then A1 holds with parameter μ0√r.",
+      "note": "The printed text explicitly says ‘A1 always holds with μ1 = μ0√r’. The extra presence of positive singular values and M = U diag(σ)Vᵀ only packages the SVD context already assumed in the paragraph and does not alter the implication.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T06:14:49Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_40",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -52350,14 +52427,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "afc9698e0326fb078b203ec3cb99e65eaaa020b96d485c1c90801b84f8b4c032",
-     "at": "2027-01-01T01:19:30Z"
+     "at": "2027-01-01T05:35:40Z"
     },
     "lsp_stuck": {
      "key": "6741229e44327020ef6cf9c86c36b1fda4fb23b5210a7ed5a46602e90e2bb7da",
-     "at": "2027-01-01T00:57:50Z"
+     "at": "2027-01-01T05:13:54Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -52502,7 +52579,7 @@
      "at": "2027-01-01T03:41:47Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -52526,7 +52603,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -53840,6 +53917,21 @@
      "note": "Theorem 11 states that problem (eq:hardprob) is (alpha,gamma,epsilon,delta)-strict saddle with alpha = 1 and gamma, epsilon, delta = 1/poly(d), and that all local minima have the form u_i = kappa_i a_{pi(i)}. The Lean statement works in the orthogonal coordinate normalization used in the tensor appendix and instantiates the polynomial bounds by the explicit cut values from Eq. (choice_2), while retaining the undivided objective scaling. It also preserves the printed requirement that all local minima, not just global minima, have signed-permutation form.",
      "pair_key": "edc014dd3379ef6cf7223939b69e1cd26d160aa5f800c0d199a14c95b5705b1a"
     }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "34e73d4ffd55b7175c409573e41a058a74f65e076052f455283eadd6a147fd61",
+     "vote": {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "Audit.A10905 fixes the exact constants from choice_2: `rowCut d = 1 / (10 * (d : ℝ)) ^ 6`, then requires `2 * rowCut d ^ 6 ≤ 2 * ‖rowSlope u‖`, `2 * rowForm u v ≤ -(rowCut d ^ 4 / 4)`, and `rowNear u (2 * (d : ℝ) * rowCut d) 2`; Audit.A10905s17 instead quantifies `∃ p q r : Polynomial ℝ` and uses `strictSaddle11 a (p.eval d)⁻¹ (q.eval d)⁻¹ (r.eval d)⁻¹`, requiring only that p(d), q(d), r(d) be positive.",
+      "why": "The printed choice_2 states `ε_0 = (10d)^(-6), ε = 2ε_0^6, δ = 2dε_0, γ = ε_0^4/4`, and the first statement reproduces those constants, including the printed `ε_0^6`; the second replaces them by an existential reciprocal-polynomial choice and therefore does not preserve the printed constant.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A10907.claim_4": {
@@ -54231,6 +54323,9 @@
   },
   "A10903s32.claim_1": {
    "original": "Note that $\\tM^E = M^{E,\\cA}$, and hence we want to bound $\\prob\\{\\cH(E,\\cA)\\}$."
+  },
+  "A10234s5.claim_1": {
+   "original": "Theorem 3 (Properties of dCor). (i) If E(|X|_p + |Y|_q) < ∞, then 0 ≤ R ≤ 1, and R(X, Y ) = 0 if and only if X and Y are independent. (ii) 0 ≤ R_n ≤ 1. (iii) If R_n(X, Y) = 1, then there exist a vector a, a nonzero real number b and an orthogonal matrix C such that Y = a + bXC."
   }
  }
 }

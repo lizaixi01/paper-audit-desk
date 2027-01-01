@@ -12756,7 +12756,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 17s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "12bad5ecada6d7302ff8bf8b21b64c16504e7a496b5d5d08a351549629605ef2",
@@ -12764,7 +12764,7 @@
     },
     "lsp_stuck": {
      "key": "68215db4ce4063766514f00ebb91f8fb7dd2e7cb9d3a7cfa5230948b735c3c0d",
-     "at": "2027-01-01T00:35:26Z"
+     "at": "2027-01-01T05:13:16Z"
     }
    }
   },
@@ -23064,10 +23064,10 @@
     },
     "lsp_stuck": {
      "key": "7f897190c423ab7b044ae2637816d0d39b8f3987bb145b5fc0d7da0e471cc684",
-     "at": "2027-01-01T00:35:30Z"
+     "at": "2027-01-01T05:13:17Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 8s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -28584,7 +28584,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 22s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 39s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "differ": {
@@ -28643,7 +28643,7 @@
      "at": "2027-01-01T03:40:26Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 8s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "04fd49f7ad4eca7064f1323cf6b609f6f3fedf986354dc47252ed2e4e1d8a895",
@@ -50953,6 +50953,33 @@
   "A10219.claim_4": {
    "original": "\\begin{lemma}\n  \\label{teo:gaussian} Set $\\bar r = \\max(r,\\log n)$. Then there exist\n  constants $C$ and $c$ such that the random orthogonal model\n  obeys:\\footnote{When $r \\ge C' (\\log n)^3$ for some positive constant\n    $C'$, a better estimate is possible, namely, $\\|\\mtx{\\sum_{1 \\le k\n        \\le r} \\vct{u}_k \\vct{v}_k^*}\\|_\\infty \\le C\\, \\sqrt{r\\log\n      n}/n$.}\n  \\begin{enumerate}\n  \\item $\\max_i \\|\\mtx{P}_U \\vct{e}_i\\|^2 \\le C \\, \\bar r/n$,\n  \\item $\\|\\sum_{1 \\le k \\le r} \\vct{u}_k \\vct{v}_k^*\\|_\\infty \\le C\n    \\, \\log n \\, \\sqrt{\\bar r}/n$.\n\\end{enumerate}\n  with probability $1- c n^{-3} \\log n$.\n\\end{lemma}",
    "plain": "对任意有 Haar 边际的左右正交标架联合分布。r̄=max(r,log n)，失败项 c n⁻³ log n，另含 r≥A log³ n 的脚注。orthBounds 用行平方和及 UVᵀ 各坐标，firstCols 保留前 r 列。第一条投影界和第二条最大元界同时成立，脚注另列。diagCoupled 构造 U=V 的合法耦合，任意大维度时第二条恒失败，不增添独立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "problem",
+     "note": "Lemma 2.2 says both displayed bounds hold ‘with probability 1 − c n⁻³ log n’; its footnote says a better bound namely C√(r log n)/n is possible only when r ≥ C′(log n)³. The Lean puts a condition on r for the sharper bound but states its probability separately as another conjunction after the same existential constants, which is acceptable, yet it also requires the arbitrary pair measure to have both marginals exactly uniform via a coupling; this is stronger packaging of the random orthogonal model than the printed lemma, which directly concerns the model. The key printed probability is preserved, so the principal mismatch is the added exact-coupling hypothesis.",
+     "readback": "There exist positive constants C, c, A, B such that for every positive-rank r ≤ n and every probability measure on pairs of orthogonal n×n matrices whose two marginals are Haar-uniform, with probability at least 1 − c (log n)/n³ both bounds hold: every squared row norm of each first-r-column block is at most C max(r,log n)/n, and every entry of the product of the two blocks is at most C log n·√max(r,log n)/n; additionally, when A(log n)³ ≤ r, the sharper cross-product bound B√(r log n)/n holds with the same probability.",
+     "at": "2027-01-01T06:14:49Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T16:25:43Z",
+      "verdict": "problem",
+      "readback": "There exist positive C and c such that for every 1 ≤ n and r ≤ n, and every measure on pairs of n×r matrices whose marginals are uniform Stiefel measures, with probability at least 1 − c log n/n³ every squared row norm of each component is at most C max(r,log n)/n, and every entry of U Vᵀ has absolute value at most C log n·√max(r,log n)/n.",
+      "note": "The printed Lemma 2.2 also contains the footnote: ‘When r ≥ C′ (log n)³ ... a better estimate is possible, namely, ‖∑u_k v_k*‖∞ ≤ C√(r log n)/n.’ This translation omits the sharper r-dependent clause entirely, and its IsRandomOrthogonalPair permits arbitrary dependence between marginals whereas the paper says the two families ‘may or may not be independent’, so that much is compatible. The omission of the second asserted estimate is a missing part of the lemma.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -51001,10 +51028,10 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "38d4b10e98dbd6ea93b945878202012fb68488f8ad2f9cc8ef56b7f883411ec8",
-     "at": "2027-01-01T02:05:13Z"
+     "at": "2027-01-01T06:23:57Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 24s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 17s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "5180475b568e66abe02cea5ef14206967b74ac8174cf48ba269a486095867b91",
@@ -51025,14 +51052,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "29fd4e3b181a00dbf6be03e41e558ac970a655833574068c98fded2703055a82",
-     "at": "2027-01-01T02:05:12Z"
+     "at": "2027-01-01T06:23:56Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 33s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "19244118ebbfd893a29f53f15f7f205f79986167f8dc21692dbadcab0183a649",
-     "at": "2027-01-01T01:42:20Z"
+     "at": "2027-01-01T05:59:25Z"
     }
    }
   },
@@ -51063,14 +51090,50 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "bb2fdbdf7b08be290032fdd71608fb7a29ea9d1d7957af19ce475cc60f878995",
-     "at": "2027-01-01T01:18:56Z"
+     "at": "2027-01-01T05:35:13Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 8s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "ab209f7742e9a7ca9ea435c7b89e0d0102222c354350468d217205405d37455c",
-     "at": "2027-01-01T00:57:26Z"
+     "at": "2027-01-01T05:13:32Z"
+    }
+   },
+   "ai_pair": {
+    "key": "525bfd806d2333a7ede08db8d398872af6624de90e53e446489290146c035cff",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:17:15Z",
+      "verdict": "ok",
+      "readback": "For every positive n and r and every r-dimensional real subspace U of ℝⁿ, its coherence lies between 1 and n/r; if U is spanned by vectors all of whose entries have magnitude 1/√n, its coherence is 1; and if U contains a standard basis vector, its coherence is n/r.",
+      "note": "This directly follows the printed sentence: ‘the smallest μ(U) can be is 1 ... if U is spanned by vectors whose entries all have magnitude 1/√n’ and ‘The largest possible value ... n/r which would correspond to any subspace that contains a standard basis element.’ The Lean formulation uses subspaces rather than a matrix representative, which is faithful to the paper’s definition.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every positive r ≤ n and every n×r orthonormal-column matrix U, the coherence (n/r) times the supremum of the squared row norms of U lies between 1 and n/r; if every entry of U has absolute value 1/√n then the coherence is 1; and if the last column of U is a standard basis vector, then the coherence is n/r.",
+     "note": "The paper says: ‘the smallest μ(U) can be is 1, achieved ... if U is spanned by vectors whose entries all have magnitude 1/√n’ and ‘The largest possible value ... n/r ... any subspace that contains a standard basis element.’ The Lean statement preserves both endpoint assertions and the inequality 1 ≤ coherence U ≤ n/r; its standard-basis condition for the last column implies containment of that basis vector.",
+     "pair_key": "525bfd806d2333a7ede08db8d398872af6624de90e53e446489290146c035cff"
     }
    }
   },
@@ -51244,7 +51307,7 @@
      "at": "2027-01-01T04:37:00Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 20s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -51312,11 +51375,11 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "05380920e6ea3269f58242036f98147a0d2cf2fc0425ce8dd3e55dd5f0f755d0",
-     "at": "2027-01-01T00:58:40Z"
+     "at": "2027-01-01T05:14:47Z"
     },
     "lsp_stuck": {
      "key": "b7813df74d505386c1cf1a0991fbc05a47bf15dd20683a835dc0263764008d63",
-     "at": "2027-01-01T00:58:39Z"
+     "at": "2027-01-01T05:14:45Z"
     },
     "errors": [
      "模型出错：已到本轮时长上限"
@@ -51379,7 +51442,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 28s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51398,14 +51461,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "e4f34a5fe0e7328147d9549b40f8a357f4272054d5e881c3f9b17cdd6939ba56",
-     "at": "2027-01-01T00:59:14Z"
+     "at": "2027-01-01T05:15:27Z"
     },
     "lsp_stuck": {
      "key": "1e795d411d47be4d82388f8097e6860e86572641f8eb45c124dfec8e3c3f2f0e",
-     "at": "2027-01-01T00:59:13Z"
+     "at": "2027-01-01T05:15:26Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+     "模型出错：已到本轮时长上限"
     ]
    },
    "ai_pair": {
@@ -51473,14 +51536,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "d78f883a95abcd8368fe3c7c136a606664447a6b829a3f20cebf36ab982465c4",
-     "at": "2027-01-01T01:22:41Z"
+     "at": "2027-01-01T05:37:10Z"
     },
     "lsp_stuck": {
      "key": "a0dd7c23bac62735df859655c17d8bf81d84709cdfd338cb1c8227b5f22d9530",
-     "at": "2027-01-01T01:22:40Z"
+     "at": "2027-01-01T05:37:09Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 21s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51796,7 +51859,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51834,7 +51897,7 @@
      "at": "2027-01-01T03:47:28Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 10s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -51858,7 +51921,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 9s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51882,7 +51945,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52003,7 +52066,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52673,6 +52736,9 @@
   },
   "A10234s37.claim_1": {
    "original": "The case $\\alpha=2$ leads to the counterpart of classical correlation and covariance. In fact, if $p=q=1$, then $R^{(2)}=|\\rho|$."
+  },
+  "A10246s30.claim_1": {
+   "original": "\\begin{eqnarray}\nd^{\\pi'} - d^{\\pi} &=& (1-\\gamma) \\left(\\bar{G} - G\\right) \\mu \\nonumber \\\\\n&=& \\gamma (1-\\gamma) \\bar{G} \\Delta G \\mu \\nonumber \\\\\n&=& \\gamma \\bar{G} \\Delta d^{\\pi}.\n\\end{eqnarray}"
   }
  }
 }
