@@ -51409,6 +51409,47 @@
   "A10219.claim_75": {
    "original": "Figure~\\ref{fig:phase-trans-psd} shows the results of these\nexperiments for $n=40$ and $50$.  The $x$-axis again corresponds to\nthe fraction of the entries of the matrix that are revealed to the SDP\nsolver, but, in this case, the number of measurements is divided by\n$D_n = n(n+1)/2$, the number of unique entries in a\npositive-semidefinite matrix and the dimension of the rank $r$\nmatrices is $d_r = nr - r(r-1)/2$.  The color of each cell is chosen",
    "plain": "任意实正交标架，考虑对应秩层的对称切空间。实维数 nr−r(r−1)/2；满秩时 n(n+1)/2。symTangentLin 的像等于对称且属于 T 的矩阵，取投影迹。同时给出 PSD 实验中的 d_r 和 D_n。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "The paper's §7 states that “D_n = n(n+1)/2, the number of unique entries in a positive-semidefinite matrix” and that “the dimension of the rank r matrices is d_r = nr − r(r−1)/2.” The Lean characterization by the symmetric tangent range gives exactly these dimensions, including the full-rank/symmetric endpoint, with the orthonormal-frame hypothesis supplying the necessary rank restriction.",
+     "readback": "For every n and r and every n×r real matrix U with orthonormal columns, a matrix X belongs to the range of the symmetrized tangent-space projection exactly when X is symmetric and lies in the tangent space U B + A Uᵀ, the dimension of that range is n·r − r(r−1)/2, and when U is the n×n identity matrix its symmetrized tangent range has dimension n(n+1)/2.",
+     "at": "2027-01-01T07:40:18Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:53:17Z",
+      "verdict": "ok",
+      "readback": "For every n, the number of upper-triangular positions (i,j) with i≤j in an n×n matrix is n(n+1)/2; and for every n and r with r≤n and every full-column-rank n×r matrix A, the span of all symmetric tangent matrices A Hᵀ + H Aᵀ has dimension n·r − r(r−1)/2.",
+      "note": "This translation directly defines D_n as the cardinality of the set of unordered entry positions and proves D_n=n(n+1)/2; for the second formula it uses the rank-r PSD factor A and the span A Hᵀ + H Aᵀ. These are the two formulas printed in §7: “D_n = n(n+1)/2” and “d_r = nr − r(r−1)/2.” The natural-number subtraction r−1 causes no altered value at r=0 because it is multiplied by r.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T07:40:18Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_75",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
