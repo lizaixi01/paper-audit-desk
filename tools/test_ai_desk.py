@@ -3326,6 +3326,121 @@ This particular printed bound.
                         os.environ, {desk_draft.VARIABLE: desk_draft.pack([dict(row, **change)])}):
                     self.assertIsNone(desk_draft.lookup(self.s, c, paper))
 
+    def test_legacy_agy_inputs_keep_original_key_and_do_not_accept_other_papers(self):
+        import desk_draft as draft
+        import desk_pdf_input as pdf
+        c = self.s['claims']['A10.claim_1']
+        raw = 'first\r\nsecond\rlast'
+        for original, current, spec in (
+            ('first\nsecond\nlast', raw, dict(format='lf', sha256=draft.sha(raw))),
+            ('initial PDF text', pdf.PDFText('current PDF view', '0' * 64, 'initial PDF text'),
+             dict(format=pdf.READER, sha256='0' * 64)),
+        ):
+            base_row = draft.encode(self.s, c, original, 'agy', self.GOOD)
+            row = dict(base_row, input_reader=spec)
+            with mock.patch.object(lean_desk, 'load_duties', return_value={}) as duties:
+                with mock.patch.dict(os.environ, {draft.VARIABLE: draft.pack([row])}):
+                    self.assertEqual(draft.lookup(self.s, c, current), row)
+                    self.assertEqual(row['key'], base_row['key'])
+                    self.assertIsNone(draft.lookup(self.s, c, current + '!'))
+                    self.assertIsNone(draft.lookup(self.s, c, original))
+                    with mock.patch.dict(c, second_hint='changed'):
+                        self.assertIsNone(draft.lookup(self.s, c, current))
+                    duties.return_value = {c['id']: {'user': 'other'}}
+                    self.assertIsNone(draft.lookup(self.s, c, current))
+            for changed in (base_row, dict(row, input_reader=dict(spec, extra=1)),
+                            dict(row, input_reader=dict(spec, sha256='1' * 64)),
+                            dict(row, input_reader={'format': 'untrusted'}), dict(row, input_reader=None),
+                            dict(row, text=self.BAD), dict(row, provider='codebuddy'), dict(row, key='forged'),
+                            dict(row, model='other'), dict(row, peer_input_key='other')):
+                self.assertFalse(draft.matches(self.s, c, current, changed))
+
+    def test_legacy_pdf_cli_reads_same_file_once_and_keeps_the_queue_unchanged(self):
+        import desk_draft as draft
+        import desk_pdf_input as pdf
+        import hashlib
+        c = self.s['claims']['A10.claim_1']
+        data = b'%PDF-fixture'
+        row = dict(draft.encode(self.s, c, 'original text', 'agy', self.GOOD),
+                   input_reader=dict(format=pdf.READER, sha256=hashlib.sha256(data).hexdigest()))
+        queue = draft.pack([dict(row, claim='A10.claim_2')])
+        with (mock.patch.dict(os.environ, {draft.VARIABLE: queue}, clear=True),
+              mock.patch.object(lean_desk, 'state', return_value=self.s),
+              mock.patch.object(draft, 'candidates', return_value={c['id']: c}),
+              mock.patch.object(ai_desk.urllib.request, 'urlopen') as fetch,
+              mock.patch.object(ai_desk.shutil, 'which', return_value='/usr/bin/pdftotext'),
+              mock.patch.object(pdf, '_wheel', return_value=b'test'),
+              mock.patch.object(ai_desk.subprocess, 'run', side_effect=[
+                  mock.Mock(returncode=0, stdout=b'canonical' * 500),
+                  mock.Mock(returncode=0, stdout=b'original text')]) as run,
+              mock.patch.object(draft.desk_peer, 'request_codebuddy', side_effect=AssertionError('resample')),
+              mock.patch('sys.stdout', new_callable=io.StringIO) as out):
+            fetch.return_value.read.return_value = data
+            file = Path(self.tmp.name) / 'draft.json'
+            saved = json.dumps(row)
+            file.write_text(saved)
+            self.assertEqual(draft.main(['check', c['id'], '--out', str(file)]), 0)
+            self.assertEqual(json.loads(out.getvalue())['key'], row['key'])
+            self.assertEqual(file.read_text(), saved)
+            self.assertEqual(os.environ[draft.VARIABLE], queue)
+            fetch.assert_called_once()
+            self.assertEqual(run.call_count, 2)
+            self.assertEqual(run.call_args_list[0].kwargs['cwd'], run.call_args_list[1].kwargs['cwd'])
+            self.assertFalse(Path(run.call_args.kwargs['cwd']).exists())
+
+    def test_legacy_agy_uses_ordinary_lean_and_canonical_fidelity(self):
+        import desk_draft as draft
+        import desk_pdf_input as pdf
+        c = self.s['claims']['A10.claim_1']
+        row = dict(draft.encode(self.s, c, 'previous PDF view', 'agy', self.GOOD),
+                   input_reader=dict(format=pdf.READER, sha256='a' * 64))
+        source = pdf.PDFText('printed manuscript', 'a' * 64, 'previous PDF view')
+        with (mock.patch.dict(os.environ, {draft.VARIABLE: draft.pack([row])}, clear=True),
+              mock.patch.object(ai_desk, 'paper_source', return_value=source),
+              mock.patch.object(lean_desk, 'load_duties', return_value={}),
+              mock.patch.object(ai_desk, 'retry_chain', side_effect=AssertionError('duplicate')),
+              mock.patch.object(ai_desk, 'fidelity', return_value='') as fidelity,
+              mock.patch.object(ai_desk, '_run_equiv', return_value={'ok': False}) as equiv,
+              mock.patch.dict(ai_desk.CALLS, {}, clear=True)):
+            check = mock.Mock(side_effect=self.check)
+            v = ai_desk.second(self.s, c['id'], check=check)
+            self.assertTrue(v['ok'])
+            self.assertEqual(v['draft_writer']['provider'], 'agy')
+            self.assertEqual(v['peer_input_key'], row['peer_input_key'])
+            self.assertEqual(v['input_reader'], row['input_reader'])
+            self.assertEqual(fidelity.call_args.args[3], str(source))
+            self.assertEqual(fidelity.call_args.args[-1], v['draft_writer'])
+            check.assert_called_once()
+            equiv.assert_called_once()
+            fidelity.return_value = 'wrong statement'
+            rejected = ai_desk.second(self.s, c['id'], check=check)
+            self.assertFalse(rejected['ok'])
+            self.assertNotIn('source', rejected)
+            with mock.patch.object(ai_desk.maxlean_mcp, 'available', side_effect=AssertionError('repair')):
+                failed = ai_desk.second(self.s, c['id'], check=lambda *_: dict(ok=False, errors=['compile failed']))
+            self.assertEqual(failed['errors'], ['compile failed'])
+            self.assertNotIn('source', failed)
+            equiv.assert_called_once()
+
+    def test_legacy_agy_reader_failure_never_resamples_or_spends_a_try(self):
+        import desk_draft as draft
+        c = self.s['claims']['A10.claim_1']
+        row = dict(draft.encode(self.s, c, 'line\nend', 'agy', self.GOOD),
+                   input_reader=dict(format='lf', sha256=draft.sha('line\r\nend')))
+        with (mock.patch.dict(os.environ, {draft.VARIABLE: draft.pack([row])}, clear=True),
+              mock.patch.object(ai_desk, 'paper_source', return_value='changed\r\nend'),
+              mock.patch.object(lean_desk, 'load_duties', return_value={}),
+              mock.patch.object(ai_desk, 'retry_chain', side_effect=AssertionError('duplicate')),
+              mock.patch.object(ai_desk, 'fidelity', side_effect=AssertionError('unbound'))):
+            v = ai_desk.second(self.s, c['id'], check=mock.Mock(side_effect=AssertionError('unbound')))
+            self.assertFalse(v['ok'])
+            self.assertEqual(v['attempts'], 0)
+            self.assertTrue(lean_desk.transient_errors(v['errors']))
+            self.assertNotIn('source', v)
+            lean_desk.apply_ai(self.s, v)
+            self.assertEqual(c.get('ai_second', {}).get('tries', 0), 0)
+            self.assertNotIn('A10s1', self.s['forms'])
+
     def test_agy_second_rechecks_lean_and_excludes_google_from_fidelity(self):
         import desk_draft
         c = self.s['claims']['A10.claim_1']

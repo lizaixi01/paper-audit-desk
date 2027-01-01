@@ -37,6 +37,7 @@ import desk_screen
 import desk_judge
 import desk_scope
 import desk_draft
+import desk_pdf_input
 import desk_equiv
 import second_reuse
 import pirten
@@ -715,9 +716,12 @@ _PAPER_LOCKS = {}           # {(pid, version): threading.Lock()}
 _PAPER_META_LOCK = threading.Lock()
 
 
-def paper_source(pid, version, fetch=None):
+def paper_source(pid, version, fetch=None, *, pdf_drafts=None):
     """形式化依据的那个版本的原文。arXiv 论文是那一版的 LaTeX 源文件（e-print：tar.gz 或单个 .gz），arXiv 只有 PDF 时
     退而用 PDF 转出的文字；DOI 论文（docs/DOI_PAPERS.md）是登记时核对过的公开 PDF 转出的文字。都拿不到时报错。"""
+    if pdf_drafts is not None:
+        # 命令行检查单个文件，不复用其他批次的阅读器或改变巡检缓存。
+        return _fetch_paper_source(pid, version, fetch, parse_pdf=lambda data: pdf_text(data, drafts=pdf_drafts))
     if fetch is None:
         key = (pid, version)
         if key in _PAPER_CACHE:
@@ -759,20 +763,21 @@ def _pdf_only_tex(text):
     return not re.sub(r'\\includepdf\s*(?:\[[^\[\]]*\]\s*)?\{[^{}\n]+\}', '', body).strip()
 
 
-def _fetch_paper_source(pid, version, fetch):
+def _fetch_paper_source(pid, version, fetch, *, parse_pdf=None):
+    parse_pdf = parse_pdf or pdf_text
     fetch = fetch or (lambda url: urllib.request.urlopen(
         urllib.request.Request(url, headers={'User-Agent': 'paper-audit-desk'}), timeout=120).read())
     if ci.is_doi(pid):
         url = ci.pdf_of(pid)
         if not url:
             raise ValueError(f'{pid} 没有登记公开 PDF')
-        return pdf_text(fetch(url))
+        return parse_pdf(fetch(url))
 
     def version_pdf():
         # 限定官网同版公开成稿，绝不使用错误页、论文内网址或不带版本的最新版。
         if not re.fullmatch(ci.ARXIV_ID, pid) or not re.fullmatch(r'v[1-9]\d*', version or ''):
             raise ValueError('读取 PDF 需要确定的 arXiv 版本')
-        return pdf_text(fetch(f'https://arxiv.org/pdf/{pid}{version}'))
+        return parse_pdf(fetch(f'https://arxiv.org/pdf/{pid}{version}'))
 
     try:
         data = fetch(f'https://arxiv.org/e-print/{pid}{version}')
@@ -786,7 +791,7 @@ def _fetch_paper_source(pid, version, fetch):
     except OSError:
         pass
     if data[:4] == b'%PDF':
-        return pdf_text(data)
+        return parse_pdf(data)
     try:
         with tarfile.open(fileobj=io.BytesIO(data)) as t:
             parts = []
@@ -803,7 +808,7 @@ def _fetch_paper_source(pid, version, fetch):
     return text[:SOURCE_LIMIT]
 
 
-def pdf_text(data):
+def pdf_text(data, *, drafts=None):
     """PDF 转文字（poppler 的 pdftotext，保留版面）。PDF 是网上下载的，解析放进沙箱（LEAN_SANDBOX 前缀：单独的系统用户、
     断网、环境里没有密钥），和 run_python 一样。不是 PDF、转不出文字时报错；没装 pdftotext 是机器故障（不占重试次数）。"""
     if data[:5] != b'%PDF-':
@@ -819,12 +824,14 @@ def pdf_text(data):
         os.chmod(src, 0o644)
         r = subprocess.run(prefix + ['timeout', '300', 'pdftotext', '-layout', '-enc', 'UTF-8', str(src), '-'],
                            capture_output=True, timeout=330, cwd=d)
+        text = r.stdout.decode('utf-8', 'replace')
+        if r.returncode != 0 or len(text.strip()) < 2000:
+            raise ValueError('PDF 转不出文字（可能是扫描版）')
+        canonical = '%%%%% file: paper.pdf (pdftotext)\n' + text[:SOURCE_LIMIT]
+        drafts = desk_draft.rows().values() if drafts is None else drafts
+        return desk_pdf_input.attach(canonical, data, d, prefix, SOURCE_LIMIT, drafts)
     finally:
         shutil.rmtree(d, ignore_errors=True)
-    text = r.stdout.decode('utf-8', 'replace')
-    if r.returncode != 0 or len(text.strip()) < 2000:
-        raise ValueError('PDF 转不出文字（可能是扫描版）')
-    return '%%%%% file: paper.pdf (pdftotext)\n' + text[:SOURCE_LIMIT]
 
 
 _TEX_ENV_DROP = re.compile(r'\\begin\{(thebibliography|tikzpicture|pgfpicture)\*?\}.*?\\end\{\1\*?\}', re.S)
@@ -3228,7 +3235,7 @@ def second(s, cid, fetch=None, ask=None, check=None, check_sol=None, attempts=AT
             extra.extend(hints)
         return False, None, extra
 
-    def check_second(text, writer=None):
+    def check_second(text, writer=None, *, allow_heal=True):
         writer = writer or dict(getattr(_TLS, 'last_call', None) or {})   # 先记下是谁写的：对照原文要换一家
         src = lean_block(text)
         if not src:
@@ -3239,7 +3246,7 @@ def second(s, cid, fetch=None, ask=None, check=None, check_sol=None, attempts=AT
         except Exception:  # noqa: BLE001  原文引文可有可无
             got['original'] = ''
         r = check(sid[1:], src, ['claim_1'])
-        if not r.get('ok') and not r.get('fault'):
+        if allow_heal and not r.get('ok') and not r.get('fault'):
             healed, healed_src, extra = _mcp_heal_second(src, r.get('errors') or [])
             if healed and healed_src:
                 got['src'] = healed_src
@@ -3298,7 +3305,9 @@ def second(s, cid, fetch=None, ask=None, check=None, check_sol=None, attempts=AT
                     got['src'], got['original'] = src_r, orig_r
                     v = dict(ok=True, attempts=0, errors=[])
         if v is None:
-            if ask is None and not draft and _writers_paused() and cid not in desk_draft.rows():
+            staged = desk_draft.rows().get(cid) if ask is None and not draft else None
+            replay = staged is not None and 'input_reader' in staged
+            if ask is None and not draft and _writers_paused() and staged is None:
                 return dict(kind='second', claim=cid, **_defer_writer('second'))
             raw_paper = paper_source(c['paper'], f['version'], fetch)
             paper_fast = _prune_paper(raw_paper, drop_proofs=True, locators=[c.get('original')])
@@ -3315,15 +3324,21 @@ def second(s, cid, fetch=None, ask=None, check=None, check_sol=None, attempts=AT
                 if (ask is None and not draft and hint == str(c.get('second_hint') or '')
                         and not _past_deadline()):
                     local = desk_draft.lookup(s, c, raw_paper)
+                if replay and not local:
+                    # 只复验原始稿。缺阅读器、上下文有变或键不匹配时，既不重写也不扣次数。
+                    return dict(kind='second', claim=cid, ok=False, attempts=0,
+                                errors=['盲稿输入未复现，请核对阅读器、原文和命题版本'])
                 if local:
                     writer = dict(provider=local['provider'], model=local['model'])
-                    checked = check_second(local['text'], writer=writer)
+                    checked = check_second(local['text'], writer=writer, allow_heal=not replay)
                     with CALLS_LOCK:
                         key = 'draft_compiled' if checked.get('ok') else 'draft_failed'
                         CALLS[key] = CALLS.get(key, 0) + 1
                     if checked.get('ok'):
                         v = dict(checked, attempts=1)
                     else:
+                        if replay:
+                            return dict(kind='second', claim=cid, ok=False, attempts=1, errors=checked.get('errors') or [])
                         # 拒绝的外来草稿不能留在“重写失败后收下”的缓存中。
                         got.update(draft=None, src='', original='', rejects=0)
                         local = None
@@ -3345,6 +3360,8 @@ def second(s, cid, fetch=None, ask=None, check=None, check_sol=None, attempts=AT
         if local:
             res.update(peer_input_key=local['peer_input_key'], draft_writer=writer,
                        draft_context=lean_desk.draft_context_key(s, c))
+            if 'input_reader' in local:
+                res['input_reader'] = local['input_reader']
     early = bool(ask is None and sid in s['forms'] and _may_stop_early(c))
     misses, lsp_misses = {}, {}
     res['equiv'] = _run_equiv(s, cid, sid, eq_asks, got['src'], check_sol, attempts=attempts,
