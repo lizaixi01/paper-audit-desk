@@ -50982,6 +50982,47 @@
   "A10234.claim_2": {
    "original": "If (𝐗,𝐘) is a sample from the joint distribution of (X,Y), then V²_n(𝐗,𝐘) = ‖fⁿ_{X,Y}(t,s)−fⁿ_X(t)fⁿ_Y(s)‖². … (2.14) ‖fⁿ_{X,Y}(t,s)−fⁿ_X(t)fⁿ_Y(s)‖² = S₁ + S₂ − 2S₃.",
    "plain": "正 p,q,n 的每一对实向量样本，不要求两边独立。包括退化样本与 n=1，均值都除以 n。emp 取双中心距离阵乘积的总平均，epower 为经验联合特征函数减两边乘积的模平方乘原权。经验权积分存在且等于非负 Vₙ²，也等于 S₁+S₂−2S₃。将 s 和负 s 的积分配对，再用引理 1，未调用式 (2.13)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "ok",
+     "note": "Theorem 1 on PDF p. 7 states: “If (X, Y) is a sample from the joint distribution of (X,Y), then V_n^2(X,Y)=||f^n_{X,Y}(t,s)−f^n_X(t)f^n_Y(s)||^2.” The extra integrability and nonnegativity assertions follow from the defining weighted norm and the nonnegative definition of V_n, while the S1+S2−2S3 equality is equation (2.18) in the proof. No correction of the printed formula is involved.",
+     "readback": "For every positive dimensions p,q and every positive sample size n, and for every finite sample X of n vectors in R^p and Y of n vectors in R^q, the squared weighted characteristic-function integral is integrable, the empirical double-centered sum defining V_n^2 is nonnegative, it equals the weighted integral of the squared difference between the joint empirical characteristic function and the product of the marginal empirical characteristic functions, and it also equals S1+S2−2S3.",
+     "at": "2027-01-01T08:26:25Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-28T17:20:27Z",
+      "verdict": "ok",
+      "readback": "For every positive p,q,n and all finite samples X in (R^p)^n and Y in (R^q)^n, the empirical double-centered distance-covariance square, normalized by n squared, equals the iterated weighted integral with weight (c_p c_q ||t||^(p+1) ||s||^(q+1))^{-1} of the squared modulus of the empirical joint characteristic function minus the product of the marginal empirical characteristic functions.",
+      "note": "This is exactly the equality stated in Theorem 1 on PDF p. 7, using equation (2.8) for V_n^2 and the weight following (2.3). The iterated integral and the product integral agree because the finite-sample integrand is integrable by the same Cauchy–Schwarz bound given before (2.5). The definitions of row means, double centering, and cConst match the paper.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2027-01-01T08:26:25Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_2",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

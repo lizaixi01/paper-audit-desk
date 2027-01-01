@@ -111469,7 +111469,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A9818": {
@@ -111701,7 +111701,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "已到本轮时长上限"
    }
   },
   "A9827": {
@@ -114789,7 +114789,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 30s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A10056s2": {
@@ -115424,7 +115424,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "已到本轮时长上限"
    },
    "coverage": {
     "results": [
@@ -115520,7 +115520,8 @@
     "tries": 0,
     "deferred": {
      "claims": [
-      "A10232.claim_10"
+      "A10232.claim_10",
+      "A10232.claim_54"
      ],
      "why": "缺少第二家独立模型渠道，附反例的命题等双审，留到下一轮重试"
     }
@@ -115665,7 +115666,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -123949,7 +123950,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -127175,7 +127176,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "已到本轮时长上限"
    }
   },
   "A10246s1": {
@@ -863697,6 +863698,9 @@
      "key": "99dde9b8f5eeedbe6d9f76524f4aa786f62cc2d279f61f2ed5bca067c9b4d70b",
      "at": "2027-01-01T06:47:35Z"
     }
+   },
+   "ai_pair": {
+    "key": "cd87289e62cf60521fc5570a5af80f1586b72a16282e7a50e89ea9d0fe9e5f54"
    }
   },
   "A10232.claim_54": {
@@ -863733,6 +863737,11 @@
      "key": "9562c56458eff0cd7d6a74acc5f75e29464cd0baaa600d0fa5e69bcbd0febab0",
      "at": "2027-01-01T05:14:35Z"
     }
+   },
+   "ai_first": {
+    "key": "dacdd5742801fc82934a492357e8961f635fd6e3903351b43c2f379e41c3da84",
+    "provider": "peer",
+    "model": "deepseek-v4.1-flash-1214"
    }
   },
   "A10232.claim_55": {
@@ -863922,8 +863931,32 @@
    "label": "Theorem 1 (PDF p. 7)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "ok",
+     "at": "2027-01-01T08:26:25Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-28T17:20:27Z",
+      "verdict": "ok",
+      "readback": "For every positive p,q,n and all finite samples X in (R^p)^n and Y in (R^q)^n, the empirical double-centered distance-covariance square, normalized by n squared, equals the iterated weighted integral with weight (c_p c_q ||t||^(p+1) ||s||^(q+1))^{-1} of the squared modulus of the empirical joint characteristic function minus the product of the marginal empirical characteristic functions.",
+      "note": "This is exactly the equality stated in Theorem 1 on PDF p. 7, using equation (2.8) for V_n^2 and the weight following (2.3). The iterated integral and the product integral agree because the finite-sample integrand is integrable by the same Cauchy–Schwarz bound given before (2.5). The definitions of row means, double centering, and cConst match the paper.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10234s2.claim_1",
@@ -863935,7 +863968,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2027-01-01T08:26:25Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_2"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -863957,7 +863997,8 @@
      "key": "fffc027bb0aa2282e595ecb1ce008c56ddec36798ae8eb71661db3f504090d3f",
      "at": "2026-12-29T08:56:42Z"
     }
-   }
+   },
+   "frozen_at": "2027-01-01T08:26:25Z"
   },
   "A10234.claim_3": {
    "id": "A10234.claim_3",
@@ -864102,6 +864143,9 @@
      "key": "323f96d4e8439d2ed3eec488e201e6b11a721e50a5281b33d9e1e9791d6ec8e7",
      "at": "2027-01-01T06:48:42Z"
     }
+   },
+   "ai_pair": {
+    "key": "76cb204bcb02af982fb14514d638a00de6f4892ad6a4f7430aef39170efb9597"
    }
   },
   "A10234.claim_6": {
@@ -864138,6 +864182,9 @@
      "key": "bda70817d56c684d7be3722e8bb993d585e8899e988bb19e4f08d207144e7994",
      "at": "2027-01-01T05:37:33Z"
     }
+   },
+   "ai_pair": {
+    "key": "5fb4e6923b91603101fc0fe53eda3f9e0fde5d5fad8e053b9b11fce1e19bdfc8"
    }
   },
   "A10234.claim_7": {
@@ -864533,6 +864580,9 @@
      "key": "f4630b67a534db969dc000103a6ea788cdfb7737838635de678841a9f20cf289",
      "at": "2027-01-01T05:14:53Z"
     }
+   },
+   "ai_pair": {
+    "key": "f6ccc3a49b01c038176a5ff805c9bdfa968f381b024c2616c2b27f5799125d7e"
    }
   },
   "A10234.claim_22": {
@@ -882798,7 +882848,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -905229,16 +905279,16 @@
    "lean_blobs/03.json": "a722f4248d3c2f5f225604a49e8adaa80b14146e836f1a8b099c8566cce2c1fe",
    "lean_blobs/04.json": "daad03996f4302ed6391df921168de9699abf811b46c273fff74c793ca88d899",
    "lean_blobs/05.json": "1873d2238a5dcf1216c42bd29448a676b49ebb1068c3ae1a8c7b0d7287e9b6c7",
-   "lean_blobs/06.json": "cfd151337def3ad48c0b7dad3323e5345376c563c81d05cbf018175b995bba45",
-   "lean_blobs/07.json": "24e4c51427f9d225745c88e53ab78bc6aea2eaa58faa00c34dc553237e38c70e",
-   "lean_blobs/08.json": "0671a15e51d16a70d36da6ad88f33adbf568787fdf5dea355c8ae6a5f75f063b",
+   "lean_blobs/06.json": "20a41846e2fe036c302c156608bfbe217bd770abba4e2b5987c82f4af7837f28",
+   "lean_blobs/07.json": "eb73d688045642799e7e29fa565a042193c009bb01fc5f280c9271cb2c982972",
+   "lean_blobs/08.json": "a19333fed300329e0812a33382f8abd81e46f6ad355426bfe1a18afd181d57ec",
    "lean_blobs/09.json": "986ef0214c459de4d1d733eaf012b909786cc40163d279881b3b2d7bf6d8261b",
    "lean_blobs/0a.json": "fb21fc65a7dc09d6dfc0fff58e55282af4a723c1ab324057b1f0e33790e7889b",
    "lean_blobs/0b.json": "662f8db9b4862c7ee619fe209b7411296e32c0b48ab01072edfb93fcf1e3b274",
-   "lean_blobs/0c.json": "0e832952456bbf9efbd71aedd559d6873b3138732b2f53f0c44b8b530fe6309b",
-   "lean_blobs/0d.json": "e3e1e874bb7ca44ba327f03f42163a04c30f7812c1bdd4398326f1c1ae0bad5f",
+   "lean_blobs/0c.json": "fe0cddc75a400f2c77fd3dbf85fb593e5c45052cb66e6fa8a54f5baef3c3b3be",
+   "lean_blobs/0d.json": "086b82d6af64c26ca07adf9eee7ab86576acffd479d2e6e347d94356ffc83cff",
    "lean_blobs/0e.json": "3821cd01623c3d06dd9c13fb4911daaa21138e1a3a288711f759804a23898163",
-   "lean_blobs/0f.json": "dad9d1c16c8f5b9879b2462a342461d05f1939d246e90b57c5aaee034a426bbc"
+   "lean_blobs/0f.json": "235f8560796ba459f61d8626660b6e607294034797a9e3861614177d6a5aee54"
   }
  }
 }
