@@ -30923,6 +30923,14 @@
      "note": "Printed: \"the policy $\\policy^*$ is a $\\zeta$-safe policy improvement over $\\hatbehavior$ in the actual MDP $M$, i.e., $J(\\policy^*,M) \\geq J(\\hatbehavior,M)-\\zeta$ with high probability $1-\\delta$\", with ζ = 2(C_{r,δ}/(1−γ)+γR_max C_{T,δ}/(1−γ)²)E[√|A|/√|D(s)|·√(D_CQL+1)] − (J(π*,M̂)−J(π̂_β,M̂)). The Lean reproduces both terms of ζ, including the √ on |D(s)| and the subtracted empirical-return difference, and also asserts the underbraced inequality α/(1−γ)E[D_CQL] ≤ J(π*,M̂)−J(π̂_β,M̂) that the printed statement annotates. The w.h.p. clause is rendered by an abstract event of probability ≥1−δ carrying the paper's concentration assumptions, and the strictly positive counts required by IsEmpiricalMDP keep √|D(s,a)| and the empirical averages away from the /0 and √0 defaults; the hypotheses are jointly satisfiable (e.g. M̂=M with rational transitions).",
      "readback": "On a finite probability space with an event Good of probability at least 1−δ (δ∈(0,1)), for each ω in Good the MDP M̂(ω) is an empirical MDP with strictly positive counts, β(ω) is the empirical behavior policy (β·|D(s)| = counts), the reward and transition errors are bounded by C_r/√|D(s,a)| and C_T/√|D(s,a)|, rewards of M are bounded by R_max, and π*(ω) maximizes the CQL-penalized empirical objective; then on Good both α/(1−γ)·E_{d^{π*}_M̂}[D_CQL(π*,β)] ≤ J(π*,M̂) − J(β,M̂) and J(π*,M) ≥ J(β,M) − ζ hold, with ζ = 2(C_r/(1−γ) + γR_max C_T/(1−γ)²)·E_{d^{π*}_M̂}[√|A|/√|D(s)|·√(D_CQL(π*,β)(s)+1)] − (J(π*,M̂) − J(β,M̂)).",
      "at": "2026-12-15T00:27:14Z"
+    },
+    {
+     "user": "desk-ai",
+     "verdict": "ok",
+     "gate": true,
+     "note": "公示前独立复核：写法和原文一致",
+     "at": "2027-01-01T05:20:36Z",
+     "issue": 3946
     }
    ],
    "result": {
@@ -51005,7 +51013,7 @@
      "at": "2027-01-01T02:05:12Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 15s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "3117475b51645b8b2889228c5d344000a972460f5e58c3638f6d3f676e922d1c",
@@ -51016,6 +51024,33 @@
   "A10219.claim_30": {
    "original": "\\item {\\em Triangulation from incomplete data.}  Suppose we are given\n partial information about the distances between objects and would\n like to reconstruct the low-dimensional geometry describing their\n locations. For example, we may have a network of low-power\n wirelessly networked sensors scattered randomly across a\n region. Suppose each sensor only has the ability to construct\n distance estimates based on signal strength readings from its\n nearest fellow sensors. From these noisy distance estimates, we can\n form a partially observed distance matrix. We can then estimate the\n true distance matrix whose rank will be equal to two if the sensors\n are located in a plane or three if they are located in three\n dimensional space~\\cite{Linial95,So07}.  In this case, we\n only need to observe a few distances per node to have enough\n information to reconstruct the positions of the objects.",
    "plain": "任意平面及空间中有限点组。分别断言秩等于 2 和 3。dists 取普通欧氏距离矩阵。保留真实距离矩阵的秩断言，不替换成中心化 Gram 矩阵。三个非共线点距离为 3、4、5，行列式 120，已足以否定合取。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "problem",
+     "note": "The source says in §1 (Triangulation, PDF p. 2): 'We can then estimate the true distance matrix whose rank will be equal to two if the sensors are located in a plane or three if they are located in three dimensional space.' The Lean statement requires exact rank 2 or 3 for every n and every point configuration, with no restriction on the number of sensors or nondegeneracy; it already fails for n = 0 or 1 and for coincident or special configurations. Thus the universal quantifier and missing hypotheses do not match the printed qualitative assertion.",
+     "readback": "For every natural n and every assignment P of n points to R^2, the n-by-n matrix of Euclidean distances sqrt(sum_a (P_i,a - P_j,a)^2) must have real rank exactly 2; and for every n and every assignment to R^3, its Euclidean distance matrix must have rank exactly 3.",
+     "at": "2027-01-01T05:20:35Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:17:15Z",
+      "verdict": "problem",
+      "readback": "For every natural n and every point configuration in Fin n to Fin 2, the real Euclidean distance matrix with entries sqrt(sum over two coordinates) has rank exactly 2; independently, for every Fin n to Fin 3 configuration, its distance matrix has rank exactly 3.",
+      "note": "The printed passage is §1 (Triangulation, PDF p. 2): 'the true distance matrix whose rank will be equal to two if the sensors are located in a plane or three if they are located in three dimensional space.' This peer module makes the same unrestricted universal assertion over all n and all point positions, including n < 2 and degenerate configurations, so it has the same quantifier and missing-hypothesis mismatch.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -51263,10 +51298,10 @@
     "tries": 0,
     "lsp_stuck": {
      "key": "cb4300b394056369a11cd85a9b86ae8d751637687bd25f68cceed73b3bbc7569",
-     "at": "2027-01-01T00:36:38Z"
+     "at": "2027-01-01T04:50:10Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "3cf3cd7f44be0c653dc8f2a13f17df0d3e1e162b886a35cdfb4319e7b5bc8c1e",
@@ -51334,7 +51369,7 @@
      "at": "2027-01-01T02:07:21Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 23s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "820f737b4dcc6caf2705572efdec30028c06c869d26fd64b0e95250e050c2d39",

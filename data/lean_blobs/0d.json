@@ -51719,7 +51719,7 @@
      "at": "2027-01-01T02:05:12Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 16s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "b7decccad3615d9131e3aff87738c77b70233c66b52ba91662466e0276de942a",
@@ -51775,7 +51775,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 28s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 26s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51785,7 +51785,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 20s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 25s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51878,7 +51878,7 @@
      "at": "2027-01-01T00:58:15Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51910,7 +51910,7 @@
      "at": "2027-01-01T04:06:04Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "1179c40d01a7d8de22507ac9a35b420580a78b5904bd4a9d20f557e3216a9810",
@@ -52050,7 +52050,7 @@
      "at": "2027-01-01T00:59:02Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -52146,8 +52146,12 @@
      "at": "2027-01-01T04:40:20Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 9s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
-    ]
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ],
+    "mcp_stuck": {
+     "key": "2b48594fbdc120316d103de0234e242668eaad7cc93dd5ee34c6eba437f9ca3b",
+     "at": "2027-01-01T05:07:11Z"
+    }
    }
   },
   "A10234.claim_44": {
@@ -52185,7 +52189,7 @@
      "at": "2027-01-01T02:07:52Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_first": {
@@ -52787,6 +52791,42 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "df24501e6ea75ae7b0383f1002136f3fec891e0e06fc36e359f06508f599fdb4",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10326,
+      "at": "2027-01-01T04:00:46Z",
+      "verdict": "ok",
+      "readback": "The Lean proposition quantifies over all n, r, and candidate family of codes Z, assumes exactly that for every 1 ≤ k < n the list Z k is a 1-Gray code for the set of length-k 1-decreasing words starting with 0, with first word 0 followed by a 001-periodic fill and last word the corresponding 001-periodic fill, and then asserts each of the five printed implications when respectively r = 3, r = n-2, r = n-1, r = n, or r is outside that set, with the printed set unions, deletion, endpoints, and exact Hamming-distance-one listing requirement.",
+      "note": "Printed Lemma 5 says: 'For any 1 ≤ k < n, we suppose that Z_k is a 1-Gray code for Z_k with first(Z_k)=0(001)^star and last(Z_k)=(001)^star', followed by the five stated cases. The Lean keeps every case as a separate implication without imposing extra mutual-exclusion assumptions, including the printed overlaps for small n, and its diagonal, endpoint, deletion, and 001-star constructions match the printed statements.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "The Lean proposition quantifies over all natural numbers n and r and every sequence Z of codes satisfying Z 0 = [[]] and the stated 1-Gray-code endpoint conditions for every 1 ≤ k < n. Under r ≡ 3 mod 4, 3 < n, and 3 ≤ r ≤ n, it asserts existence of the five types of 1-Gray codes for the specified unions of diagonals, with endpoints written using blocks and truncated 001-periodic words; however, it makes the r = n-2 and r = n-1 clauses conditional on r ≠ 3.",
+     "note": "Printed Lemma 5 states separately: 'If r=n-2, then there is a 1-Gray code' and 'If r=n-1, then there is a 1-Gray code', without excluding r=3. The Lean silently adds r ≠ 3 to both implications, discarding the printed overlapping cases r=3=n-2 when n=5 and r=3=n-1 when n=4. It also adds the unprinted assumption Z 0 = [[]] to prevZ.",
+     "pair_key": "df24501e6ea75ae7b0383f1002136f3fec891e0e06fc36e359f06508f599fdb4"
+    }
    }
   },
   "A3006s7.claim_1": {
