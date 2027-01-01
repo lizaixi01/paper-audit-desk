@@ -53807,6 +53807,24 @@
   },
   "A10881s5.claim_1": {
    "original": "\\begin{proposition}\\label{prop:advanced_comp}\nLet $f\\colon\\D\\mapsto\\R$ be an adaptive composition of $n$ mechanisms all satisfying \\eps-differential privacy. Let $D$ and $D'$ be two adjacent inputs. Then for any $S\\subset\\R$:\n\\begin{multline*}\n\\Pr[f(D)\\in S] \\leq\n \\exp\\left(2\\eps\\sqrt{n\\log1/\\Pr[f(D')\\in S]}\\right)\\\\\n \\cdot \\Pr[f(D')\\in S].\n\\end{multline*}\n\\end{proposition}"
+  },
+  "A11452.claim_1": {
+   "original": "\t\\begin{theorem}\n\t\t\\label{thm:main}\n\t\tChoose a threshold $\\tau>0$ by setting\\footnote{When we write\n\t\t\t$\\min\\{t > 0 : \\ldots\\}$, we abuse notation since we actually mean\n\t\t\t$\\min\\{t \\in \\mathcal{W}_+ : \\ldots\\}$, where\n\t\t\t$\\mathcal{W}_+ = \\{|W_j|: |W_j| > 0\\}$.}\n\t\t\\begin{equation}\\label{eqn:knockoff_stoppingtime}\n\t\t\t\\tau = \\min\\left\\{t > 0 : \\frac{\\#\\{j: W_j \\leq - t\\}}{\\#\\{j: W_j\\geq\n\t\t\t\tt\\}} \\leq  q \\right\\} \\quad (\\textbf{Knockoffs}),\n\t\t\\end{equation}\n\t\twhere $q$ is the target FDR level (or $\\tau = +\\infty$ if the set above\n\t\tis empty).  Then the procedure selecting the variables\n\t\t\\[\\Sh = \\{j : W_j \\geq \\tau\\}\\;\\] controls the\n\t\tmodified FDR defined as\n\t\t\\[\n\t\t\\mfdr = \\mathbb{E} \\left[ \\frac{|\\{j \\in \\hat S \\cap \\mathcal{H}_0\\}|}{|\\hat\n\t\t\tS| + 1/q} \\right] \\le q.\n\t\t\\]\n\t\tThe slightly more conservative procedure, given by incrementing the\n\t\tnumber of negatives by one,\n\t\t\\begin{equation}\n\t\t\t\\label{eqn:knockoffplus_stoppingtime}\n\t\t\t\\tau_+ = \\min\\left\\{t > 0 : \\frac{1+\\#\\{j: W_j \\leq - t\\}}{\\#\\{j:\n\t\t\t\tW_j\\geq t\\}} \\leq q \\right\\}  \\quad (\\textbf{Knockoffs+})\n\t\t\\end{equation}\n\t\tand setting $\\Sh = \\{j: W_j\\geq \\tau_+\\}$, controls the usual FDR,\n\t\t\\[\n\t\t\\mathbb{E} \\left[ \\frac{|\\{j \\in \\hat S \\cap \\mathcal{H}_0\\}|}{|\\hat\n\t\t\tS| \\vee 1} \\right] \\le q.\n\t\t\\]\n\t\tThese results are non-asymptotic and hold no matter the dependence\n\t\tbetween the response and the covariates\\rev{---in\n                  fact, they hold \\emph{conditionally} on the response $y$}.\n\t\\end{theorem}",
+   "plain": "观测对 (X,Y) 独立同分布于同一总体 μ，X 为 p 维实向量，Y 为实数。每行依定义 3.1 构造 knockoff，增强行相互独立，零变量集按 μ 的条件独立性确定。对任意满足交换翻转性质的可测特征统计量和任意正水平 q，在正的观测绝对值中选择满足负尾数加偏移量至多为 q 倍正尾数的最小阈值，选入达到阈值的特征。无可行阈值时不选。偏移量为 0 时控制修正 FDR，为 1 时控制通常 FDR。两种比例均可积，其期望均至多 q，给定完整响应向量时条件期望也几乎处处至多 q。",
+   "attached": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 11452,
+    "at": "2027-01-01T07:59:13Z",
+    "module": "Audit.A11452",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }
