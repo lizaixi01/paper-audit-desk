@@ -53120,6 +53120,42 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 19s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "7022c997a884a7c3f105eece2c5a6b5500d43078cb84c628f64767a22d4b2597",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": false,
+      "hypotheses": false,
+      "conventions": false,
+      "definitions": false,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10246,
+      "at": "2027-01-01T02:25:39Z",
+      "verdict": "problem",
+      "readback": "For every finite dimension and every symmetric positive-definite matrix H, vectors g and b, and scalars c,δ with δ>0, if the linear and quadratic constraints admit a strictly feasible point, then the value obtained from the two projected square-root branch points, selecting the first on equality, is a maximizer of the piecewise dual function over all λ≥0.",
+      "note": "The printed tie rule is strict: “λ* = λ_a* if f_a(λ_a*) > f_b(λ_b*) and λ* = λ_b* otherwise,” while Lean uses f_a(...) ≥ f_b(...). Projection is taken over the closure of a set, with fallback to the input point if no minimizer exists, rather than the paper's Proj on the stated Λ set. Moreover, s may be zero and δ−c²/s may be non-positive, while Lean's real division and square root silently return 0, and IsArgMax also evaluates λ=0 where the printed reciprocal expressions are undefined.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": false,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": false
+      }
+     },
+     "readback": "For every finite dimension, symmetric positive-definite bilinear form H, vectors u and v, and scalars c,d with d>0, if the linear and quadratic constraints admit a strictly feasible point, b(v,v)>0, and c²/b(v,v)≤d, then there exists λ such that both projected branch values are strictly positive and nearest points to the two active/inactive parameter sets, λ selects the first branch when its value is ≥ the second, and λ is a positive global maximizer of the piecewise dual function over all positive λ.",
+     "note": "The printed theorem says “λ* = λ_a* if f_a(λ_a*) > f_b(λ_b*) and λ* = λ_b* otherwise,” whereas selectL with weak=true chooses the a-branch on equality, i.e. uses ≥. It also requires both projected branch values to be strictly positive and maximizes only over t>0, while the paper uses Λ sets constrained by λ≥0 and an argmax over λ≥0. In addition, the same H.b is used both for xᵀHx in strict feasibility and for quantities that the paper defines using H⁻¹, and an extra c²/s≤d restriction is imposed that does not appear in the printed hypotheses.",
+     "pair_key": "7022c997a884a7c3f105eece2c5a6b5500d43078cb84c628f64767a22d4b2597"
+    }
    }
   },
   "A10246.claim_53": {

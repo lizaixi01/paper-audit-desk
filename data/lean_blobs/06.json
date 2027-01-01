@@ -55888,6 +55888,42 @@
      "key": "3ba4c75ebb3f5293aee7c55f35b060c21f8774095239265d186cd98161960cc7",
      "at": "2027-01-01T02:39:06Z"
     }
+   },
+   "ai_pair": {
+    "key": "54072168a448f8a8b7021632a0805bd565e8556287d0370dbc269a4c2c676184",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-31T21:47:47Z",
+      "verdict": "problem",
+      "readback": "For every nonempty finite MDP, discount factor γ∈[0,1), δ>0, policy class, and consecutive policies related by the KL trust-region maximization, the difference in discounted returns is at least −√(2δ)γ ε/(1−γ)², where ε is the supremum of the absolute statewise advantage averaged under the successor policy.",
+      "note": "The printed trust region constrains the average KL divergence, which is infinite when the new policy puts positive mass where the old one is zero; only then is the update related to (trpo). The Lean klAt uses Real.log(π/πk) with division and logarithm at zero, so a term with πk.prob=0 and π.prob>0 contributes π·log 0=0 rather than +∞. Thus IsTRPOUpdate can admit policies outside the actual KL trust region, changing the hypotheses rather than preserving the printed statement.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": false
+      }
+     },
+     "readback": "For every finite MDP with discount factor γ∈[0,1), every pair of stationary policies P and Q represented with their discounted occupancy laws, every result function R and state function v, if v satisfies the Bellman optimality/consistency equations for P, e is the largest absolute Q-weighted Bellman residual over all states, δ>0, and Q maximizes the P-occupancy-weighted Q advantage over all policies in the same policy class whose average KL divergence from P is at most δ—with finite KL enforced by support containment—then J(Q)−J(P) is at least −√(2δ)γ e/(1−γ)².",
+     "note": "第二版与原文有出入，需复查两版。The printed trust region constrains the average KL divergence, which is infinite when the new policy puts positive mass where the old one is zero; only then is the update related to (trpo). The Lean klAt uses Real.log(π/πk) with division and logarithm at zero, so a term with πk.prob=0 and π.prob>0 contributes π·log 0=0 rather than +∞. Thus IsTRPOUpdate can admit policies outside the actual KL trust region, changing the hypotheses rather than preserving the printed statement.",
+     "pair_key": "54072168a448f8a8b7021632a0805bd565e8556287d0370dbc269a4c2c676184"
+    }
    }
   },
   "A10246.claim_26": {

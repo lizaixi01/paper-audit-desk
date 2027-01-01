@@ -51796,11 +51796,74 @@
     "errors": [
      "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 19s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "2cd12f5d81129641a20bc6bfd202f36f5a4553b24e69c1538fa5c06c1e5b53fd",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-31T15:32:23Z",
+      "verdict": "ok",
+      "readback": "The three agents have state-action dimensions (9,2), (32,8), and (102,10), each task has exactly one constraint, and the experimental combinations are all pairs of the three agents with the two tasks except Humanoid-Gather.",
+      "note": "The paper states the three dimension pairs and “We train all agent-task combinations except for Humanoid-Gather,” and also says “In each of these tasks, we have only one constraint.” The inductive enumeration, dimension table, one-constraint counts, and universal exclusion of exactly Humanoid-Gather match these statements.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "The list of tested agent-task instances consists exactly of the five tuples for state/action dimensions (9,2), (32,8), and (102,10), omitting only the humanoid-gather case, with five seeds for the two point-mass instances and ten seeds for every other instance.",
+     "note": "The paper says “a point-mass (S⊆R^9, A⊆R^2), a quadruped robot ... (S⊆R^32, A⊆R^8), and a simple humanoid (S⊆R^102, A⊆R^10). We train all agent-task combinations except for Humanoid-Gather.” Its figure caption also specifies “5 in the Point environments, 10 in all others.” The Lean list and its universal membership condition encode exactly those five combinations and seed counts.",
+     "pair_key": "2cd12f5d81129641a20bc6bfd202f36f5a4553b24e69c1538fa5c06c1e5b53fd"
+    }
    }
   },
   "A10246.claim_52": {
    "original": "\\item \\textbf{Circle}: The agent is rewarded for running in a wide circle, but is constrained to stay within a safe region smaller than the radius of the target circle. … In the Circle environments, the reward and cost functions are \\begin{align*} R(s) &= \\frac{v^T [-y, x]}{1+ \\left| \\|[x,y]\\|_2 - d \\right|}, \\\\ C(s) &= \\pmb{1} \\left[ |x| > x_{lim}\\right], \\end{align*} where $x,y$ are the coordinates in the plane, $v$ is the velocity, and $d, x_{lim}$ are environmental parameters. We set these parameters to be \\begin{center} \\begin{tabular}{c|ccc} & Point-mass & Ant & Humanoid \\\\ \\hline $d$ & 15 & 10 & 10 \\\\ $x_{lim}$ & 2.5 & 3  & 2.5 \\end{tabular} \\end{center}",
    "plain": "三对半径及限制值，任意横坐标。r 分别为 15、10、10，b 为 2.5、3、2.5，严格超出才收费。对照表与 C=1[绝对值超过 b] 的定义。限制均为正且小于半径，零成本带为闭区间 [−b,b]。只核对表与安全带结构，最优路径另列。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10246,
+     "verdict": "problem",
+     "note": "The printed table assigns the pairs to specific agents: Point-mass has d=15,x_lim=2.5; Ant has d=10,x_lim=3; Humanoid has d=10,x_lim=2.5. The Lean statement only says that these pairs occur in a list and never ties them to Point-mass, Ant, or Humanoid, so a permutation of the rows would satisfy the same proposition. The safe-strip equivalence itself correctly uses the strict cost condition |x|>x_lim and its non-strict complement |x|≤x_lim.",
+     "readback": "For every pair (r,b) occurring in the list [(15,2.5),(10,3),(10,2.5)], b is positive, b<r, and for every real x the indicator that b<|x| equals zero exactly when −b≤x≤b.",
+     "at": "2027-01-01T05:38:20Z",
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-31T14:45:00Z",
+      "verdict": "ok",
+      "readback": "For Circle states with plane coordinates x,y and velocity components vx,vy, the reward is (vx(−y)+vy x)/(1+|√(x²+y²)−d|), the cost is 1 when |x|>x_lim and 0 otherwise, zero cost is equivalent to |x|≤x_lim, and the three agents have (d,x_lim) equal to (15,5/2), (10,3), and (10,5/2) respectively.",
+      "note": "The printed formulas are R(s)=vᵀ[−y,x]/(1+||[x,y]||₂−d|) and C(s)=1[|x|>x_lim], with the table listing d=15,10,10 and x_lim=2.5,3,2.5 for Point-mass, Ant, and Humanoid. The Lean definitions reproduce the dot product, Euclidean norm, absolute denominator, strict cost threshold, non-strict safe strip, and every table entry. The reward denominator is at least 1, so no degenerate division occurs.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
