@@ -55538,6 +55538,47 @@
   "A10219.claim_70": {
    "original": "\\begin{equation}\n  \\label{eq:Cauchy}\n  \\max_a \\sum_{b} |E_{ab}|^2 \\le \\mu_0r/\\min(n_1,n_2),\n\\end{equation}\nand the same is true by exchanging the role of $a$ and $b$. To see this, write\n\\[\n\\sum_{b} |E_{ab}|^2 = \\|\\vct{e}_a^* \\mtx{E}\\|^2 = \\|\\sum_{j \\le r}\n\\vct{v}_j \\<\\vct{u}_j, e_a\\>\\|^2 = \\sum_{j\\le r} |\\<\\vct{u}_j,\ne_a\\>|^2 = \\|\\mtx{P}_U \\vct{e}_a\\|^2,\n\\]\nand the conclusion follows from the coherence property.",
    "plain": "任意 A0 标架及 E=UVᵀ 的每行与每列。两条平方和同时控制，分母为 min(m,n)。左、右能量分别归结为各自标架的行能量。两侧至多 μ₀r/min(m,n)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "The source states equation (6.4), 'μ0 r/min(n1,n2)', as the row bound on ∑_b |E_ab|² and says the same holds by exchanging rows and columns. The Lean formulation uses the equivalent A0 bound on row energies and preserves the bound's denominator as min(m,n), with positivity excluding zero-division cases.",
+     "readback": "Let U and V have orthonormal columns spanning rank-r subspaces whose row energies are bounded by u r/m and u r/n respectively, with positive dimensions and r not exceeding either dimension. Then with E = UVᵀ, every row energy ∑_j |E_ij|² and every column energy ∑_i |E_ij|² is at most u r divided by min(m,n).",
+     "at": "2027-01-01T12:12:33Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:17:17Z",
+      "verdict": "ok",
+      "readback": "For positive n1,n2,r and μ0, if the two factor matrices have orthonormal columns and the coherence n/r times every row energy is at most μ0 for both factors, then every row and every column of the rank-r matrix E_ab=∑_k u_a,k v_b,k has squared Euclidean energy at most μ0 r/min(n1,n2).",
+      "note": "This reads coherence in exactly the paper's sense, since coherenceBound states (n/r)∑_k |x_ik|²≤μ0 for every i. It states both halves of equation (6.4), with denominator min(n1,n2), and the hypotheses are satisfiable and exclude zero dimensions.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T12:12:33Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_70",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

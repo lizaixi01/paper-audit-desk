@@ -53532,6 +53532,47 @@
   "A10219.claim_7": {
    "original": "\\begin{lemma}\n\\label{teo:dual}\n  For each pair $\\mtx{W}$ and $\\mtx{H}$, we have\n\\[\n\\<\\mtx{W}, \\mtx{H}\\> \\le \\|\\mtx{W}\\| \\, \\|\\mtx{H}\\|_{*}.\n\\]\nIn addition, for each $\\mtx{H}$, there is a $\\mtx{W}$ obeying\n$\\|\\mtx{W}\\| = 1$ which achieves the equality.\n\\end{lemma}",
    "plain": "任意同型矩形实矩阵 W,H，及对每个 H 的存在断言。正尺寸，达到等号者谱范数恰为 1。pairing 为迹内积，nuc 为谱单位球上的对偶值，svdNuc 对照奇异值和。内积至多谱范数乘核范数且每个 H 可取到等号。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "The printed Lemma 3.2 says: 'For each pair W and H, we have ⟨W,H⟩ ≤ ||W|| ||H||*, and for each H, there is a W obeying ||W|| = 1 which achieves equality.' The Lean statement keeps the non-strict inequality, the norm-one attaining matrix, and allows the rectangular dimensions used by the paper's inner product; its supremum definition of nuclear norm is equivalent to the paper's singular-value definition on finite-dimensional real matrices.",
+     "readback": "For every nonempty rectangular real matrix size, every pair W,H satisfies the matrix inner product inequality ⟨W,H⟩ ≤ ||W|| ||H||*, and for every H there exists a matrix W of spectral norm one attaining ⟨W,H⟩ = ||W|| ||H||*; here H* is defined by the equivalent variational supremum over matrices of spectral norm at most one.",
+     "at": "2027-01-01T12:12:33Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:17:17Z",
+      "verdict": "ok",
+      "readback": "For all nonnegative m,n, the real matrices indexed by Fin(m+1) and Fin(n+1) satisfy ⟨W,H⟩ ≤ spectralNorm(W) · nuclearNorm(H), and every H has some W with spectralNorm(W)=1 attaining equality, where singular values are the square roots of the roots of the characteristic polynomial of WᵀW and the nuclear norm is their sum.",
+      "note": "This is the same duality statement from Lemma 3.2, with Fin(m+1) and Fin(n+1) merely a way of quantifying over positive rectangular matrix dimensions. Summing all square roots of the eigenvalues of WᵀW, including zero eigenvalues, is the paper's nuclear norm, and no incorrect boundary or absolute-value convention is introduced.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T12:12:33Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
