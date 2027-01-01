@@ -53489,6 +53489,33 @@
   "A10232.claim_11": {
    "original": "the estimation procedure (1.7) is actually invariant with respect to orthonormal transformations applied to the data vector since the feasible region is invariant: (UX)^T(UXβ̃−Uy)=X*(Xβ̃−y).",
    "plain": "任意保持内积的 U、单位列 X、观测 y 和候选 b。λₚ>0，σ≥0，数据和矩阵同时左乘 U。orthogonal 用对所有向量 UᵀU 作用为恒等，ds 含可行性与全体候选的目标比较。保留印刷式的反号残差恒等式、可行域相同和全部极小点不变。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "problem",
+     "note": "Paper p. 4 says that an orthonormal transformation is applied to the data, giving y′=Uy, and uses (UX)ᵀ(UXβ−Uy)=X*(Xβ−y). That setting has U acting on the n-dimensional data space, hence U is n×n, whereas the Lean claim lets U be any m×n isometry with m possibly different from n. The algebra and selector invariance are otherwise the printed ones.",
+     "readback": "For every linear map U, possibly rectangular, satisfying UᵀU=I and every unit-column X, applying U leaves the residual-correlation vector unchanged, leaves feasibility at every coefficient vector unchanged, and leaves the property of being a Dantzig selector unchanged.",
+     "at": "2027-01-01T03:23:22Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-30T13:57:39Z",
+      "verdict": "ok",
+      "readback": "For positive n,p, a unit-column matrix X, λ>0, σ≥0 and a square orthogonal n×n matrix U, transforming y and X to Uy and UX leaves the feasible set globally unchanged, leaves every Dantzig-selector status unchanged, and gives (UX)ᵀ(UXβ−Uy)=Xᵀ(Xβ−y).",
+      "note": "This version keeps U square and positive-dimensional, as in the data transformation y′=Uy discussed on paper p. 4. It explicitly records both global feasibility equality and selector equivalence, as well as the printed residual-correlation identity.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

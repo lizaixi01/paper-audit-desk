@@ -51654,6 +51654,47 @@
   "A9795.claim_1": {
    "original": "\\begin{proposition}\nLet $U $ be a uninorm in Theorem  \\ref{th35}.\nIf $]0 ,e [\\subseteq\\{x \\}$ and $I_{e }\\subseteq\\{y \\}$, or if  $x \\parallel y $ for $x ,y \\in ]0 ,e [$ and $x \\parallel y $ for $x ,y \\in I_{e }$, then $U \\in  \\mathcal{U}_{min}^{1}$.\n\\end{proposition}",
    "plain": "定理 3.3 所构造的一致模，若开下区间和不可比集都包含于单点集，或各自任意两元不可比，则属于带上标 1 的最小类。结论含混合区和顶元边界。并保留两种量词读法。原式包含对角线，按命题 3.6 引用的非空情形证明，还证明只要求各自不同元素不可比的更强版本。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9795,
+     "verdict": "ok",
+     "note": "Proposition 3.6 states: “If ]0,e[⊆{x} for some x∈L, or if x∥y for x,y∈]0,e[ and x∥y for x,y∈I_e, then U∈U_min^1.” The Lean construction reproduces the Theorem 3.3 piecewise operation and expresses the two singleton or pairwise-incomparability alternatives using `small` and `anti`; its extra universal-incomparability disjunct is subsumed because it can hold only when the relevant sets are empty, in which case `anti` is vacuous. The conclusion is exactly the definition of U_min^1 from Section 2.",
+     "readback": "For every bounded lattice L, every e strictly between 0 and 1, every t-conorm S on [e,1], and every pair of closure operators c,d satisfying c(x) ≤ d(x) outside [e,1], let U be the operation constructed in Theorem 3.3 and suppose U is a uninorm with neutral element e. If either each of the sets ]0,e[ and I_e has at most one element, or the elements of each of those sets are pairwise incomparable, then U satisfies U(x,y)=y on ]e,1[ × (L \\ [e,1]) and U(1,y)=1 on L \\ [e,1], hence U belongs to U_min^1.",
+     "at": "2027-01-01T03:23:22Z",
+     "pair": {
+      "issue": 10162,
+      "at": "2026-12-27T09:14:09Z",
+      "verdict": "ok",
+      "readback": "For every bounded lattice L, e different from 0 and 1, t-conorm-like operation S on [e,1], and closure operators c,d with c(x) ≤ d(x) whenever x is not ≥ e, define U by the full Theorem 3.3 case distinction. If U is a global uninorm with neutral element e and either both ]0,e[ and I_e have at most one element or each of these sets consists of pairwise incomparable elements, then U satisfies the U_min^1 conditions: U(x,y)=y for x∈]e,1[ and y not ≥ e, and U(1,y)=1 whenever y is not ≥ e.",
+      "note": "This translation directly follows Proposition 3.6’s sentence “If ]0,e[⊆{x} and I_e⊆{y}, or if x∥y for x,y∈]0,e[ and x∥y for x,y∈I_e, then U∈U_min^1.” The `separated` predicate gives exactly the two singleton or pairwise-incomparability alternatives, and `combine` gives the Theorem 3.3 case distinction, including the top row and the 0 fallback. The `minOne` predicate matches the paper’s definition of U_min^1.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "tianhao2316-beep",
+    "issue": 9795,
+    "at": "2027-01-01T03:23:22Z",
+    "module": "Audit.A9795",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "persistent"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "tianhao2316-beep",
