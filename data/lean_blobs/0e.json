@@ -51177,7 +51177,7 @@
      "at": "2027-01-01T02:05:12Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 17s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 18s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "38d4667f839950398b558da8bff1df31971bf6e9ed60858b5987ec3df4d91715",
@@ -51188,6 +51188,33 @@
   "A10219.claim_16": {
    "original": "\\begin{lemma}[Noncommutative Khintchine inequality] Let $(\\mtx{X}_i)_{1 \\le\n    i \\le r}$ be a finite sequence of matrices of the same dimension\n  and let $\\{\\epsilon_i\\}$ be a Rademacher sequence. For each $q \\ge 2$\n\\[\n\\left[\\E_\\epsilon \\norm{\\sum_i \\epsilon_i \\mtx{X}_i}_{S_q}^q\n\\right]^{1/q} \\le C_K \\, \\sqrt{q} \\, \\max\\left[\\norm{\\left(\\sum_{i}\n\\mtx{X}_i^*\n      \\mtx{X}_i\\right)^{1/2}}_{S_q}, \\norm{\\left(\\sum_{i} \\mtx{X}_i\n      \\mtx{X}_i^*\\right)^{1/2}}_{S_q}\\right],\n\\]\nwhere $C_K = 2^{-1/4} \\sqrt{\\pi/e}$.\n\\end{lemma}",
    "plain": "任意有限同型实矩阵族和独立等概率符号。实 q≥2，常数为 2^(-1/4)√(π/e)。matrixSchatten 用 Gram 谱平方根，khRight 和 khLeft 用两种 Gram 和。随机 Schatten q 次矩的根由指定常数、√q 和两侧最大值控制。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "Section 6.1, Lemma 6.1 states: 'Let (X_i)_{1 ≤ i ≤ r} be a finite sequence of matrices of the same dimension and let {ε_i} be a Rademacher sequence. For each q ≥ 2 ...', followed by the noncommutative Khintchine inequality and the same constant C_K. The Lean formulation uses the eigenvalues of the Gram matrices to realize the Schatten q-norm, and its uniform average over Bool-indexed signs is exactly the Rademacher expectation.",
+     "readback": "The Lean proposition says that for every positive m, n, r, every sequence of r real m-by-n matrices X_i, and every real q ≥ 2, the normalized average over all 2^r Rademacher sign choices of the q-th power of the Schatten q-norm of Σ ε_i X_i, raised to 1/q, is at most C_K sqrt(q) times the maximum of the Schatten q-norms of the square roots of Σ X_i^* X_i and Σ X_i X_i^*, where C_K = 2^(-1/4) sqrt(π/e).",
+     "at": "2027-01-01T04:26:17Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T16:25:40Z",
+      "verdict": "ok",
+      "readback": "The peer proposition states the same Rademacher Khintchine bound for arbitrary m, n, r, every real q ≥ 2, and every sequence of r real m-by-n matrices, computing matrix Schatten norms from singular-value squared eigenvalues and comparing the 1/q-powered average against C_K sqrt(q) times the maximum of the two Gram Schatten norms.",
+      "note": "This is the same Section 6.1 statement: '[E_ε ||Σ_i ε_i X_i||_{S_q}^q]^{1/q} ≤ C_K sqrt(q) max(...)'. The peer version even handles zero-sized matrix dimensions safely because only positive powers of nonnegative eigenvalues are used, and it uses the printed C_K exactly.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [
@@ -51261,7 +51288,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 13s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51364,14 +51391,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "22086a44f797fd18872f1531af08532636e16c90149083d0b177e08989f6dcd4",
-     "at": "2026-12-31T23:47:33Z"
+     "at": "2027-01-01T04:05:38Z"
     },
     "lsp_stuck": {
      "key": "488def108a383bf565d1ccb3ed878bbe9281ca55b214dc8f37eda2d832dcf4ea",
-     "at": "2026-12-31T23:47:31Z"
+     "at": "2027-01-01T04:05:36Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52836,6 +52863,9 @@
   },
   "A10903s52.claim_1": {
    "original": "The last step follows from the inequalities $2ab \\leq \\alpha(a/\\alpha+b)^2$ and $2ab\\le \\sqrt\\alpha(a^2/\\alpha+b^2)$."
+  },
+  "A10236s53.claim_1": {
+   "original": "All of these three methods select $n-1$-variables, in order to make fair comparisons."
   }
  }
 }

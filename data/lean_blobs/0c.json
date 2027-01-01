@@ -53750,6 +53750,33 @@
   "A10219.claim_17": {
    "original": "\\begin{lemma}\n  \\label{teo:E-max-indep2} Suppose that $q$ is an integer obeying $1\n  \\le q \\le np$ and assume $np \\ge 2\\log n$. Then\n  \\begin{equation}\n    \\label{eq:E-max-indep2}\n    \\E_\\delta \\left(\\max_{a} \\sum_{b}\n      \\delta_{ab} E^2_{ab}\\right)^q \\le 2 \\, \\left(2np \\, \\|\\mtx{E}\\|^2_\\infty \\right)^q.\n  \\end{equation}\n\\end{lemma}",
    "plain": "任意方阵正交标架，E=UVᵀ，独立 Bernoulli 掩码。整数 1≤q≤np 且 np≥2 log n，系数 2。peakRow 为各行已采元素平方和最大值，gridMean 是乘积权重期望。最大行和的 q 阶矩不超过 2(2np‖E‖∞²)^q。n=2^50，r=1，np=q=70；等幅标架和单行恰有 144 项事件给出严格反例。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "problem",
+     "note": "Section 6.1, Lemma 6.2 states: 'Suppose that q is an integer obeying 1 ≤ q ≤ np and assume np ≥ 2 log n. Then E_δ (max_a Σ_b δ_{ab} E_{ab}²)^q ≤ 2 (2np ||E||∞²)^q.' As the surrounding text says, no rank or factorisation hypothesis is imposed on E beyond its maximum-entry norm, whereas the Lean statement restricts E to U V^T with orthonormal U and V and positive rank; it therefore proves a strictly narrower statement.",
+     "readback": "The Lean proposition says that for every positive n, every positive r ≤ n, every orthonormal n-by-r frame pair U and V, every E = U V^T, every q with 1 ≤ q ≤ n p and 2 log n ≤ n p, where p = m/n² and 0 < m ≤ n², the Bernoulli expectation of the q-th power of the maximum row sum Σ δ_{ab} E_{ab}² is at most 2(2 n p ||E||∞²)^q.",
+     "at": "2027-01-01T04:26:17Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T16:25:41Z",
+      "verdict": "ok",
+      "readback": "The peer proposition says that for every positive integer n, every m with m ≤ n², every arbitrary real n-by-n matrix E, and every natural q satisfying 1 ≤ q ≤ n p and 2 log n ≤ n p with p = m/n², the expectation over independent Bernoulli entries of the q-th power of the largest row sum Σ δ_{ab} E_{ab}² is at most 2(2 n p ||E||_max²)^q.",
+      "note": "This matches Section 6.1, Lemma 6.2, including that q is an integer and that E may be any fixed n-by-n matrix. The Bool-grid weighting is the product Bernoulli law, and the finite supremum is the printed max over rows; the needed conditions imply p > 0 under the displayed hypotheses.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -53801,7 +53828,7 @@
      "at": "2027-01-01T02:05:25Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 16s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "5275bc8d1979f4ecbe7d1d8cfb094d2154389d2fb8046cc523ff4f1db667a574",
@@ -53830,7 +53857,7 @@
      "at": "2027-01-01T00:36:00Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 13s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 12s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -53891,7 +53918,7 @@
      "at": "2027-01-01T03:41:38Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 524 strong: error code: 524"
     ]
    }
   },
@@ -53923,14 +53950,14 @@
     "tries": 1,
     "mcp_stuck": {
      "key": "7964a3a140f38a44b25f94b5cc615700e599317e64b261a1252b60f35594236c",
-     "at": "2026-12-31T23:46:15Z"
+     "at": "2027-01-01T04:03:51Z"
     },
     "lsp_stuck": {
      "key": "b86516a6975f05a322579550e3514ac168d15ca87a6fea9fdf53a2cf155626e0",
-     "at": "2026-12-31T23:46:14Z"
+     "at": "2027-01-01T04:03:50Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 13s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -54026,7 +54053,7 @@
      "at": "2027-01-01T01:43:45Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 20s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "99dde9b8f5eeedbe6d9f76524f4aa786f62cc2d279f61f2ed5bca067c9b4d70b",
@@ -54063,14 +54090,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "f6358c310e7c24e29fbc3430efa5c0e7472c16db1aabe105f2d0ce92354599ed",
-     "at": "2026-12-31T23:47:33Z"
+     "at": "2027-01-01T04:05:39Z"
     },
     "lsp_stuck": {
      "key": "f9e49910119d52ac08966b20bb8cfe99a455b7d75444288e6fd2e0d56886a067",
-     "at": "2026-12-31T23:47:31Z"
+     "at": "2027-01-01T04:05:37Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -54126,7 +54153,7 @@
      "at": "2027-01-01T02:31:32Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ],
     "mcp_stuck": {
      "key": "a3556a9b7b17570e1c42fd8641018e7210d7bd071fc4b7aeac5815fe44642f0f",
@@ -54164,11 +54191,11 @@
      "at": "2027-01-01T03:12:42Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "e7741cdc2f9195ab31b0fd3bd0d7ecd46127063c1091c536a1c19a7a6ad7ccf7",
-     "at": "2026-12-31T23:54:06Z"
+     "at": "2027-01-01T04:13:09Z"
     }
    }
   },

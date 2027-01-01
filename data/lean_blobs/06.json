@@ -55274,6 +55274,33 @@
   "A10219.claim_18": {
    "original": "\\begin{theorem}\n  \\label{teo:PO} Let $\\mtx{X}$ be a fixed $n\\times n$ matrix. There is\n  a constant $C_0$ such that for each $\\beta > 2$\n\\begin{equation}\n  \\label{eq:PObound} p^{-1} \\|(\\PO - p\\OpId)(\\mtx{X})\\|\n\\le C_0\\, \\left(\\frac{\\beta n \\log n}{p}\\right)^{1/2} \\,\n\\|\\mtx{X}\\|_\\infty\n\\end{equation}\nwith probability at least $1 - n^{-\\beta}$ provided that\n$np \\ge \\beta \\log n$.\n\\end{theorem}",
    "plain": "每个抽样之前固定的实方阵 X。β>2，np≥β log n，谱范数除以 p。sampled S X−pX 为中心化掩码作用。上界 C₀√(β n log n/p)‖X‖∞，成功率至少 1−n^(-β)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "Section 6.1, Theorem 6.3 states: 'Let X be a fixed n × n matrix. There is a constant C_0 such that for each β > 2 ... with probability at least 1 − n^{-β} provided that np ≥ β log n.' The grid probability is exactly the Bernoulli entry law, and the Lean denominator and max-entry norm match the printed estimate.",
+     "readback": "The Lean proposition says there exists a positive constant C such that for every n > 0, every 0 < m ≤ n², every real n-by-n matrix X, and every real β > 2, if p = m/n² and n p ≥ β log n, then under Bernoulli sampling with probability p the event p^{-1} ||P_Ω(X) − p X|| ≤ C sqrt(β n log n / p) ||X||∞ has probability at least 1 − n^{-β}.",
+     "at": "2027-01-01T04:26:17Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T16:25:41Z",
+      "verdict": "ok",
+      "readback": "The peer proposition asserts the existence of C_0 > 0 such that for every n ≥ 1, every real n-by-n X, every β > 2, if p = m/n² with 0 < m ≤ n² and np ≥ β log n, then under Bernoulli sampling with probability p the event p^{-1} ||P_Ω(X) − p X|| ≤ C_0 sqrt(β n log n / p) ||X||∞ has probability at least 1 − n^{-β}.",
+      "note": "This matches Section 6.1, Theorem 6.3, with the same constant existence, β > 2 condition, Bernoulli sampling law, error estimate, and failure probability bound.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [
@@ -55564,7 +55591,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55575,7 +55602,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 25s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55611,7 +55638,7 @@
      "at": "2027-01-01T01:44:08Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "ef04c99230a0cadc4c8e348dc24003a1eb24a99afafc6813030617746fd3b7ca",
@@ -55662,7 +55689,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -56713,6 +56740,42 @@
     "errors": [
      "模型出错：已到本轮时长上限"
     ]
+   },
+   "ai_pair": {
+    "key": "9637489ebad9006d128d12550696ee8227cd14899e3095f473b81f9ffdb6de09",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10881,
+      "at": "2027-01-01T04:00:46Z",
+      "verdict": "problem",
+      "readback": "For every common universe of types D, R and measurable space on R, arbitrary adjacency relation adj, real eps, natural number n, and mechanism f satisfying the listed adaptive-composition predicate using one-way DP inequalities over ordered adjacent pairs, for all d and d' with adj d d' and every subset S, the probability of S under f(d) is bounded by exp(2 eps sqrt(n log(1 / probability of S under f(d')))) times the latter probability, with the Lean zero-probability arithmetic convention applied.",
+      "note": "Section 5, Proposition 4 assumes the usual symmetric notion of adjacent inputs, as used throughout the paper's definition of differential privacy. This Lean rendering allows an arbitrary, possibly asymmetric adjacency relation and requires only the one-way inequality Pr[f(d) in S] <= exp(eps) Pr[f(d') in S]. For n = 1 with asymmetric adjacency, take on one event probabilities 0.99 and 0.9 and eps = 0.1: the one-way DP condition can hold while the Lean bound is about exp(0.0649) * 0.9 < 0.99, so the proposition is stronger than, and can fail outside, the paper's symmetric-adjacency setting.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every pair of types D and X, measurable space on X, symmetric adjacency relation on D, natural number n, real e, and map f from D to probability measures on X, if e is nonnegative and f is an n-fold adaptive composition of mechanisms each satisfying e-DP, then for all adjacent d and d' and every measurable S, with q equal to the real probability of S under f(d'), the probability under f(d) is at most exp(2e sqrt(n log(1/q))) times q when q is positive, and is zero when q is zero.",
+     "note": "第二版与原文有出入，需复查两版。Section 5, Proposition 4 assumes the usual symmetric notion of adjacent inputs, as used throughout the paper's definition of differential privacy. This Lean rendering allows an arbitrary, possibly asymmetric adjacency relation and requires only the one-way inequality Pr[f(d) in S] <= exp(eps) Pr[f(d') in S]. For n = 1 with asymmetric adjacency, take on one event probabilities 0.99 and 0.9 and eps = 0.1: the one-way DP condition can hold while the Lean bound is about exp(0.0649) * 0.9 < 0.99, so the proposition is stronger than, and can fail outside, the paper's symmetric-adjacency setting.",
+     "pair_key": "9637489ebad9006d128d12550696ee8227cd14899e3095f473b81f9ffdb6de09"
+    }
    }
   },
   "A10883.claim_1": {
