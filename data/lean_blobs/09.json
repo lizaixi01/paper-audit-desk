@@ -53974,6 +53974,42 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "0badcfd9dd0d2e48174fabc65b8a5efaf142fa06177712ce1888c0a59e77ff6c",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-31T15:55:50Z",
+      "verdict": "ok",
+      "readback": "For the printed experiment with n=1000 and p=5000, and for every integer S with 1≤S≤5000, define σ=(1/3)sqrt(S/1000). The expected squared signal norm is S(2+2sqrt(2/π)) and the expected squared noise norm is 1000σ²; there exists one positive constant c, independent of S, such that the latter equals c times the former for every such S.",
+      "note": "The paper on PDF p. 25 states n=1000, p=5000 and \"σ = 1/3 sqrt(S/n), so that ... Ekzk² = nσ² is proportional to Ekβk² with the same constant of proportionality.\" The expected signal formula comes directly from §4.1's β_i=ε_i(1+|a_i|), a_i∼N(0,1), since E|a_i|=sqrt(2/π). The resulting constant is positive and independent of S.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "There exists a positive real C such that for every n>0 and every p, every support set T ⊆ Fin p, and every sign vector taking values ±1 on T, if σ=(1/3)sqrt(|T|/n), then for z distributed as independent N(0,σ²) coordinates one has E[||z||₂²]=nσ², and, with β_i=sign_i(1+|g_i|) on T and zero elsewhere for independent standard-normal g, this same expectation equals C times E[||β||₂²].",
+     "note": "Page 25 first fixes the experiment: \"The number of predictors is set to p = 5,000 and the number of observations to n = 1,000,\" and then says that σ=1/3 sqrt(S/n) makes \"Ekzk² = nσ² ... proportional to Ekβk² with the same constant of proportionality.\" The Lean proposition instead quantifies over all n>0 and all p, so it states a strictly stronger universal claim than the printed experimental setting. The proportionality calculation itself is correct.",
+     "pair_key": "0badcfd9dd0d2e48174fabc65b8a5efaf142fa06177712ce1888c0a59e77ff6c"
+    }
    }
   },
   "A10234.claim_18": {

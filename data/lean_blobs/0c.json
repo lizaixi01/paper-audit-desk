@@ -54032,6 +54032,33 @@
   "A10232.claim_49": {
    "original": "The number of observations is then n=5,632, whereas there are p=65,536 observations. In other words, about 91.5% of the 2D Fourier coefficients of β are missing.",
    "plain": "分别检查 256 和 512 边长、各 22 条径线的名义观测量。每线 N 个观测，p=N²，按 n/p 核算。有理运算给精确比例，另对显示近似值给出实际可证的误差界。观测数为 5632、11264，观测比例分别 11/128、11/256，核对图上的 0.086、0.043 及缺失比例。91.5% 与精确的 91.40625% 差 0.09375 个百分点，误差限是审计时的比较值，原文只说约数，未把近似写成精确等式。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "problem",
+     "note": "第二版与原文有出入，需复查两版。These first-experiment numbers agree with PDF p. 29, and 100(1−5632/65536)=91.40625% is indeed within 0.1 percentage point of 91.5%. However, the same printed result continues with the 512-by-512 image: \"n = 22 × 512 = 11,264,\" p=262,144, and a missing fraction approaching 96%; Figure 7 also uses n≈0.043p. None of those Figure 7 sampling counts is present in this Lean proposition.",
+     "readback": "The first sampling scheme has 22 radial lines of 256 samples, n₁=5632, and p₁=256²=65536; n₁/p₁ is exactly 11/128 and is within 1/2000 of 0.086, while the missing fraction lies within 1/1000 of 0.915. The second scheme has 22 lines of 512 samples, n₂=11264, and p₂=512²=262144; n₂/p₂ is exactly 11/256 and within 1/2000 of 0.043, while the missing fraction lies within 1/200 of 0.96.",
+     "at": "2027-01-01T14:50:46Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-31T12:25:17Z",
+      "verdict": "problem",
+      "readback": "It records the first experiment only: 22 radial lines with 256 samples each, hence 5632 observations among 65536 coefficients, and asserts that the resulting missing percentage is within 0.1 percentage point of 91.5%.",
+      "note": "These first-experiment numbers agree with PDF p. 29, and 100(1−5632/65536)=91.40625% is indeed within 0.1 percentage point of 91.5%. However, the same printed result continues with the 512-by-512 image: \"n = 22 × 512 = 11,264,\" p=262,144, and a missing fraction approaching 96%; Figure 7 also uses n≈0.043p. None of those Figure 7 sampling counts is present in this Lean proposition.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

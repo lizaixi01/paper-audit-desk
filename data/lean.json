@@ -111469,7 +111469,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 23s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "已到本轮时长上限"
    }
   },
   "A9818": {
@@ -111701,7 +111701,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A9827": {
@@ -114789,7 +114789,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A10056s2": {
@@ -115424,7 +115424,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 1,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -115666,7 +115666,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -127094,7 +127094,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A10246s1": {
@@ -864423,6 +864423,9 @@
      "key": "94306df7f98e27fff2fd54365bda89ab53feeb6944ab7104d6f8844176f07ba2",
      "at": "2027-01-01T13:22:34Z"
     }
+   },
+   "ai_pair": {
+    "key": "0badcfd9dd0d2e48174fabc65b8a5efaf142fa06177712ce1888c0a59e77ff6c"
    }
   },
   "A10232.claim_46": {
@@ -864458,8 +864461,32 @@
    "label": "§4.3 Figures 6–7 Sampling counts (PDF p. 29)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "problem",
+     "at": "2027-01-01T14:50:46Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-31T12:25:17Z",
+      "verdict": "problem",
+      "readback": "It records the first experiment only: 22 radial lines with 256 samples each, hence 5632 observations among 65536 coefficients, and asserts that the resulting missing percentage is within 0.1 percentage point of 91.5%.",
+      "note": "These first-experiment numbers agree with PDF p. 29, and 100(1−5632/65536)=91.40625% is indeed within 0.1 percentage point of 91.5%. However, the same printed result continues with the 512-by-512 image: \"n = 22 × 512 = 11,264,\" p=262,144, and a missing fraction approaching 96%; Figure 7 also uses n≈0.043p. None of those Figure 7 sampling counts is present in this Lean proposition.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10232s49.claim_1",
@@ -864482,7 +864509,8 @@
    "ai_second": {
     "tries": 1,
     "source_recovered": true
-   }
+   },
+   "notified": "2027-01-01T14:50:46Z"
   },
   "A10232.claim_52": {
    "id": "A10232.claim_52",
@@ -907226,10 +907254,10 @@
    "lean_blobs/06.json": "a9a87e7e249b308e94ab363861ff0007a00043741a5b55b019e14abf8cbf0280",
    "lean_blobs/07.json": "086e735dc3c6e8aaae6a1ef49bcab4dbbe0a69b9e9190af622d1cf22687e9f4d",
    "lean_blobs/08.json": "174af4e60aba7b04ce10e25da8d0ba0535a04b0229be5cd395e1000c2fa462c3",
-   "lean_blobs/09.json": "90e318bdf2168aa8d18fc2f250dd510bab868c772ba4463f0ff88635fd43010b",
+   "lean_blobs/09.json": "292674d410d06299f417c8d12846f03c001e5bbefa4cf562393059e99b8b38e7",
    "lean_blobs/0a.json": "2dc8b44d16d2a4e0e500eb162fba89153286b9836389c5932653cdbdcb33d0cc",
    "lean_blobs/0b.json": "e25e970bd9448b27a26b8a630bc684f893c33ee416764a97f6911d34f63ccc7b",
-   "lean_blobs/0c.json": "bc25050f38c04f7e0e17ef2384b62b5156c67e9d798c27c6d01cb8684dce85a2",
+   "lean_blobs/0c.json": "4220353bddca5cfa2da49f534002f66ffc517c42416ecb2e7bb1e49d7db01ac0",
    "lean_blobs/0d.json": "e630ef89cf755ae9f92411a35128259a28f56e410bb7c0e00e4d3fc4201e3bd6",
    "lean_blobs/0e.json": "a3073eb717b55208ce69685ae3e7a0ebe675205306763b59d0cfe7e351602101",
    "lean_blobs/0f.json": "1ae911614b2fa8c140ed5b0516d65404bf949353659a5f38274fae1868095bc2"
