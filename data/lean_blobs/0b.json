@@ -53645,7 +53645,7 @@
      "at": "2027-01-01T14:30:34Z"
     },
     "errors": [
-     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 13s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -53688,6 +53688,47 @@
   "A10234.claim_1": {
    "original": "If 0 < α < 2, then for all x in ℝᵈ ∫_{ℝᵈ} (1 − cos⟨t,x⟩)/|t|_d^{d+α} dt = C(d,α)|x|^α, where C(d,α) = 2π^{d/2}Γ(1−α/2)/(α2^α Γ((d+α)/2)) and Γ(·) is the complete gamma function. The integrals at 0 and ∞ are meant in the principal value sense.",
    "plain": "每个正整数 d、每个实 α、每一个 d 维向量 x。0<α<2，ε 从正侧趋零，ε≤‖t‖≤1/ε，包括 x=0。sing 的分母为 ‖t‖^(d+α)，dalpha 以完整 Gamma、二的 α 次方与 π 的 d/2 次方定义。环带上积分的极限等于 C(d,α)‖x‖^α。用高斯积分与 Gamma 积分证明全空间可积再取主值，原点取零不改积分。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "ok",
+     "note": "PDF p. 3, Lemma 1 states: “If 0 < α < 2, then for all x in R^d ... = C(d,α)|x|^α.” The Lean uses precisely the principal-value annulus formulation mentioned immediately after the lemma, and the coefficient and exponent on |x| match.",
+     "readback": "For every positive integer dimension d, every real α with 0<α<2, and every x in Euclidean d-space, the integral of (1−cos⟨x,t⟩)/‖t‖^(d+α) over the annulus ε≤‖t‖≤ε⁻¹ tends as ε→0+ to [2π^(d/2)Γ(1−α/2)]/[α2^αΓ((d+α)/2)]·‖x‖^α.",
+     "at": "2027-01-01T15:17:53Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-28T17:20:27Z",
+      "verdict": "ok",
+      "readback": "In its own module, claim_1 says the same: for d>0, 0<α<2, x∈R^d, the shell integral of (1−cos⟨t,x⟩)/‖t‖^(d+α) converges as ε→0+ to C(d,α)‖x‖^α with C(d,α) as printed.",
+      "note": "Paper source PDF p. 3, Lemma 1 and its displayed C(d,α) are reproduced faithfully. The inner-product order is immaterial because the real inner product is symmetric, and the shell excludes the origin for every ε>0.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2027-01-01T15:17:53Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -53717,6 +53758,33 @@
   "A10234.claim_16": {
    "original": "If the weight function w(t,s) is integrable, and both X and Y have finite variance, then … lim_{ε→0} V²(εX,εY;w)/√(V²(εX;w)V²(εY;w)) = ρ²(X,Y). Thus for integrable w, if ρ = 0, then R_w can be arbitrarily close to zero even if X and Y are dependent.",
    "plain": "任意一对有有限方差且 Pearson 有定义的实变量，任意正可测可积权。ε>0 从右趋零，两方差乘积为正，不补加频率矩条件。epsV 对同一 w 积分联合差的模平方，D 是自配对两积分之积，cprod 取中心乘积。缩放后分母为正，平方相关趋于 Pearson 平方，零相关而不独立时可任意接近零。原页 ρ 的标量定义域，不将某个有快速衰减的权当成一般权。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "problem",
+     "note": "第二版与原文有出入，需复查两版。PDF p. 3 gives the limiting assertion and immediately adds “Thus for integrable w, if ρ=0, then R_w can be arbitrarily close to zero even if X and Y are dependent”; this second assertion is absent here. Moreover, because zero-variance laws are admitted, both the Lean denominator and pearsonRhoSq can be zero, silently invoking Real division 0/0=0 rather than the nonzero-denominator domain implicit in the printed ratio.",
+     "readback": "For every probability space, scalar X,Y in L², and strictly positive integrable weight w, with a=Var(X), b=Var(Y), c=Cov(X,Y) and ab>0, the Lean sets D(ε)=V²(εX;w)V²(εY;w) and F(ε)=V²(εX,εY;w)/√D(ε); it asserts D(ε)>0 for ε>0, F(ε)→(c/√(ab))²=ρ² as ε→0+, and, when c=0 although X,Y are dependent, √F(ε) can be made arbitrarily small at arbitrarily small positive ε.",
+     "at": "2027-01-01T15:17:53Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-28T17:20:27Z",
+      "verdict": "problem",
+      "readback": "In its own module, claim_1 says that for every scalar joint probability law ν with finite coordinate second moments and every positive integrable w, the ratio of V²(εX,εY;w) to √(V²(εX;w)V²(εY;w)) tends as ε→0+ to Cov(X,Y)²/(VarX·VarY), with no requirement that either variance be nonzero.",
+      "note": "PDF p. 3 gives the limiting assertion and immediately adds “Thus for integrable w, if ρ=0, then R_w can be arbitrarily close to zero even if X and Y are dependent”; this second assertion is absent here. Moreover, because zero-variance laws are admitted, both the Lean denominator and pearsonRhoSq can be zero, silently invoking Real division 0/0=0 rather than the nonzero-denominator domain implicit in the printed ratio.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [
@@ -53770,7 +53838,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 18s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53780,7 +53848,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 22s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53846,7 +53914,7 @@
      "at": "2027-01-01T14:02:22Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -54058,7 +54126,7 @@
      "at": "2027-01-01T13:35:05Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -54118,7 +54186,7 @@
      "at": "2027-01-01T13:35:35Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -54178,7 +54246,7 @@
      "at": "2027-01-01T14:17:36Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {

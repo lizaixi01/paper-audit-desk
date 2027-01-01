@@ -51981,7 +51981,7 @@
      "at": "2027-01-01T14:53:24Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 8s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "b7decccad3615d9131e3aff87738c77b70233c66b52ba91662466e0276de942a",
@@ -51992,6 +51992,47 @@
   "A10219.claim_32": {
    "original": "In general, one cannot hope to be able to recover a low-rank matrix\nfrom a sample of its entries. Consider the rank-1 matrix $\\mtx{M}$\nequal to\n\\begin{equation}\n  \\label{eq:problem1}\n  \\mtx{M} = \\vct{e}_1 \\vct{e}_n^* = \\begin{bmatrix}\n  0 & 0 & \\cdots & 0 & 1 \\\\\n 0 & 0 & \\cdots & 0 & 0 \\\\\n \\vdots & \\vdots &  \\vdots & \\vdots & \\vdots \\\\\n 0 & 0 & \\cdots & 0 & 0\n\\end{bmatrix},\n\\end{equation}\nwhere here and throughout, $\\vct{e}_i$ is the $i$th canonical basis\nvector in Euclidean space (the vector with all entries equal to 0\nbut the $i$th equal to 1). This matrix has a 1 in the top-right\ncorner and all the other entries are 0. Clearly this matrix cannot\nbe recovered from a sampling of its entries unless we pretty much\nsee all the entries. The reason is that for most sampling sets, we\nwould only get to see zeros so that we would have no way of guessing\nthat the matrix is not zero. For instance, if we were to see 90\\% of\nthe entries selected at random, then 10\\% of the time we would only\nget to see zeroes.",
    "plain": "任一单位坐标和均匀抽取的 m 个不同位置。0≤m≤n²，抽样九成用 10m=9n²。零观测等价于未抽到唯一非零元。精确概率 1−m/n²，九成时为 1/10。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "Section 1.1.1 says: “if we were to see 90% of the entries selected at random, then 10% of the time we would only get to see zeroes.” The Lean statement includes this special case and also gives the valid general avoidance probability for any m; uniform sampling makes the arbitrary chosen corner equivalent to the paper’s top-right corner.",
+     "readback": "For every n×n matrix with a single unit entry at an arbitrary location (i,j), for every m ≤ n², the fraction of m-entry sample sets that avoid (i,j) is 1 − m/n²; in particular, when 10m = 9n², that fraction is 1/10.",
+     "at": "2027-01-01T15:43:27Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:53:15Z",
+      "verdict": "ok",
+      "readback": "For every positive n, the matrix having its unique 1 in the first row and last column and zeros everywhere else has that value at (first,last) and zero at every other entry; if m entries are chosen uniformly among n² entries and 10m = 9n², the probability that all sampled entries are zero is 1/10.",
+      "note": "This directly matches the paper sentence in §1.1.1 about a matrix with a single nonzero corner entry and observing 90% of its entries. The subtraction n² − 1 for the number of zero locations is safe because n is explicitly positive, and the 90% condition is satisfiable, for example at n = 10.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T15:43:27Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_32",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -52037,7 +52078,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 35s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 26s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52047,7 +52088,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 33s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 24s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52100,7 +52141,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -52140,7 +52181,7 @@
      "at": "2027-01-01T13:46:52Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52158,14 +52199,14 @@
     "tries": 1,
     "mcp_stuck": {
      "key": "eb5ff7853e4598d69a65e960dbbe42aa778db7927a028cf19c95a35172ad03ac",
-     "at": "2027-01-01T11:06:18Z"
+     "at": "2027-01-01T15:21:17Z"
     },
     "lsp_stuck": {
      "key": "323f96d4e8439d2ed3eec488e201e6b11a721e50a5281b33d9e1e9791d6ec8e7",
-     "at": "2027-01-01T11:06:17Z"
+     "at": "2027-01-01T15:21:15Z"
     },
     "errors": [
-     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 7s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -52222,7 +52263,7 @@
      "at": "2027-01-01T13:11:07Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "1179c40d01a7d8de22507ac9a35b420580a78b5904bd4a9d20f557e3216a9810",
@@ -52283,7 +52324,7 @@
      "at": "2027-01-01T13:11:07Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "a090f076670a5e50e7dfb0701e1c79d5c6a601e033d5308f4550c88a613b378e",
@@ -52362,7 +52403,7 @@
      "at": "2027-01-01T13:47:31Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 7s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 8s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -52437,7 +52478,7 @@
      "at": "2027-01-01T12:38:09Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 20s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 28s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52472,7 +52513,7 @@
      "at": "2027-01-01T13:10:43Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 14s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "2b48594fbdc120316d103de0234e242668eaad7cc93dd5ee34c6eba437f9ca3b",
@@ -52508,14 +52549,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "66267dd61a0273f03b8b42d46b36c6b2d850d26d75c89424c3535a7ac65118d0",
-     "at": "2027-01-01T11:03:49Z"
+     "at": "2027-01-01T15:21:09Z"
     },
     "lsp_stuck": {
      "key": "bdea57688fe003f7401507c6cb8c21d8b872210d8cf0db854f13c2165e9c6c2c",
-     "at": "2027-01-01T11:03:46Z"
+     "at": "2027-01-01T15:21:06Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_first": {
@@ -52632,7 +52673,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 27s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52670,7 +52711,7 @@
      "at": "2027-01-01T14:01:12Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52902,7 +52943,7 @@
      "at": "2027-01-01T13:33:52Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52998,7 +53039,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "24cf36fee1322739e626f17f5fd1728491ba1ee7e8371e04dbb50551c8d8f57e",
@@ -53076,7 +53117,7 @@
      "at": "2027-01-01T13:35:35Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 10s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -53293,14 +53334,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "7fb5c1d175b7ada956bf283e1df169f6baabfbb73926bfcc112bf20c62b1f3d0",
-     "at": "2027-01-01T06:57:57Z"
+     "at": "2027-01-01T15:35:27Z"
     },
     "lsp_stuck": {
      "key": "48134019c18ed3c0845784254622f3e005f75b39a21dfd3ab2140643daf772b7",
      "at": "2027-01-01T14:23:03Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },

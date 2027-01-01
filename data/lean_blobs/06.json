@@ -54692,14 +54692,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "0f40b9322335b64b881d2f7e3b11a73b718314745a035685a2b37d51c22e409f",
-     "at": "2027-01-01T06:58:15Z"
+     "at": "2027-01-01T15:35:44Z"
     },
     "lsp_stuck": {
      "key": "a6e0be834ed083d459750a8d895162affc40f93cb994e36cb99cca48a2182c0c",
      "at": "2027-01-01T14:23:38Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ]
    },
    "ai_pair": {
@@ -55444,6 +55444,47 @@
   "A10219.claim_33": {
    "original": "Clearly, one cannot hope to reconstruct any low-rank matrix\n$\\mtx{M}$---even of rank $1$---if the sampling set avoids any column\nor row of $\\mtx{M}$. Suppose that $\\mtx{M}$ is of rank 1 and of the\nform $\\vct{x} \\vct{y}^*$, $\\vct{x}, \\vct{y} \\in \\R^n$ so that the\n$(i,j)$th entry is given by\n\\[\nM_{ij} = x_i y_j.\n\\]\nThen if we do not have samples from the first row for example, one\ncould never guess the value of the first component $x_1$, by any\nmethod whatsoever; no information about $x_1$ is observed. There is of\ncourse nothing special about the first row and this argument extends\nto any row or column. To have any hope of recovering an unknown\nmatrix, one needs at least one observation per row and one observation\nper column.",
    "plain": "每个非零秩一外积，缺整行或整列。需存在不同的非零秩一补全。ambiguousOne 维持两因子均非零且已知条目相同。遗漏任一行列时不能唯一恢复。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "Section 1.1.2 gives the example M_ij = x_i y_j and says that if a row is unobserved one cannot determine the corresponding component of x, with the same argument applying to columns. The Lean statement expresses the resulting non-uniqueness among rank-one matrices, which is exactly the stated obstruction.",
+     "readback": "For every positive n, nonzero vectors x and y, and sampling set S that omits an entire row or an entire column, there are nonzero vectors z and w such that the rank-one outer product z w* differs from x y* but agrees with it at every sampled position.",
+     "at": "2027-01-01T15:43:27Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:53:15Z",
+      "verdict": "ok",
+      "readback": "Every rank-one square matrix whose sampling set misses a row or column has a different rank-one matrix that agrees with it on all sampled entries.",
+      "note": "The printed argument says: “if we do not have samples from the first row for example, one could never guess the value of the first component x_1,” and extends the argument to any row or column. The joint substitution of an arbitrary sampled set for the specific omitted row is faithful to that extension.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T15:43:27Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_33",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -55709,7 +55750,7 @@
      "at": "2027-01-01T12:12:49Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 13s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -55769,7 +55810,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 9s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -55795,7 +55836,7 @@
      "at": "2027-01-01T14:11:28Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -55866,11 +55907,11 @@
      "at": "2027-01-01T14:32:09Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "ef04c99230a0cadc4c8e348dc24003a1eb24a99afafc6813030617746fd3b7ca",
-     "at": "2027-01-01T11:03:16Z"
+     "at": "2027-01-01T15:18:48Z"
     }
    },
    "ai_first": {
@@ -56076,7 +56117,7 @@
      "at": "2027-01-01T12:18:23Z"
     },
     "errors": [
-     "模型出错：HTTP 524 strong: error code: 524"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 9s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -56146,7 +56187,7 @@
      "at": "2027-01-01T14:59:42Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 10s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "3ba4c75ebb3f5293aee7c55f35b060c21f8774095239265d186cd98161960cc7",
@@ -56224,7 +56265,7 @@
      "at": "2027-01-01T14:01:43Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -56353,7 +56394,7 @@
      "at": "2027-01-01T14:03:03Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56529,7 +56570,7 @@
      "at": "2027-01-01T13:34:33Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56539,7 +56580,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -56577,7 +56618,7 @@
      "at": "2027-01-01T13:35:04Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -56716,7 +56757,7 @@
      "at": "2027-01-01T13:36:06Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -57658,6 +57699,18 @@
      "effort": "unknown"
     }
    }
+  },
+  "A11488.claim_3": {
+   "original": "\\begin{corollary} \\label{teo:linfty-stability} Let $f^\\sharp$ be any $\\ell_1$-minimizer to the problem $(P_1)$ and rearrange the entries of $f^\\sharp$ in decreasing order of magnitude $|f^\\sharp|_{(1)} \\ge |f^\\sharp|_{(2)} \\ge \\ldots \\ge |f^\\sharp|_{(N)}$.  Under the hypotheses of Lemma \\ref{teo:l1-stability}, the $m$th largest entry of $f^\\sharp$ obeys \\begin{equation} \\label{eq:linfty-stability} |f^\\sharp|_{(m)} \\le C_p \\cdot |T|^{-1/p}, \\quad \\forall m > 2|T|. \\end{equation} \\end{corollary}",
+   "plain": "l_1 极小解 f^sharp 重排幅值的逐项衰减界（修复 A8747.claim_3）：完整保留 ERP、|T| <= alpha K / lam 与概率 1 - O(N^(-rho/alpha))，并显式披露原文 (2.2)-(2.3) 漏印缩放因子 R 的修补。"
+  },
+  "A11488.claim_9": {
+   "original": "\\begin{lemma}  Let $\\alpha > 0$ be sufficiently small, and suppose that $|T|$ is chosen as in \\eqref{eq:TK} so that {\\bf UUP} holds.  The components of $P^c(t)$ obey \\[ \\P(|P^c(t)| > \\lambda) \\le \\P\\left(|Z| > \\lambda \\cdot \\sqrt{K/6|T|}\\right) + O(N^{-\\rho/\\alpha}). \\] where $Z \\sim N(0,1)$ is a standard normal random variable. \\end{lemma}",
+   "plain": "高斯系综下 P^c(t) 的尾概率界：P(|P^c(t)| > lam) <= P(|Z| > lam * sqrt(K / (6|T|))) + O(N^(-rho/alpha))。"
+  },
+  "A11488.claim_12": {
+   "original": "\\begin{lemma} \\label{teo:binaryERP} The binary ensemble obeys the exact reconstruction principle {\\bf ERP} with oversampling factor $\\lambda = \\log N$. \\end{lemma}",
+   "plain": "二值测量系综满足过采样因子为 log N 的精确重构原则 ERP。"
   }
  }
 }

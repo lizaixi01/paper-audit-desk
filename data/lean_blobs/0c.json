@@ -53873,7 +53873,7 @@
      "at": "2027-01-01T12:58:36Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 21s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -53934,7 +53934,7 @@
      "at": "2027-01-01T12:12:58Z"
     },
     "errors": [
-     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54112,11 +54112,11 @@
      "at": "2027-01-01T14:31:19Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 24s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "99dde9b8f5eeedbe6d9f76524f4aa786f62cc2d279f61f2ed5bca067c9b4d70b",
-     "at": "2027-01-01T11:02:53Z"
+     "at": "2027-01-01T15:18:07Z"
     }
    },
    "ai_pair": {
@@ -54159,6 +54159,33 @@
   "A10234.claim_10": {
    "original": "If X and Y are standard normal, with correlation ρ = ρ(X,Y), then (i) R(X,Y) ≤ |ρ|, (ii) R²(X,Y) = (ρ arcsin ρ + √(1−ρ²) − ρ arcsin ρ/2 − √(4−ρ²) + 1)/(1+π/3−√3), (iii) inf_{ρ≠0} R(X,Y)/|ρ| = lim_{ρ→0} R(X,Y)/|ρ| = 1/(2(1+π/3−√3)^{1/2}) ≅ 0.89066.",
    "plain": "第 4 节二元联合标准正态族的每个相关参数 ρ。−1≤ρ≤1，商的下确界排除 0，极限取两侧。bivarF 按第 18 页联合与边际特征函数之差平方除以 t²s²，R²=F(ρ)/F(1)。R 不超过 ρ 的绝对值，R² 等于原反正弦根式之和除以 K=1+π/3−√3，商的下确界和极限均为 1/(2√K)。按第 19 页取反正弦的自变量 ρ/2，0.89066 为印刷近似，未宣称精确相等。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "ok",
+     "note": "PDF p. 18, Theorem 7 gives R≤|ρ|, the displayed formula for R², and the infimum/limit constant 1/[2(1+π/3−√3)^(1/2)]. The Lean records the necessary finiteness of the defining integral and uses the correct numerator √(1−ρ²), −ρ arcsin(ρ/2), and √(4−ρ²).",
+     "readback": "Writing F(r) for the integral of the squared characteristic-function difference of standard bivariate-normal variables of correlation r divided by t²s², the Lean asserts integrability and positivity of the denominator, R=√(F(r)/F(1))≤|r|, the stated closed formula for R², and that the infimum of R/|r| over nonzero |r|≤1 equals 1/(2√(1+π/3−√3)) and is also its two-sided limiting value at 0.",
+     "at": "2027-01-01T15:17:53Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-28T17:20:27Z",
+      "verdict": "ok",
+      "readback": "In its own module, claim_1 defines the standard-normal distance covariance squared by the double integral of the characteristic gap squared, defines R² using its ratio to the distance variance, and asserts for −1≤ρ≤1 that R≤|ρ|, gives the same rational formula for R², and identifies both the infimum of R/|ρ| for ρ≠0 and its limit at zero with 1/(2√(1+π/3−√3)).",
+      "note": "This agrees with PDF p. 18, Theorem 7, including the exclusion of ρ=0 from the quotient and the restriction to the legitimate correlation range. The extra conditional in the definition of R² merely implements the familiar zero-denominator convention, and the denominator is actually positive here.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [
@@ -54192,7 +54219,7 @@
      "at": "2027-01-01T12:38:09Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 29s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -54245,10 +54272,10 @@
     "tries": 0,
     "lsp_stuck": {
      "key": "333a415c2422147027eff38fbed4c582b0497e9be753bfd15918f57baffa28e5",
-     "at": "2027-01-01T11:10:22Z"
+     "at": "2027-01-01T15:26:03Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 7s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "a3556a9b7b17570e1c42fd8641018e7210d7bd071fc4b7aeac5815fe44642f0f",
@@ -54345,7 +54372,7 @@
      "at": "2027-01-01T14:13:06Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 15s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54383,7 +54410,7 @@
      "at": "2027-01-01T13:16:51Z"
     },
     "errors": [
-     "模型出错：HTTP 524 peer: error code: 524"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -54443,7 +54470,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54557,14 +54584,14 @@
     "tries": 1,
     "mcp_stuck": {
      "key": "96dde2dac660a78d2384e4fe2a1b212094a41e1b9a4b43e93f0452de8a9eb9c3",
-     "at": "2027-01-01T11:20:01Z"
+     "at": "2027-01-01T15:29:31Z"
     },
     "errors": [
-     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "6fade84f7227bdb8ed74fcbdb9e73044babef9a783c5e039452b7189a2bbbc27",
-     "at": "2027-01-01T11:20:00Z"
+     "at": "2027-01-01T15:29:30Z"
     }
    }
   },
@@ -54581,14 +54608,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "ff4ed01daae21d606d2e668760107aeaf9163eec9b3e2a7ffc701264e6345277",
-     "at": "2027-01-01T11:20:17Z"
+     "at": "2027-01-01T15:30:12Z"
     },
     "lsp_stuck": {
      "key": "07fb250aef767e1e2038720345886d564bf2a3288b860e5eeae143458b31d026",
-     "at": "2027-01-01T11:20:16Z"
+     "at": "2027-01-01T15:30:11Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限（TimeoutError）"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54619,14 +54646,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "b54184cfeaec309d6e9b76a87fc6f55ed342d8d643820a2464bb176461a3b734",
-     "at": "2027-01-01T11:20:41Z"
+     "at": "2027-01-01T15:30:56Z"
     },
     "lsp_stuck": {
      "key": "c2a88444f4393d99d3b6c9008f59522a1009d3e6b3f6c9d440b5ef1b5e7198d7",
-     "at": "2027-01-01T11:20:39Z"
+     "at": "2027-01-01T15:30:52Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55241,6 +55268,17 @@
      "effort": "unknown"
     }
    }
+  },
+  "A10246s37.claim_1": {
+   "original": "\\begin{align*} & \\;\\;\\; \\implies \\diffp{\\calL}{\\nu} = -\\frac{1}{2\\lambda}\\left( 2r + 2 \\nu s \\right) + c \\\\ & \\;\\;\\; \\implies \\nu = \\left(\\frac{\\lambda c - r}{s} \\right)_+ && \\text{Optimizing single-variable convex quadratic function over } \\Realp{} \\end{align*}"
+  },
+  "A11488.claim_1": {
+   "original": "\\begin{theorem} [Optimal recovery of $w\\ell_p$ from random measurements]\\label{lp-control} Suppose that $f \\in \\RR^N$ obeys \\eqref{weak} for some fixed $0 < p < 1$ or $\\|f\\|_{\\ell_1} \\le R$ for $p = 1$, and let $\\alpha > 0$ be a sufficiently small number (less than an absolute constant).  Assume that we are given $K$ random measurements $F_\\Omega f$ as described above.  Then with probability 1, the minimizer $f^\\sharp$ to \\eqref{eq:P1} is unique. Furthermore, with probability at least $1 - O(N^{-\\rho/\\alpha})$, we have the approximation \\begin{equation} \\label{approximation} \\|f - f^\\sharp \\|_{\\ell_2} \\le C_{p,\\alpha} \\cdot R \\cdot (K/\\log N)^{-r}, \\quad r = 1/p - 1/2. \\end{equation} Here, $C_{p,\\alpha}$ is a fixed constant depending on $p$ and $\\alpha$ but not on anything else. The implicit constant in $O(N^{-\\rho/\\alpha})$ is allowed to depend on $\\alpha$. \\end{theorem}",
+   "plain": "最优弱 l_p 信号从 K 个随机正交测量中的恢复：w.p. 1 极小解唯一，且 w.p. >= 1 - O(N^(-rho/alpha)) 满足 l_2 误差界 C_{p,alpha} R (K / log N)^(-r)。"
+  },
+  "A11488.claim_16": {
+   "original": "\\begin{lemma}\\label{entropy-lemma}\\cite{ptj} Let $H$ be a $n$-dimensional Hilbert space with norm $\\| \\cdot \\|_{H}$, and let $B_{H}$ be the associated unit ball.  Let $e_1, \\ldots, e_n$ be an orthonormal basis of the Hilbert space $H$, and let $Z_1, \\ldots, Z_n \\sim N(0,1)$ be i.i.d. standard Gaussian random variables.  Let $\\| \\cdot \\|_Y$ be any other norm on $\\C^n$. Then we have $$ {\\cal E}( B_H, B_Y, r) \\leq C r^{-2} \\cdot \\E( \\| \\sum_{j=1}^n Z_j e_j \\|_Y)^2$$ where $C$ is an absolute constant (independent of $n$). \\end{lemma}",
+   "plain": "对偶 Sudakov 不等式：n 维复希尔伯特空间单位球在任意范数 ||·||_Y 下的 Kolmogorov 熵界。"
   }
  }
 }
