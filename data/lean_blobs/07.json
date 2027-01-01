@@ -6196,6 +6196,39 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "Conjecture 1 as printed universally claims that no faceshare-free unit-cube tiling exists for every d ≥ 1, whereas the paper itself notes that Lagarias–Shor and Mackey already gave counterexamples in dimensions d ≥ 8; the Lean refutation reproduces such an 8-dimensional counterexample via koFull and packForward. This background statement is not used in the proof of Theorem 1, which only concerns the absence of 128-cliques in G_{7,3}, G_{7,4}, and G_{7,6}. Restricting Conjecture 1 to dimension 7 (or d ≤ 7) repairs it without affecting the paper's main theorem.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v5",
+     "ok": true,
+     "journal": {
+      "doi": "10.1007/s10817-022-09623-5",
+      "venue": "Journal of automated reasoning",
+      "year": 2022,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": false,
+     "output": "",
+     "script": ""
+    },
+    "fact": "",
+    "at": "2027-01-01T04:42:44Z",
+    "passed": false
    }
   },
   "A2694.claim_9": {
@@ -51124,6 +51157,42 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "f7f9f8d314f975d984f086d7f485d56ceb65bc154d1f50a9c2014277752e0149",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10234,
+      "at": "2027-01-01T04:00:45Z",
+      "verdict": "problem",
+      "readback": "For all positive p, q and n, every n-by-p and n-by-q real data matrix and all vectors t and s, the transformed weight formed by applying the selected symmetric positive-semidefinite square roots of the centered empirical covariance matrices (normalized by n) to t and s equals the reciprocal of c_p c_q times the (p+1)-power of the norm of that first transformed vector and the (q+1)-power of the norm of the second; zero denominators are interpreted by Lean's real division as zero.",
+      "note": "The printed PDF p. 17 sentence replaces the old weight by \"{cp cq |S_X^{1/2} t|_p^{1+p}|S_Y^{1/2}s|_q^{1+q}}^{-1},\" and the expanded inverse expression matches that formula. However, the Lean claim quantifies over all t and s, including zero, and over singular or zero sample covariance matrices, without the nonzero/invertibility conditions needed where the transformation and the weight are meaningful. In those cases Lean evaluates the denominator through 1/0 = 0 (and, when a covariance root maps a nonzero t to zero, uses 0^{-(p+1)} via division by zero), whereas the printed weight is singular or undefined at the coordinate axes.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": true
+      }
+     },
+     "readback": "For all positive dimensions p and q, for every n>1, every n-by-p and n-by-q real data matrix, and every symmetric positive-definite matrix A (respectively B) whose square is the unbiased sample covariance matrix of X (respectively Y), with nonzero determinants, and for all nonzero t in R^p and s in R^q, the quantity |det(A) det(B)| times the transformed weight 1/(c_p c_q ||At||^{p+1} ||Bs||^{q+1}) equals that same transformed weight.",
+     "note": "The paper states on PDF p. 17 that transformation (3.2) \"simply replaces the weight function ... with the weight function {cp cq |S_X^{1/2} t|_p^{1+p}|S_Y^{1/2}s|_q^{1+q}}^{-1}.\" The Lean formula itself uses the correct transformed weight, but it also asserts |det(A) det(B)| * wtNew = wtNew for every pair of allowed square roots. No determinant multiplier appears in the printed sentence, and the asserted equality is false whenever |det(A) det(B)| ≠ 1, for example after multiplying one data matrix by a nonzero scalar other than ±1.",
+     "pair_key": "f7f9f8d314f975d984f086d7f485d56ceb65bc154d1f50a9c2014277752e0149"
+    }
    }
   },
   "A10234.claim_48": {

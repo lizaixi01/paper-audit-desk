@@ -51916,6 +51916,42 @@
      "key": "1179c40d01a7d8de22507ac9a35b420580a78b5904bd4a9d20f557e3216a9810",
      "at": "2027-01-01T04:06:03Z"
     }
+   },
+   "ai_pair": {
+    "key": "bd863adf972be329ae9a4fd59269ffa07edce1327ffcb14911ce7f92a33fa789",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-28T17:20:28Z",
+      "verdict": "ok",
+      "readback": "For all positive p and q, all marginal probability measures μ_X and μ_Y with finite summed first moment for their product μ, and every probability measure ν on complex functions of (t,s) that is a zero-mean Gaussian process with mean zero, the printed covariance kernel, the real/imaginary Gaussian combination law, symmetry ζ(-t,-s)=conj ζ(t,s), and almost-sure weighted-square integrability, the laws of nV_n^2 for n samples from μ converge weakly to the law of the weighted squared L2 norm of the process under ν.",
+      "note": "This version formalizes the same statement from PDF p. 13: \"If X and Y are independent and E(|X|_p + |Y|_q) < ∞, then nV_n^2 →D ||ζ(t,s)||^2.\" It represents independence by μ = μ_X.prod μ_Y, finite moments by dcFirstMomentFinite, the empirical statistic by sampling under a product measure, and distributional convergence by weak convergence of the resulting real measures. The additional explicit symmetry and finite-combination Gaussian conditions describe the complex characteristic-function process and do not change its weighted-norm law; zeros of t or s affect only a Lebesgue-null set.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For all positive p and q, every probability space carrying measurable integrable random vectors X and Y that are independent, every probability space carrying an independent sequence whose coordinates each have the same joint law as (X,Y), the laws of n times the empirical distance covariance squared converge weakly to the law of the weighted squared norm of a zero-mean complex Gaussian process whose covariance is [f_X(t-t') - f_X(t) conj(f_X(t'))][f_Y(s-s') - f_Y(s) conj(f_Y(s'))].",
+     "note": "PDF p. 13, Theorem 5 says: \"If X and Y are independent and E(|X|_p + |Y|_q) < ∞, then nV_n^2 →D ||ζ(t,s)||^2.\" The Lean statement supplies exactly the positive dimensions, finite first-moment integrability, independence, an iid joint sample sequence, and the covariance kernel of ζ, and its gaussLimit conclusion is convergence in distribution to the weighted L2 norm squared. Pointwise values on t=0 or s=0 do not affect the Lebesgue integral, so Lean's value for division by zero causes no junk-value distortion here.",
+     "pair_key": "bd863adf972be329ae9a4fd59269ffa07edce1327ffcb14911ce7f92a33fa789"
+    }
    }
   },
   "A10234.claim_8": {

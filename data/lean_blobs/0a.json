@@ -51242,6 +51242,42 @@
     "errors": [
      "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 19s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "f06029dd350c80b2ab636b34ed29adf5e2907c36d5cc3e3cf132bdd97f50a03a",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-31T20:14:33Z",
+      "verdict": "ok",
+      "readback": "For any positive threshold sequences λ and ricLevel that are both of the same asymptotic order as √(2 log p) and hence of the same order as each other, and for every p = n ≥ 2, every σ ≥ 0, every square orthonormal real matrix X, every coefficient vector β, and every realization of Gaussian noise z on the specified probability space, putting y = Xβ + z: the Dantzig selector at tolerance λ(p)σ exists exactly as the coordinatewise soft-thresholded vector of Xᵀy; the coordinatewise hard-thresholded vector of Xᵀy at level ricLevel(p)σ minimizes the squared residual plus ricLevel(p)²σ² times the ℓ0 norm; and the true β is feasible for the Dantzig constraint exactly when every noise correlation |(Xᵀz)_j| is at most λ(p)σ.",
+      "note": "This formalises the same sentence from PDF p. 34, §5.1, including its comparable logarithmic threshold scale and its statement that the threshold ensures feasibility of the true vector. In the square orthonormal case XᵀX = X Xᵀ = I, so both residual-related conclusions become coordinatewise splitting: soft thresholding gives the unique ℓ1-feasible minimizer, while hard thresholding minimizes the ℓ0-penalized least-squares criterion with penalty scaled by the square of its threshold. The Gaussian-law and feasibility equivalences add no false requirement and agree with the paper’s global noise model and Dantzig feasibility definition.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every positive dimension p, real p-by-p matrix X, observation vector y, and reals l > 0 and σ ≥ 0, if XᵀX = I, then with a = lσ the coordinatewise hard-thresholded vector of Xᵀy minimizes over all v the squared residual ||y − Xv||₂² plus l²σ² times the number of nonzero coordinates of v; moreover, the coordinatewise soft-thresholded vector of Xᵀy is feasible, with |(Xᵀ(y − Xβ))_i| ≤ a for every coordinate i, and has minimum ℓ1 norm among all feasible vectors.",
+     "note": "The paper states: “in the very special case where X is orthonormal, p = n, RIC applies a hard-thresholding rule to the vector X* y at about O(√(2 log p)), while our procedure translates in a soft-thresholding at about the same level” (PDF p. 34, §5.1). The Lean proposition records the exact deterministic coordinatewise reductions behind those statements: hard thresholding minimizes the ℓ0-penalized least-squares criterion, and soft thresholding solves the Dantzig-selection problem. The p-by-p matrix and XᵀX = I enforce the stated orthonormal, p = n case, and all threshold and penalty scales are consistent.",
+     "pair_key": "f06029dd350c80b2ab636b34ed29adf5e2907c36d5cc3e3cf132bdd97f50a03a"
+    }
    }
   },
   "A10232.claim_59": {

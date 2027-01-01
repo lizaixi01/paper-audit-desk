@@ -31412,9 +31412,29 @@
    "judge": {
     "severity": "实质性",
     "agree": false,
-    "tiebreak": false,
+    "tiebreak": true,
     "single": false,
-    "reasons": [],
+    "reasons": [
+     {
+      "reason": "Theorem 2.4 is one of the main theorems of the paper (computing the c-differential spectrum of x^{(p^n+1)/2} for c^2 = -1, directly building on Theorem 2.3, which is also false). The failure in Theorem 2.4 (i) is not a minor typo: for p=3, n=2 over F_9 with c^2=-1, the actual value is _c\\omega_0 = 2 while the claimed formula gives 1 (and reversing the sign of 2(-p)^{n/2} gives 5/2, not an integer), reflecting a substantive error in the underlying spectrum formula of Theorem 2.3 (i) and the Frobenius trace sign.",
+      "severity": "实质性",
+      "provider": "antigravity-hydrogen",
+      "model": "gemini-4-hydrogen"
+     },
+     {
+      "severity": "轻微",
+      "reason": "Theorem 2.4(i), Case 1, explicitly derives the printed formula from Theorem 2.3(i), so this is a genuine proof error. The latter's point count omits four points and uses the opposite Frobenius trace convention, giving the corrected ω₀ = ω₂ = (pⁿ + 1 − 2(−p)^(n/2))/8. The introduction identifies c² = −1 as a special case, and no later proof relies on Theorem 2.4(i). The main spectrum formulas share the counting error, but its correction preserves the claimed parameter range.",
+      "provider": "pirten",
+      "model": "gpt-6.3-astra"
+     },
+     {
+      "severity": "实质性",
+      "reason": "Section 1 calls c^2=-1 only a particular case, so Reviewer B is right about Theorem 2.4's positioning, but the abstract promises the complete spectrum and the general Theorems 2.3 and 2.5 are central contributions. The Lean counterexample for p=3, n=2 gives _c omega_0=2 versus the printed 1 in Theorem 2.4(i), and the paper's general formulas also fail because its point count uses the wrong relation (C=a-1, not a+3) and the opposite Frobenius-trace convention, affecting whole parameter ranges rather than a boundary case. This supports Reviewer A's substantive reading overall, while Reviewer B correctly diagnoses the counting error and notes that the special-case 2.4(i) has no later dependency.",
+      "provider": "peer",
+      "model": "deepseek-v4.1-flash-1214",
+      "tiebreak": true
+     }
+    ],
     "scale": 3,
     "version": {
      "latest": "v1",
@@ -31427,9 +31447,14 @@
     },
     "fact": "在有限域 F_9 (p=3, n=2) 上取满足 c^2=-1 的元素 c，映射 x^5 的实际 c-差分谱为 ω_0=2, ω_1=5, ω_2=2，与定理 2.4(i) 给出的 ω_0=1, ω_1=7, ω_2=1 不符。",
     "at": "2026-12-16T13:24:37Z",
-    "passed": false,
+    "passed": true,
     "publish_at": "2026-12-16T13:24:37Z",
-    "independence_pending": true
+    "independence_review": {
+     "severity": "实质性",
+     "agree": false,
+     "reasons": []
+    },
+    "rejudged_at": "2027-01-01T04:42:44Z"
    },
    "publication_reviews": [
     {
