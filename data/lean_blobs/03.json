@@ -51425,6 +51425,47 @@
   "A10234.claim_46": {
    "original": "The statistic nV²_n has O(n²) time and space computational complexity.",
    "plain": "每对固定正维数存在统一正常数 K 和正阈值 N，所有 n≥N 及样本。逐坐标算术和开方按单位成本，空间按标量单元。plan 记录距离阵、行列均值、中心化、内积和存储，dense 是相应的 nVₙ²。该直接计算结果等于 n 乘样本平方协方差，所需操作数与存储均至多 K n²。见证 K=3p+3q+40，N=1；不声称随维数增长仍有同一常数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "ok",
+     "note": "Source p. 20 states: “The statistic nV_n² has O(n²) time and space computational complexity.” The Lean `dense` quantity is the centered sum divided by n, hence exactly n·V_n², while the resource counts are bounded by O(n²) for fixed positive p,q.",
+     "readback": "For every fixed pair of positive dimensions p and q, there is an explicit row- and column-centered-distance computation plan whose time and space counts are bounded by a constant times n² for all sufficiently large n, and the dense centered sum computes exactly n times V_n² for every n-sample.",
+     "at": "2027-01-01T00:55:42Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-31T12:25:17Z",
+      "verdict": "ok",
+      "readback": "For every pair of positive dimensions p and q, both a designated direct-computation time count and a designated direct-computation space count are eventually bounded by a constant depending on p and q times n².",
+      "note": "This directly encodes the p. 20 claim that computing the statistic has O(n²) time and O(n²) space complexity. The bound constants may depend on p and q, which is the natural reading when n is the sample-size parameter.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2027-01-01T00:55:42Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_46",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51449,42 +51490,6 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
-   },
-   "ai_pair": {
-    "key": "e7dfb05bbd1a3b0849bbd78eb0fdf1409be04c6f89339e3f98663a282f856ae0",
-    "held": {
-     "verdict": "ok",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
-     "pair": {
-      "issue": 10234,
-      "at": "2026-12-31T12:25:17Z",
-      "verdict": "ok",
-      "readback": "For every pair of positive dimensions p and q, both a designated direct-computation time count and a designated direct-computation space count are eventually bounded by a constant depending on p and q times n².",
-      "note": "This directly encodes the p. 20 claim that computing the statistic has O(n²) time and O(n²) space complexity. The bound constants may depend on p and q, which is the natural reading when n is the sample-size parameter.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": true
-      }
-     },
-     "readback": "For every fixed pair of positive dimensions p and q, there is an explicit row- and column-centered-distance computation plan whose time and space counts are bounded by a constant times n² for all sufficiently large n, and the dense centered sum computes exactly n times V_n² for every n-sample.",
-     "note": "Source p. 20 states: “The statistic nV_n² has O(n²) time and space computational complexity.” The Lean `dense` quantity is the centered sum divided by n, hence exactly n·V_n², while the resource counts are bounded by O(n²) for fixed positive p,q.",
-     "pair_key": "e7dfb05bbd1a3b0849bbd78eb0fdf1409be04c6f89339e3f98663a282f856ae0"
-    }
    }
   },
   "A10236.claim_41": {

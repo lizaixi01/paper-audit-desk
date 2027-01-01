@@ -15472,17 +15472,17 @@
   "title": "Guaranteed Matrix Completion via Non-convex Factorization",
   "year": 2014,
   "field": "cs.LG",
-  "status": "pending",
+  "status": "rejected",
   "topic": "ai",
-  "abstract": "Matrix factorization is a popular approach for large-scale matrix completion. The optimization formulation based on matrix factorization can be solved very efficiently by standard algorithms in practice. However, due to the non-convexity caused by the factorization model, there is a limited theoretical understanding of this formulation. In this paper, we establish a theoretical guarantee for the factorization formulation to correctly recover the underlying low-rank matrix. In particular, we show that under similar conditions to those in previous works, many standard optimization algorithms converge to the global optima of a factorization formulation, and recover the true low-rank matrix. We study the local geometry of a properly regularized factorization formulation and prove that any stationary point in a certain local region is globally optimal. A major difference of our work from the existing results is that we do not need resampling in either the algorithm or its analysis. Compared to other works on nonconvex optimization, one extra difficulty lies in analyzing nonconvex constrained optimization when the constraint (or the corresponding regularizer) is not \"consistent\" with the gradient direction. One technical contribution is the perturbation analysis for non-symmetric matrix factorization.",
   "note": "请审 v3 的 Exact Recovery 主定理。秩 r、μ 不相干、条件数 κ、α=m/n≥1。若均匀抽样条目数至少为 C₀αnrκ² max{μ log n,√α μ²r⁶κ⁴}，请核实以至少 1−2/n⁴ 的概率算法 1 至 4 各自每个极限点均有 X*Y*ᵀ=M。",
   "user": "lizaixi01",
   "issue": 10467,
   "at": "2026-12-28T01:44:46Z",
-  "tries": 0,
-  "outages": 1,
-  "retry_at": "2026-12-31T22:15:45Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "该主定理需逐条定义非相干性、条件数、带正则的非凸因子化目标、四种算法的迭代映射及其极限点事件，并建立离散抽样概率命题；这些核心对象无法在5–30行内自包含，且 Mathlib 未现成提供这套算法与随机矩阵定义。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:55:43Z"
  },
  {
   "id": "1706.03175",
@@ -15522,17 +15522,25 @@
   "title": "Why ResNet Works? Residuals Generalize",
   "year": 2019,
   "field": "stat.ML",
-  "status": "pending",
+  "status": "accepted",
   "topic": "ai",
-  "abstract": "Residual connections significantly boost the performance of deep neural networks. However, there are few theoretical results that address the influence of residuals on the hypothesis complexity and the generalization ability of deep neural networks. This paper studies the influence of residual connections on the hypothesis complexity of the neural network in terms of the covering number of its hypothesis space. We prove that the upper bound of the covering number is the same as chain-like neural networks, if the total numbers of the weight matrices and nonlinearities are fixed, no matter whether they are in the residuals or not. This result demonstrates that residual connections may not increase the hypothesis complexity of the neural network compared with the chain-like counterpart. Based on the upper bound of the covering number, we then obtain an $\\mathcal O(1 / \\sqrt{N})$ margin-based multi-class generalization bound for ResNet, as an exemplary case of any deep neural network with residual connections. Generalization guarantees for similar state-of-the-art neural network architectures, such as DenseNet and ResNeXt, are straight-forward. From our generalization bound, a practical implementation is summarized: to approach a good generalization ability, we need to use regularization terms to control the magnitude of the norms of weight matrices not to increase too much, which justifies the standard technique of weight decay.",
   "note": "请审 v1 的 Generalization Bound for ResNet。保留覆盖数引理的网络条件和独立同分布抽样，固定 λ>0、0<δ<1。核实以至少 1−δ 的概率，分类错误率上界为经验间隔损失加 8/n^(3/2)、36√R log(n)/n 及 3√(log(1/δ)/(2n))，R 按文中定义。",
   "user": "lizaixi01",
   "issue": 10469,
   "at": "2026-12-28T01:45:09Z",
-  "tries": 0,
-  "outages": 1,
-  "retry_at": "2026-12-31T22:15:45Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "这是一个明确的多类间隔泛化不等式；有限维矩阵网络、残差复合、有限覆盖和概率测度均可用 Mathlib 现有对象加少量自包含定义陈述，不依赖缺失的大块理论。",
+  "claim": "在论文覆盖数引理的网络条件、独立同分布抽样及固定 λ>0、0<δ<1 下，以至少 1−δ 的概率，对 ResNet 假设空间中的任意分类器，其泛化分类错误率不超过经验 λ-间隔损失加 8/n^{3/2}、36√R log(n)/n 和 3√(log(1/δ)/(2n))，其中 R 按论文定义。",
+  "mathlib": [
+   "Real",
+   "Real.sqrt",
+   "Matrix",
+   "Matrix.mulVec",
+   "Finset",
+   "LipschitzWith",
+   "MeasureTheory.Measure"
+  ],
+  "decided_at": "2027-01-01T00:55:43Z"
  },
  {
   "id": "1801.02309",
@@ -15648,17 +15656,17 @@
   "title": "Generalization Bounds of Stochastic Gradient Descent for Wide and Deep Neural Networks",
   "year": 2019,
   "field": "cs.LG",
-  "status": "pending",
+  "status": "rejected",
   "topic": "ai",
-  "abstract": "We study the training and generalization of deep neural networks (DNNs) in the over-parameterized regime, where the network width (i.e., number of hidden nodes per layer) is much larger than the number of training data points. We show that, the expected $0$-$1$ loss of a wide enough ReLU network trained with stochastic gradient descent (SGD) and random initialization can be bounded by the training loss of a random feature model induced by the network gradient at initialization, which we call a neural tangent random feature (NTRF) model. For data distributions that can be classified by NTRF model with sufficiently small error, our result yields a generalization error bound in the order of $\\tilde{\\mathcal{O}}(n^{-1/2})$ that is independent of the network width. Our result is more general and sharper than many existing generalization error bounds for over-parameterized neural networks. In addition, we establish a strong connection between our generalization error bound and the neural tangent kernel (NTK) proposed in recent work.",
   "note": "请审 v3 的 thm:expectederrorbound。按文中初始化、网络宽度门槛、δ∈(0,e⁻¹] 和步长 κR/(m√n)，核对以至少 1−δ 的初始化概率，随机选取迭代点的期望分类误差上界。请区分关于迭代点的期望、函数类中经验损失的下确界，以及 LR/√n 和置信项。",
   "user": "lizaixi01",
   "issue": 10473,
   "at": "2026-12-28T02:12:40Z",
-  "tries": 0,
-  "outages": 1,
-  "retry_at": "2026-12-31T22:15:45Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "需先自建深度 ReLU 网络及参数梯度、连续随机初始化分布、小批量 SGD 分布、NTRF 梯度特征与函数类、迭代点平均总体误差和高概率集中/泛化界；这些 Mathlib 没有现成定义，远超 5–30 行，并依赖大块尚未形式化的随机矩阵与学习理论，难以忠实写成可机检命题。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:55:43Z"
  },
  {
   "id": "1603.08788",
@@ -15710,13 +15718,25 @@
   "title": "A Theoretical Analysis of Deep Q-Learning",
   "year": 2019,
   "field": "cs.LG",
-  "status": "pending",
+  "status": "accepted",
   "topic": "ai",
-  "abstract": "Despite the great empirical success of deep reinforcement learning, its theoretical foundation is less well understood. In this work, we make the first attempt to theoretically understand the deep Q-network (DQN) algorithm (Mnih et al., 2015) from both algorithmic and statistical perspectives. In specific, we focus on a slight simplification of DQN that fully captures its key features. Under mild assumptions, we establish the algorithmic and statistical rates of convergence for the action-value functions of the iterative policy sequence obtained by DQN. In particular, the statistical error characterizes the bias and variance that arise from approximating the action-value function using deep neural network, while the algorithmic error converges to zero at a geometric rate. As a byproduct, our analysis provides justifications for the techniques of experience replay and target network, which are crucial to the empirical success of DQN. Furthermore, as a simple extension of DQN, we propose the Minimax-DQN algorithm for zero-sum Markov game with two players. Borrowing the analysis of DQN, we also quantify the difference between the policies obtained by Minimax-DQN and the Nash equilibrium of the Markov game in terms of both the algorithmic and statistical rates of convergence.",
   "note": "请审 v3 的 Error Propagation 定理。按双人博弈的集中性假设、近似 Q 迭代和第二方最佳回应，核实 L¹(μ) 误差上界中一步最大误差的系数 2φγ/(1−γ)² 及尾项 4γ^(K+1)R_max/(1−γ)²，留意 φ 所用分布的下标。",
   "user": "lizaixi01",
   "issue": 10476,
-  "at": "2026-12-28T02:13:07Z"
+  "at": "2026-12-28T02:13:07Z",
+  "tries": 1,
+  "why": "该误差传播结论只需可测状态、有限动作的零和马尔可夫博弈、Bellman 极小极大算子、最佳回应和 L¹ 积分；集中性条件可作为概率假设写入，无需形式化深度网络逼近率或经验过程理论。",
+  "claim": "在双人零和马尔可夫博弈的相应集中性假设下，令 Q^K 为结合近似 Q 迭代与第二玩家最佳回应的 K 步估计，则其相对最优极小极大 Q* 的 L¹(μ) 误差满足 ∥Q^K−Q*∥_{L¹(μ)} ≤ (2φγ/(1−γ)²)ε + 4γ^(K+1)R_max/(1−γ)²，其中 φ 必须采用集中性假设中与 μ 及最佳回应诱导分布正确对应的密度比下标。",
+  "mathlib": [
+   "Real",
+   "Set.Ico",
+   "Finset.max'",
+   "Finset.min'",
+   "MeasureTheory.Measure",
+   "MeasureTheory.Integrable",
+   "MeasureTheory.integral"
+  ],
+  "decided_at": "2027-01-01T00:55:43Z"
  },
  {
   "id": "1001.3448",
@@ -15813,39 +15833,51 @@
   "title": "Stochastic gradient descent on Riemannian manifolds",
   "year": 2011,
   "field": "math.OC",
-  "status": "pending",
+  "status": "rejected",
   "topic": "econ",
-  "abstract": "Stochastic gradient descent is a simple approach to find the local minima of a cost function whose evaluations are corrupted by noise. In this paper, we develop a procedure extending stochastic gradient descent algorithms to the case where the function is defined on a Riemannian manifold. We prove that, as in the Euclidian case, the gradient descent algorithm converges to a critical point of the cost function. The algorithm has numerous potential applications, and is illustrated here by four examples. In particular a novel gossip algorithm on the set of covariance matrices is derived and tested numerically.",
   "note": "请审 v4 的 thm1。假设连通黎曼流形的单射半径一致有正下界，步长满足文中的标准条件，迭代始终处于固定紧集，随机梯度在该紧集上一致有界。请核对算法的目标值几乎必然收敛、黎曼梯度几乎必然趋于零两项结论。",
   "user": "lizaixi01",
   "issue": 10480,
-  "at": "2026-12-28T02:13:50Z"
+  "at": "2026-12-28T02:13:50Z",
+  "tries": 1,
+  "why": "忠实形式化需要成体系的黎曼指数映射、单射半径、随机逼近或超鞅几乎必然收敛理论；Mathlib 尚缺这些大块前置，无法用 5–30 行自包含写出。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:55:43Z"
  },
  {
   "id": "1310.0425",
   "title": "Testing the Manifold Hypothesis",
   "year": 2013,
   "field": "math.ST",
-  "status": "pending",
-  "topic": "other",
-  "abstract": "The hypothesis that high dimensional data tend to lie in the vicinity of a low dimensional manifold is the basis of manifold learning. The goal of this paper is to develop an algorithm (with accompanying complexity guarantees) for fitting a manifold to an unknown probability distribution supported in a separable Hilbert space, only using i.i.d samples from that distribution. More precisely, our setting is the following. Suppose that data are drawn independently at random from a probability distribution $P$ supported on the unit ball of a separable Hilbert space $H$. Let $G(d, V, τ)$ be the set of submanifolds of the unit ball of $H$ whose volume is at most $V$ and reach (which is the supremum of all $r$ such that any point at a distance less than $r$ has a unique nearest point on the manifold) is at least $τ$. Let $L(M, P)$ denote mean-squared distance of a random point from the probability distribution $P$ to $M$. We obtain an algorithm that tests the manifold hypothesis in the following sense. The algorithm takes i.i.d random samples from $P$ as input, and determines which of the following two is true (at least one must be): (a) There exists $M \\in G(d, CV, \\fracτ{C})$ such that $L(M, P) \\leq C ε.$ (b) There exists no $M \\in G(d, V/C, Cτ)$ such that $L(M, P) \\leq \\fracε{C}.$ The answer is correct with probability at least $1-δ$.",
+  "status": "rejected",
+  "topic": "ai",
   "note": "更正原推荐。请审 [v2 第 7 页定理 1](https://arxiv.org/pdf/1310.0425v2#page=7)（thm:ext_manifold）。在论文规定的 G(d,V,τ) 类和样本量下，若流形的经验风险比同类下确界高不到 ε/2，核对其总体风险比同类下确界高不到 ε 的概率是否大于 1−δ。原推荐误引了未排入正文的 thm:int_manifold，请忽略该段。",
   "user": "lizaixi01",
   "issue": 10481,
-  "at": "2026-12-28T02:13:57Z"
+  "at": "2026-12-28T02:13:57Z",
+  "tries": 1,
+  "why": "核心对象涉及可分 Hilbert 空间单位球中的无穷维子流形、reach、体积约束及经验过程一致收敛界；Mathlib 缺少 Hilbert 子流形、reach 和相应覆盖数/集中不等式理论，远非 5–30 行可自包含写出。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:55:43Z"
  },
  {
   "id": "1408.0237",
   "title": "Topological nature of bound states in the radiation continuum",
   "year": 2014,
   "field": "physics.optics",
-  "status": "pending",
-  "topic": "phys",
-  "abstract": "Bound states in the continuum (BICs) are unusual solutions of wave equations describing light or matter: they are discrete and spatially bounded, but exist at the same energy as a continuum of states which propagate to infinity. Until recently, BICs were constructed through fine-tuning parameters in the wave equation or exploiting the separability of the wave equation due to symmetry. More recently, BICs that that are both robust and not symmetry-protected (accidental) have been predicted and experimentally realized in periodic structures; the simplest such system is a periodic dielectric slab, which also has symmetry-protected BICs. Here we show that both types of BICs in such systems are vortex centers in the polarization direction of far-field radiation. The robustness of these BICs is due to the existence of conserved and quantized topological charges, defined by the number of times the polarization vectors wind around the vortex centers. Such charges can only be generated or annihilated by making large changes in the system parameters, and then only according to strict rules, which we derive and test numerically. Our results imply that laser emission based on such states will generate vector beams.",
+  "status": "rejected",
+  "topic": "other",
   "note": "请审 v1 的拓扑荷守恒结论。按文中实偏振向量场及其零点定义，核实闭合路径的偏振绕数等于内部所有连续谱束缚态的拓扑荷之和。连续改变系统参数、路径上无零点穿越时，核对该绕数是否保持不变。请保留原文中的对称性前提。",
   "user": "lizaixi01",
   "issue": 10482,
-  "at": "2026-12-28T02:14:11Z"
+  "at": "2026-12-28T02:14:11Z",
+  "tries": 1,
+  "why": "忠实表述需先建立周期介质平板 Maxwell 散射、远场偏振场与 BIC 零点的严格模型，并证明光滑二维向量场的边界绕数等于内部零点指标之和及同伦不变性；Mathlib 缺少相应二维拓扑度/指标理论，且 v1 的孤立零点与守恒规则还依赖一般位置假设和数值检验。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:55:43Z"
  },
  {
   "id": "1705.07215",
@@ -15869,13 +15901,17 @@
   "title": "A General Theory of Hypothesis Tests and Confidence Regions for Sparse High Dimensional Models",
   "year": 2014,
   "field": "stat.ML",
-  "status": "pending",
+  "status": "rejected",
   "topic": "ai",
-  "abstract": "We consider the problem of uncertainty assessment for low dimensional components in high dimensional models. Specifically, we propose a decorrelated score function to handle the impact of high dimensional nuisance parameters. We consider both hypothesis tests and confidence regions for generic penalized M-estimators. Unlike most existing inferential methods which are tailored for individual models, our approach provides a general framework for high dimensional inference and is applicable to a wide range of applications. From the testing perspective, we develop general theorems to characterize the limiting distributions of the decorrelated score test statistic under both null hypothesis and local alternatives. These results provide asymptotic guarantees on the type I errors and local powers of the proposed test. Furthermore, we show that the decorrelated score function can be used to construct point and confidence region estimators that are semiparametrically efficient. We also generalize this framework to broaden its applications. First, we extend it to handle high dimensional null hypothesis, where the number of parameters of interest can increase exponentially fast with the sample size. Second, we establish the theory for model misspecification. Third, we go beyond the likelihood framework, by introducing the generalized score test based on general loss functions. Thorough numerical studies are conducted to back up the developed theoretical results.",
   "note": "请审 v2 的 Theorem 3.5。依假设 3.1–3.4 核查去相关得分与理想得分之差的高概率上界。只有 √n(η₂η₃+η₁η₄) 趋零时，再核对用有效信息归一化后的渐近标准正态性。",
   "user": "lizaixi01",
   "issue": 10489,
-  "at": "2026-12-28T04:34:58Z"
+  "at": "2026-12-28T04:34:58Z",
+  "tries": 1,
+  "why": "该结论依赖高维稀疏惩罚M估计量、经验过程、正则化误差界、有效Fisher信息及局部备择下的渐近分布等大块前置理论，Mathlib缺少相应定义与定理，无法在5–30行内自包含形式化。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:55:43Z"
  },
  {
   "id": "1705.01714",
@@ -15911,13 +15947,17 @@
   "title": "Transformers as Statisticians: Provable In-Context Learning with In-Context Algorithm Selection",
   "year": 2023,
   "field": "cs.LG",
-  "status": "pending",
+  "status": "rejected",
   "topic": "ai",
-  "abstract": "Neural sequence models based on the transformer architecture have demonstrated remarkable \\emph{in-context learning} (ICL) abilities, where they can perform new tasks when prompted with training and test examples, without any parameter update to the model. This work first provides a comprehensive statistical theory for transformers to perform ICL. Concretely, we show that transformers can implement a broad class of standard machine learning algorithms in context, such as least squares, ridge regression, Lasso, learning generalized linear models, and gradient descent on two-layer neural networks, with near-optimal predictive power on various in-context data distributions. Using an efficient implementation of in-context gradient descent as the underlying mechanism, our transformer constructions admit mild size bounds, and can be learned with polynomially many pretraining sequences. Building on these ``base'' ICL algorithms, intriguingly, we show that transformers can implement more complex ICL procedures involving \\emph{in-context algorithm selection}, akin to what a statistician can do in real life -- A \\emph{single} transformer can adaptively select different base ICL algorithms -- or even perform qualitatively different tasks -- on different input sequences, without any explicit prompting of the right algorithm or task. We both establish this in theory by explicit constructions, and also observe this phenomenon experimentally. In theory, we construct two general mechanisms for algorithm selection with concrete examples: pre-ICL testing, and post-ICL validation. As an example, we use the post-ICL validation mechanism to construct a transformer that can perform nearly Bayes-optimal ICL on a challenging task -- noisy linear models with mixed noise levels. Experimentally, we demonstrate the strong in-context algorithm selection capabilities of standard transformer architectures.",
   "note": "请审 v2 的 thm:Bayes-LM-formal。在线性混合模型和论文输入格式下，保留 N、d、K、噪声和验证集规模条件。核对存在同时满足层数、头数、宽度与参数范数界的同一 Transformer，使每个分量的预测风险都受其 Bayes 风险加指定误差控制。",
   "user": "lizaixi01",
   "issue": 10493,
-  "at": "2026-12-28T04:35:43Z"
+  "at": "2026-12-28T04:35:43Z",
+  "tries": 1,
+  "why": "结论虽是确定的局部存在性与风险不等式，但其核心对象（多头 softmax 注意力 Transformer、论文特定输入编码、参数范数约束及混合噪声模型下的 Bayes 预测风险）均不在 Mathlib，忠实定义需远超 5–30 行并涉及多层网络、连续概率分布与条件/贝叶斯风险等大块前置定义，故拿不准从严判 false。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:55:43Z"
  },
  {
   "id": "1803.06567",
@@ -15975,7 +16015,7 @@
  {
   "id": "1008.3266",
   "title": "Double Hurwitz numbers via the infinite wedge",
-  "status": "pending",
+  "status": "rejected",
   "note": "请核对 v1 的 thm-wallcrossing。在文中相邻腔室及 I、J、δ、d₁、d₂ 的约定下，以 S²−S¹ 为方向，核查壁穿越生成函数等于 δ² 乘三个 ς 比值和两个较小双 Hurwitz 生成函数的乘积。保留分拆参数和形式级数的解释。",
   "user": "lizaixi01",
   "issue": 10497,
@@ -15984,7 +16024,11 @@
   "year": 2010,
   "field": "math.CO",
   "topic": "graph",
-  "abstract": "We derive an algorithm to produce explicit formulas for certain generating functions of double Hurwitz numbers. These formulas generalize a formula of Goulden, Jackson and Vakil for one part double Hurwitz numbers. Immediate consequences include a new proof that double Hurwitz numbers are piecewise polynomial, an understanding of the chamber structure and wall crossing for these polynomials, and a proof of the Goulden, Jackson and Vakil's Strong Piecewise Polynomiality conjecture. The method is a straightforward application of Okounkov's expression for double Hurwitz numbers in terms of operators on the infinite wedge. We begin with a introduction to the infinite wedge tailored to our use."
+  "tries": 1,
+  "why": "Mathlib 尚缺双 Hurwitz 数、无限楔空间算子、相关分拆生成函数与腔室壁穿越结构等大块前置理论，核心对象无法在 5–30 行内自包含定义。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:55:43Z"
  },
  {
   "id": "1307.2584",
@@ -16021,7 +16065,7 @@
  {
   "id": "1412.7102",
   "title": "Massive MIMO for Maximal Spectral Efficiency: How Many Users and Pilots Should Be Allocated?",
-  "status": "pending",
+  "status": "rejected",
   "note": "请审 v3 的 lemma:LMMSE-estimation 中估计量部分。对任意小区和用户，核对有效上行信道的条件均值等于大尺度衰落比乘接收矩阵、归一化协方差转置的逆和导频向量的复共轭。请区分转置、共轭和共轭转置，保留导频复用项。",
   "user": "lizaixi01",
   "issue": 10499,
@@ -16030,7 +16074,11 @@
   "year": 2014,
   "field": "cs.IT",
   "topic": "code",
-  "abstract": "Massive MIMO is a promising technique to increase the spectral efficiency (SE) of cellular networks, by deploying antenna arrays with hundreds or thousands of active elements at the base stations and performing coherent transceiver processing. A common rule-of-thumb is that these systems should have an order of magnitude more antennas, $M$, than scheduled users, $K$, because the users' channels are likely to be near-orthogonal when $M/K > 10$. However, it has not been proved that this rule-of-thumb actually maximizes the SE. In this paper, we analyze how the optimal number of scheduled users, $K^\\star$, depends on $M$ and other system parameters. To this end, new SE expressions are derived to enable efficient system-level analysis with power control, arbitrary pilot reuse, and random user locations. The value of $K^\\star$ in the large-$M$ regime is derived in closed form, while simulations are used to show what happens at finite $M$, in different interference scenarios, with different pilot reuse factors, and for different processing schemes. Up to half the coherence block should be dedicated to pilots and the optimal $M/K$ is less than 10 in many cases of practical relevance. Interestingly, $K^\\star$ depends strongly on the processing scheme and hence it is unfair to compare different schemes using the same $K$."
+  "tries": 1,
+  "why": "推荐语仅指向辅助性的 LMMSE 估计等式；即便该等式也需复高斯矩阵条件期望、协方差求逆和导频复用等前置，而论文主要的 K* 结论还依赖遍历谱效率、随机用户位置和功率控制，且有限 M 结果主要由数值仿真给出，无法用 Mathlib 自包含为短小命题。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:55:43Z"
  },
  {
   "id": "0802.0826",
@@ -16094,7 +16142,7 @@
  {
   "id": "1011.4969",
   "title": "Learning in A Changing World: Restless Multi-Armed Bandit with Unknown Dynamics",
-  "status": "pending",
+  "status": "accepted",
   "note": "请审 v2 的 thm:singleuser。有限、不可约、非周期、可逆的臂，奖励非负且最佳臂均值唯一。保留 L 和 D 门槛、文中谱量定义及常数 C₁、C₂，核对 DSEE 在每轮结束时的遗憾上界。留意第二大特征值与谱隙的区别。",
   "user": "lizaixi01",
   "issue": 10502,
@@ -16103,7 +16151,17 @@
   "year": 2010,
   "field": "math.OC",
   "topic": "econ",
-  "abstract": "We consider the restless multi-armed bandit (RMAB) problem with unknown dynamics in which a player chooses M out of N arms to play at each time. The reward state of each arm transits according to an unknown Markovian rule when it is played and evolves according to an arbitrary unknown random process when it is passive. The performance of an arm selection policy is measured by regret, defined as the reward loss with respect to the case where the player knows which M arms are the most rewarding and always plays the M best arms. We construct a policy with an interleaving exploration and exploitation epoch structure that achieves a regret with logarithmic order when arbitrary (but nontrivial) bounds on certain system parameters are known. When no knowledge about the system is available, we show that the proposed policy achieves a regret arbitrarily close to the logarithmic order. We further extend the problem to a decentralized setting where multiple distributed players share the arms without information exchange. Under both an exogenous restless model and an endogenous restless model, we show that a decentralized extension of the proposed policy preserves the logarithmic regret order as in the centralized setting. The results apply to adaptive learning in various dynamic systems and communication networks, as well as financial investment."
+  "tries": 1,
+  "why": "核心是有限状态随机老虎机的期望累积遗憾上界，可用有限状态转移矩阵、有限历史概率分布与有限和自包含定义，所需实对数、有限和与矩阵对象在 Mathlib 中已有。",
+  "claim": "对满足有限、不可约、非周期、可逆、奖励非负且最优臂均值唯一的系统，在给定文中 L、D 门槛并保留其谱量定义与常数 C₁、C₂ 时，DSEE 策略在每个纪元结束时的期望累积遗憾存在由这些量确定的常数 C、C′，满足 ≤ C log T + C′，从而为对数阶。",
+  "mathlib": [
+   "Real",
+   "Real.log",
+   "Finset",
+   "Finset.sum",
+   "Matrix"
+  ],
+  "decided_at": "2027-01-01T00:55:43Z"
  },
  {
   "id": "1403.6015",
@@ -16348,52 +16406,68 @@
   "title": "Existence of groundstates for a class of nonlinear Choquard equations",
   "year": 2012,
   "field": "math.AP",
-  "status": "pending",
+  "status": "rejected",
   "topic": "other",
-  "abstract": "We prove the existence of a nontrivial solution (u \\in H^1 (\\R^N)) to the nonlinear Choquard equation [- Δu + u = \\bigl(I_α\\ast F (u)\\bigr) F' (u) \\quad \\text{in (\\R^N),}] where (I_α) is a Riesz potential, under almost necessary conditions on the nonlinearity (F) in the spirit of Berestycki and Lions. This solution is a groundstate; if moreover (F) is even and monotone on ((0,\\infty)), then (u) is of constant sign and radially symmetric.",
   "note": "请核对 v1 的 theoremExistence。在 N≥3、0<α<N、连续非线性项满足文中 f₁、f₂、f₃ 时，检查 Choquard 方程存在基态的结论。按原文要求非零弱解，并在非零解间比较能量。",
   "user": "lizaixi01",
   "issue": 10513,
-  "at": "2026-12-28T06:08:05Z"
+  "at": "2026-12-28T06:08:05Z",
+  "tries": 1,
+  "why": "核心依赖 H¹(ℝᴺ)、Riesz 势卷积、Choquard 弱解、变分泛函及基态能量比较等无限维 Sobolev/PDE 前置理论，Mathlib 缺失大块相关定义与定理，无法用 5–30 行自包含写出。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:55:44Z"
  },
  {
   "id": "1010.3866",
   "title": "Optimal rates of convergence for covariance matrix estimation",
   "year": 2010,
   "field": "math.ST",
-  "status": "pending",
+  "status": "rejected",
   "topic": "other",
-  "abstract": "Covariance matrix plays a central role in multivariate statistical analysis. Significant advances have been made recently on developing both theory and methodology for estimating large covariance matrices. However, a minimax theory has yet been developed. In this paper we establish the optimal rates of convergence for estimating the covariance matrix under both the operator norm and Frobenius norm. It is shown that optimal procedures under the two norms are different and consequently matrix estimation under the operator norm is fundamentally different from vector estimation. The minimax upper bound is obtained by constructing a special class of tapering estimators and by studying their risk properties. A key step in obtaining the optimal rate of convergence is the derivation of the minimax lower bound. The technical analysis requires new ideas that are quite different from those used in the more conventional function/sequence estimation problems.",
   "note": "请核对 v1 的 MinimaxOpe。按文中协方差分布类、样本和维数条件，检验以算子范数平方为损失的极小极大风险与 min{n^(−2α/(2α+1))+log(p)/n, p/n} 同阶的结论。保留上、下两侧常数，不改成逐点等式。",
   "user": "lizaixi01",
   "issue": 10512,
-  "at": "2026-12-28T06:08:10Z"
+  "at": "2026-12-28T06:08:10Z",
+  "tries": 1,
+  "why": "核心结论依赖高维随机矩阵的集中不等式、tapering 估计量的算子范数风险估计以及极小极大下界，Mathlib 缺少相应概率与矩阵统计理论，无法在 5–30 行内自包含写出。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:55:44Z"
  },
  {
   "id": "1009.4042",
   "title": "Uniqueness and Nondegeneracy of Ground States for $(-Δ)^s Q + Q - Q^{α+1} = 0$ in $\\mathbb{R}$",
   "year": 2010,
   "field": "math.AP",
-  "status": "pending",
+  "status": "rejected",
   "topic": "other",
-  "abstract": "We prove uniqueness of ground state solutions $Q = Q(|x|) \\geq 0$ for the nonlinear equation $(-Δ)^s Q + Q - Q^{α+1}= 0$ in $\\mathbb{R}$, where $0 < s < 1$ and $0 < α< \\frac{4s}{1-2s}$ for $s < 1/2$ and $0 < α< \\infty$ for $s \\geq 1/2$. Here $(-Δ)^s$ denotes the fractional Laplacian in one dimension. In particular, we generalize (by completely different techniques) the specific uniqueness result obtained by Amick and Toland for $s=1/2$ and $α=1$ in [Acta Math., \\textbf{167} (1991), 107--126]. As a technical key result in this paper, we show that the associated linearized operator $L_+ = (-Δ)^s + 1 - (α+1) Q^α$ is nondegenerate; i.\\,e., its kernel satisfies $\\mathrm{ker}\\, L_+ = \\mathrm{span}\\, \\{Q'\\}$. This result about $L_+$ proves a spectral assumption, which plays a central role for the stability of solitary waves and blowup analysis for nonlinear dispersive PDEs with fractional Laplacians, such as the generalized Benjamin-Ono (BO) and Benjamin-Bona-Mahony (BBM) water wave equations.",
   "note": "请核对 v2 的 thm:unique。对 0<s<1 及文中次临界的正指数，核查实直线上分数阶方程的正偶基态唯一性，以及插值不等式最优函数由此基态经非零复数倍、正伸缩和平移得到的结论。",
   "user": "lizaixi01",
   "issue": 10514,
-  "at": "2026-12-28T06:08:31Z"
+  "at": "2026-12-28T06:08:31Z",
+  "tries": 1,
+  "why": "核心定义依赖实直线上的分数阶拉普拉斯、分数阶 Sobolev 空间及其紧性/变分理论，Mathlib 缺少这些大块基础；唯一性、非退化性与插值最优函数分类还需建立大量 PDE 和谱分析前置理论，远超 5–30 行自包含定义。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:55:44Z"
  },
  {
   "id": "1810.05369",
   "title": "Regularization Matters: Generalization and Optimization of Neural Nets v.s. their Induced Kernel",
   "year": 2018,
   "field": "stat.ML",
-  "status": "pending",
+  "status": "rejected",
   "topic": "ai",
-  "abstract": "Recent works have shown that on sufficiently over-parametrized neural nets, gradient descent with relatively large initialization optimizes a prediction function in the RKHS of the Neural Tangent Kernel (NTK). This analysis leads to global convergence results but does not work when there is a standard $\\ell_2$ regularizer, which is useful to have in practice. We show that sample efficiency can indeed depend on the presence of the regularizer: we construct a simple distribution in d dimensions which the optimal regularized neural net learns with $O(d)$ samples but the NTK requires $Ω(d^2)$ samples to learn. To prove this, we establish two analysis tools: i) for multi-layer feedforward ReLU nets, we show that the global minimizer of a weakly-regularized cross-entropy loss is the max normalized margin solution among all neural nets, which generalizes well; ii) we develop a new technique for proving lower bounds for kernel methods, which relies on showing that the kernel cannot focus on informative features. Motivated by our generalization results, we study whether the regularized global optimum is attainable. We prove that for infinite-width two-layer nets, noisy gradient descent optimizes the regularized neural net loss to a global minimum in polynomial iterations.",
   "note": "请核对 v4 的 thm:marginnondecreasing。两种网络的深度 K 相同，每个隐藏层的宽度都只增不减时，按文中同一个归一化定义取最大间隔，宽网络的最大值不小于窄网络。比较的是最优归一化间隔，不能据此断言每次训练的实测误差都减小。",
   "user": "lizaixi01",
   "issue": 10517,
-  "at": "2026-12-28T07:16:49Z"
+  "at": "2026-12-28T07:16:49Z",
+  "tries": 1,
+  "why": "核心结论依赖 RKHS/NTK、ReLU 前馈网络函数空间、分布样本复杂度、无穷宽度极限及带噪梯度下降的随机收敛理论；Mathlib 缺少这些大块前置定义与定理，无法用 5–30 行自包含写出，不能忠实形式化整篇主要结论。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:55:44Z"
  },
  {
   "id": "1710.10174",
@@ -16422,13 +16496,17 @@
   "title": "Directional convergence and alignment in deep learning",
   "year": 2020,
   "field": "cs.LG",
-  "status": "pending",
+  "status": "rejected",
   "topic": "ai",
-  "abstract": "In this paper, we show that although the minimizers of cross-entropy and related classification losses are off at infinity, network weights learned by gradient flow converge in direction, with an immediate corollary that network predictions, training errors, and the margin distribution also converge. This proof holds for deep homogeneous networks -- a broad class of networks allowing for ReLU, max-pooling, linear, and convolutional layers -- and we additionally provide empirical support not just close to the theory (e.g., the AlexNet), but also on non-homogeneous networks (e.g., the DenseNet). If the network further has locally Lipschitz gradients, we show that these gradients also converge in direction, and asymptotically align with the gradient flow path, with consequences on margin maximization, convergence of saliency maps, and a few other settings. Our analysis complements and is distinct from the well-known neural tangent and mean-field theories, and in particular makes no requirements on network width and initialization, instead merely requiring perfect classification accuracy. The proof proceeds by developing a theory of unbounded nonsmooth Kurdyka-Łojasiewicz inequalities for functions definable in an o-minimal structure, and is also applicable outside deep learning.",
   "note": "请核对 v2 的 fact:dir。沿文中梯度流，要求预测对参数局部 Lipschitz、L 次正齐次、在含指数函数的 o 极小结构中可定义，且初始损失小于 ℓ(0)。对指数和逻辑损失，归一化轨迹 W(t)/‖W(t)‖ 长度有限并收敛。结论针对方向，不要求参数本身有界。",
   "user": "lizaixi01",
   "issue": 10519,
-  "at": "2026-12-28T07:17:17Z"
+  "at": "2026-12-28T07:17:17Z",
+  "tries": 1,
+  "why": "核心结论依赖 o-极小结构中的可定义性、无界非光滑 Kurdyka–Łojasiewicz 不等式及非光滑梯度流轨迹长度收敛等大块前置理论，Mathlib 尚无相应定义与基础，无法在 5–30 行内自包含写出。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:55:44Z"
  },
  {
   "id": "2105.13093",
@@ -16489,13 +16567,17 @@
   "title": "On the Theory of Transfer Learning: The Importance of Task Diversity",
   "year": 2020,
   "field": "cs.LG",
-  "status": "pending",
+  "status": "rejected",
   "topic": "ai",
-  "abstract": "We provide new statistical guarantees for transfer learning via representation learning--when transfer is achieved by learning a feature representation shared across different tasks. This enables learning on new tasks using far less data than is required to learn them in isolation. Formally, we consider $t+1$ tasks parameterized by functions of the form $f_j \\circ h$ in a general function class $\\mathcal{F} \\circ \\mathcal{H}$, where each $f_j$ is a task-specific function in $\\mathcal{F}$ and $h$ is the shared representation in $\\mathcal{H}$. Letting $C(\\cdot)$ denote the complexity measure of the function class, we show that for diverse training tasks (1) the sample complexity needed to learn the shared representation across the first $t$ training tasks scales as $C(\\mathcal{H}) + t C(\\mathcal{F})$, despite no explicit access to a signal from the feature representation and (2) with an accurate estimate of the representation, the sample complexity needed to learn a new task scales only with $C(\\mathcal{F})$. Our results depend upon a new general notion of task diversity--applicable to models with general tasks, features, and losses--as well as a novel chain rule for Gaussian complexities. Finally, we exhibit the utility of our general framework in several models of importance in the literature.",
   "note": "请核对 v2 的 cor:ltlguarantee 所在定理。训练阶段和迁移阶段分别取文中相应的经验风险最小化解，在正则性、可实现性和 (ν,ε) 任务多样性假设下，用至少 1−2δ 的概率控制迁移超额风险。保留训练样本 nt、每任务 n、迁移样本 m 对应的三种高斯复杂度及所有误差项，特别是 ν 的位置。",
   "user": "lizaixi01",
   "issue": 10522,
-  "at": "2026-12-28T07:17:37Z"
+  "at": "2026-12-28T07:17:37Z",
+  "tries": 1,
+  "why": "结论依赖一般函数类上的经验高斯复杂度、对称化与集中不等式、ERM 及任务多样性等整套经验过程学习理论，Mathlib 缺少这些核心定义和相关前置结果，忠实表述并证明需先搭建数百行理论。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:55:44Z"
  },
  {
   "id": "0705.2179",
@@ -16611,13 +16693,17 @@
   "title": "Uniqueness of radial solutions for the fractional Laplacian",
   "year": 2013,
   "field": "math.AP",
-  "status": "pending",
+  "status": "rejected",
   "topic": "other",
-  "abstract": "We prove general uniqueness results for radial solutions of linear and nonlinear equations involving the fractional Laplacian $(-Δ)^s$ with $s \\in (0,1)$ for any space dimensions $N \\geq 1$. By extending a monotonicity formula found by Cabre and Sire \\cite{CaSi-10}, we show that the linear equation $(-Δ)^s u+ Vu = 0$ in $\\mathbb{R}^N$ has at most one radial and bounded solution vanishing at infinity, provided that the potential $V$ is a radial and non-decreasing. In particular, this result implies that all radial eigenvalues of the corresponding fractional Schrödinger operator $H=(-Δ)^s + V$ are simple. Furthermore, by combining these findings on linear equations with topological bounds for a related problem on the upper half-space $\\mathbb{R}^{N+1}_+$, we show uniqueness and nondegeneracy of ground state solutions for the nonlinear equation $(-Δ)^s Q + Q - |Q|^α Q = 0$ in $\\mathbb{R}^N$ for arbitrary space dimensions $N \\geq 1$ and all admissible exponents $α>0$. This generalizes the nondegeneracy and uniqueness result for dimension N=1 recently obtained by the first two authors in \\cite{FrLe-10} and, in particular, the uniqueness result for solitary waves of the Benjamin--Ono equation found by Amick and Toland \\cite{AmTo-91}.",
   "note": "请核对 v2 的 thm:linear1。N≥1 且 0<s<1，势函数满足前述 V1、V2 时，考虑分数阶线性方程的有界径向解，要求在无穷远处趋于零。结论是若原点值为零则解恒为零，不能去掉原点条件。",
   "user": "lizaixi01",
   "issue": 10532,
-  "at": "2026-12-28T08:01:51Z"
+  "at": "2026-12-28T08:01:51Z",
+  "tries": 1,
+  "why": "核心对象分数阶拉普拉斯（主值积分或傅里叶乘子）、径向有界衰减解及其定义域在 Mathlib 中缺少现成理论，势函数条件也依赖论文的 PDE/调和分析前置设定，无法在 5–30 行内忠实自包含地陈述。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:55:44Z"
  },
  {
   "id": "1109.3714",
@@ -16662,7 +16748,11 @@
   "year": 2018,
   "field": "math.CO",
   "topic": "graph",
-  "abstract": "Recently James Martin introduced multiline queues, and used them to give a combinatorial formula for the stationary distribution of the multispecies asymmetric simple exclusion exclusion process (ASEP) on a circle. The ASEP is a model of particles hopping on a one-dimensional lattice, which was introduced around 1970, and has been extensively studied in statistical mechanics, probability, and combinatorics. In this article we give an independent proof of Martin's result, and we show that by introducing additional statistics on multiline queues, we can use them to give a new combinatorial formula for both the symmetric Macdonald polynomials P_{lambda}(x; q, t), and the nonsymmetric Macdonald polynomials E_{lambda}(x; q, t), where lambda is a partition. This formula is rather different from others that have appeared in the literature, such as the formulas due to Haglund, Haiman, and Loehr, the formula due to Ram and Yip, and the one due to Lenart. Our proof uses results of Cantini, de Gier, and Wheeler, who recently linked the multispecies ASEP on a circle to Macdonald polynomials."
+  "abstract": "Recently James Martin introduced multiline queues, and used them to give a combinatorial formula for the stationary distribution of the multispecies asymmetric simple exclusion exclusion process (ASEP) on a circle. The ASEP is a model of particles hopping on a one-dimensional lattice, which was introduced around 1970, and has been extensively studied in statistical mechanics, probability, and combinatorics. In this article we give an independent proof of Martin's result, and we show that by introducing additional statistics on multiline queues, we can use them to give a new combinatorial formula for both the symmetric Macdonald polynomials P_{lambda}(x; q, t), and the nonsymmetric Macdonald polynomials E_{lambda}(x; q, t), where lambda is a partition. This formula is rather different from others that have appeared in the literature, such as the formulas due to Haglund, Haiman, and Loehr, the formula due to Ram and Yip, and the one due to Lenart. Our proof uses results of Cantini, de Gier, and Wheeler, who recently linked the multispecies ASEP on a circle to Macdonald polynomials.",
+  "tries": 0,
+  "outages": 1,
+  "retry_at": "2027-01-01T01:00:44Z",
+  "error": "平台暂时不可用"
  },
  {
   "id": "1608.08301",
@@ -16676,7 +16766,11 @@
   "year": 2016,
   "field": "math.AP",
   "topic": "other",
-  "abstract": "For any $α< 1/3$, we construct weak solutions to the $3D$ incompressible Euler equations in the class $C_tC_x^α$ that have nonempty, compact support in time on ${\\mathbb R} \\times {\\mathbb T}^3$ and therefore fail to conserve the total kinetic energy. This result, together with the proof of energy conservation for $α> 1/3$ due to [Eyink] and [Constantin, E, Titi], solves Onsager's conjecture that the exponent $α= 1/3$ marks the threshold for conservation of energy for weak solutions in the class $L_t^\\infty C_x^α$. The previous best results were solutions in the class $C_tC_x^α$ for $α< 1/5$, due to the author, and in the class $L_t^1 C_x^α$ for $α< 1/3$ due to Buckmaster, De Lellis and Székelyhidi, both based on the method of convex integration developed for the incompressible Euler equations by De Lellis and Székelyhidi. The present proof combines the method of convex integration and a new \"gluing approximation\" technique. The convex integration part of the proof relies on the \"Mikado flows\" introduced by [Daneri, Székelyhidi] and the framework of estimates developed in the author's previous work."
+  "abstract": "For any $α< 1/3$, we construct weak solutions to the $3D$ incompressible Euler equations in the class $C_tC_x^α$ that have nonempty, compact support in time on ${\\mathbb R} \\times {\\mathbb T}^3$ and therefore fail to conserve the total kinetic energy. This result, together with the proof of energy conservation for $α> 1/3$ due to [Eyink] and [Constantin, E, Titi], solves Onsager's conjecture that the exponent $α= 1/3$ marks the threshold for conservation of energy for weak solutions in the class $L_t^\\infty C_x^α$. The previous best results were solutions in the class $C_tC_x^α$ for $α< 1/5$, due to the author, and in the class $L_t^1 C_x^α$ for $α< 1/3$ due to Buckmaster, De Lellis and Székelyhidi, both based on the method of convex integration developed for the incompressible Euler equations by De Lellis and Székelyhidi. The present proof combines the method of convex integration and a new \"gluing approximation\" technique. The convex integration part of the proof relies on the \"Mikado flows\" introduced by [Daneri, Székelyhidi] and the framework of estimates developed in the author's previous work.",
+  "tries": 0,
+  "outages": 1,
+  "retry_at": "2027-01-01T01:00:44Z",
+  "error": "平台暂时不可用"
  },
  {
   "id": "1805.00600",
@@ -16752,20 +16846,28 @@
   "note": "请核对 v7 的 main_result。比较不同谱类型下最小二乘估计误差的非渐近界，区分各自的样本量约束、置信参数及 Gram 矩阵最小奇异值。爆炸型情形保留文中对系统及 T 的限制，不将指数衰减推广到所有系统。",
   "user": "lizaixi01",
   "issue": 10545,
-  "at": "2026-12-28T08:55:28Z"
+  "at": "2026-12-28T08:55:28Z",
+  "tries": 0,
+  "outages": 1,
+  "retry_at": "2027-01-01T01:00:44Z",
+  "error": "平台暂时不可用"
  },
  {
   "id": "1711.11419",
   "title": "Leader-Based Optimal Coordination Control for the Consensus Problem of Multiagent Differential Games via Fuzzy Adaptive Dynamic Programming",
   "year": 2017,
   "field": "math.OC",
-  "status": "pending",
+  "status": "rejected",
   "topic": "econ",
-  "abstract": "In this paper, a new on-line scheme is presented to design the optimal coordination control for the consensus problem of multi-agent differential games by fuzzy adaptive dynamic programming (FADP), which brings together game theory, generalized fuzzy hyperbolic model (GFHM) and adaptive dynamic programming. In general, the optimal coordination control for multi-agent differential games is the solution of the coupled Hamilton-Jacobi (HJ) equations. Here, for the first time, GFHMs are used to approximate the solution (value functions) of the coupled HJ equations, based on policy iteration (PI) algorithm. Namely, for each agent, GFHM is used to capture the mapping between the local consensus error and local value function. Since our scheme uses the single-network rchitecture for each agent (which eliminates the action network model compared with dual-network architecture), it is a more reasonable architecture for multi-agent systems. Furthermore, the approximation solution is utilized to obtain the optimal coordination controls. Finally, we give the stability analysis for our scheme, and prove the weight estimation error and the local consensus error are uniformly ultimately bounded. Further, the control node trajectory is proven to be cooperative uniformly ultimately bounded.",
   "note": "请核对 v1 的定理 T1。正定的连续可微值函数满足耦合 HJ 方程，策略由文中 E13 给定时，分别核对局部一致性误差系统的渐近稳定性、初始值与性能指标相等以及邻域策略满足 Nash 均衡的断言。",
   "user": "lizaixi01",
   "issue": 10546,
-  "at": "2026-12-28T08:55:39Z"
+  "at": "2026-12-28T08:55:39Z",
+  "tries": 1,
+  "why": "需先搭建连续时间多智能体微分方程轨迹、渐近稳定性、耦合 HJ 方程解与连续时间 Nash 策略扰动等大块理论，且摘要的核心结论还依赖 GFHM 逼近和自适应权重的 UUB 估计；Mathlib 缺少这些定义与前置结果，无法在 5–30 行内自包含忠实表达。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:55:44Z"
  },
  {
   "id": "1811.04918",
@@ -16943,13 +17045,23 @@
   "title": "Computational Optimal Transport: Complexity by Accelerated Gradient Descent Is Better Than by Sinkhorn's Algorithm",
   "year": 2018,
   "field": "cs.DS",
-  "status": "pending",
+  "status": "accepted",
   "topic": "alg",
-  "abstract": "We analyze two algorithms for approximating the general optimal transport (OT) distance between two discrete distributions of size $n$, up to accuracy $\\varepsilon$. For the first algorithm, which is based on the celebrated Sinkhorn's algorithm, we prove the complexity bound $\\widetilde{O}\\left({n^2/\\varepsilon^2}\\right)$ arithmetic operations. For the second one, which is based on our novel Adaptive Primal-Dual Accelerated Gradient Descent (APDAGD) algorithm, we prove the complexity bound $\\widetilde{O}\\left(\\min\\left\\{n^{9/4}/\\varepsilon, n^{2}/\\varepsilon^2 \\right\\}\\right)$ arithmetic operations. Both bounds have better dependence on $\\varepsilon$ than the state-of-the-art result given by $\\widetilde{O}\\left({n^2/\\varepsilon^3}\\right)$. Our second algorithm not only has better dependence on $\\varepsilon$ in the complexity bound, but also is not specific to entropic regularization and can solve the OT problem with different regularizers.",
   "note": "请核对 v2 的定理 2，针对算法 2 完整输出。核对输出满足给定行、列边缘约束及式 (3) 的加性代价误差，并核对运算量上界随 n、代价矩阵无穷范数和 ε 的变化。",
   "user": "lizaixi01",
   "issue": 10554,
-  "at": "2026-12-28T09:13:36Z"
+  "at": "2026-12-28T09:13:36Z",
+  "tries": 1,
+  "why": "这是有限维离散最优传输的确定性算法正确性与复杂度定理，矩阵、有限和、实数及渐近上界均可在 Mathlib 中直接表达，无需依赖大块缺失前置理论。",
+  "claim": "对任意满足边缘和的有限离散分布与代价矩阵 C 及 ε>0，算法 2 输出的 X 满足给定行、列边缘约束且 ⟨C,X⟩ 不超过最优传输代价加 ε，同时其算术运算量按 v2 定理 2 具有 ~O(min{n^(9/4)‖C‖∞/ε, n^2‖C‖∞^2/ε^2}) 的上界。",
+  "mathlib": [
+   "Real",
+   "Matrix",
+   "Finset.sum",
+   "Fin",
+   "Asymptotics.IsBigO"
+  ],
+  "decided_at": "2027-01-01T00:55:44Z"
  },
  {
   "id": "2210.05325",
@@ -17123,7 +17235,11 @@
   "note": "请核对 v1 的推论 cor:itlewis。检查 LewisIterate 在精度参数为 1 时与权重定义的一致性、允许的 p 范围与不动点的存在唯一性，保留原文关于行、列及正权重的适用条件。",
   "user": "lizaixi01",
   "issue": 10563,
-  "at": "2026-12-28T09:45:49Z"
+  "at": "2026-12-28T09:45:49Z",
+  "tries": 0,
+  "outages": 1,
+  "retry_at": "2027-01-01T01:00:44Z",
+  "error": "HTTP 429"
  },
  {
   "id": "1702.07601",
@@ -17161,33 +17277,45 @@
   "note": "请核对 v3 第 470 行的似然比定理。两条离散轨迹采用不同漂移与噪声协方差。保留矩阵可逆性、行列式、时间步长、二次型与均值项，尤其核对 Γ 的逆和协方差变换方向。",
   "user": "lizaixi01",
   "issue": 10565,
-  "at": "2026-12-28T09:46:13Z"
+  "at": "2026-12-28T09:46:13Z",
+  "tries": 0,
+  "outages": 1,
+  "retry_at": "2027-01-01T01:00:44Z",
+  "error": "平台暂时不可用"
  },
  {
   "id": "1908.04863",
   "title": "Intelligent Reflecting Surface Aided MIMO Broadcasting for Simultaneous Wireless Information and Power Transfer",
   "year": 2019,
   "field": "eess.SP",
-  "status": "pending",
+  "status": "rejected",
   "topic": "other",
-  "abstract": "An intelligent reflecting surface (IRS) is invoked for enhancing the energy harvesting performance of a simultaneous wireless information and power transfer (SWIPT) aided system. Specifically, an IRS-assisted SWIPT system is considered, where a multi-antenna aided base station (BS) communicates with several multi-antenna assisted information receivers (IRs), while guaranteeing the energy harvesting requirement of the energy receivers (ERs). To maximize the weighted sum rate (WSR) of IRs, the transmit precoding (TPC) matrices of the BS and passive phase shift matrix of the IRS should be jointly optimized. To tackle this challenging optimization problem, we first adopt the classic block coordinate descent (BCD) algorithm for decoupling the original optimization problem into several subproblems and alternatively optimize the TPC matrices and the phase shift matrix. For each subproblem, we provide a low-complexity iterative algorithm, which is guaranteed to converge to the Karush-Kuhn-Tucker (KKT) point of each subproblem. The BCD algorithm is rigorously proved to converge to the KKT point of the original problem. We also conceive a feasibility checking method to study its feasibility. Our extensive simulation results confirm that employing IRSs in SWIPT beneficially enhances the system performance and the proposed BCD algorithm converges rapidly, which is appealing for practical applications.",
   "note": "请核对 v4 的 dwfohu 和 aswdewf 两式。给定 λ 时保留能量收集线性化约束、μ 乘子及上次迭代矩阵，核对发射矩阵的伪逆解和互补松弛。区分可逆与奇异的情况。",
   "user": "lizaixi01",
   "issue": 10571,
-  "at": "2026-12-28T10:10:24Z"
+  "at": "2026-12-28T10:10:24Z",
+  "tries": 1,
+  "why": "核心结论依赖大量未在 Mathlib 中建立的通信工程与凸/非凸优化前置定义（多天线信道、IRS相位约束、KKT正则性及BCD收敛条件），且论文大量主要证据来自数值仿真，摘要也未给出可独立形式化的明确收敛速率或普适充分条件，因此不宜判为可忠实 Lean 化。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:55:44Z"
  },
  {
   "id": "2302.07194",
   "title": "Score Approximation, Estimation and Distribution Recovery of Diffusion Models on Low-Dimensional Data",
   "year": 2023,
   "field": "cs.LG",
-  "status": "pending",
+  "status": "rejected",
   "topic": "ai",
-  "abstract": "Diffusion models achieve state-of-the-art performance in various generation tasks. However, their theoretical foundations fall far behind. This paper studies score approximation, estimation, and distribution recovery of diffusion models, when data are supported on an unknown low-dimensional linear subspace. Our result provides sample complexity bounds for distribution estimation using diffusion models. We show that with a properly chosen neural network architecture, the score function can be both accurately approximated and efficiently estimated. Furthermore, the generated distribution based on the estimated score function captures the data geometric structures and converges to a close vicinity of the data distribution. The convergence rate depends on the subspace dimension, indicating that diffusion models can circumvent the curse of data ambient dimensionality.",
   "note": "请核对 v1 的 thm:score_approximation。保留数据子空间与光滑性等假设、网络类别和规模对 ε 的依赖。检查同一组网络参数在整个时间区间上的 L²(P_t) 误差界，勿混用后文训练或分布恢复定理。",
   "user": "lizaixi01",
   "issue": 10572,
-  "at": "2026-12-28T10:10:31Z"
+  "at": "2026-12-28T10:10:31Z",
+  "tries": 1,
+  "why": "需先建立扩散过程、时变边缘分布 P_t、条件分数 ∇log p_t、时间依赖神经网络函数类、L²(P_t) 积分逼近及相应 Bochner/概率空间理论；Mathlib 中缺失或过于零散，无法在 5–30 行内自包含写出该定理。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T00:55:44Z"
  },
  {
   "id": "1402.0599",
