@@ -111359,7 +111359,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 14s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A9818": {
@@ -111591,7 +111591,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A9827": {
@@ -114679,7 +114679,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 7s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A10056s2": {
@@ -115314,7 +115314,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 43s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -115556,7 +115556,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 18s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 34s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -126984,7 +126984,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A10246s1": {
@@ -862701,6 +862701,9 @@
      "key": "d4df3e5e01fd92427add707c48371ce0ab2ab3c8161f9b67353fa7fc12c96b19",
      "at": "2027-01-01T12:12:58Z"
     }
+   },
+   "ai_pair": {
+    "key": "9d46beeea5ef0f14324465e362766ff69e0f3d66e1c7f105d654510d513d67f2"
    }
   },
   "A10232.claim_4": {
@@ -863816,8 +863819,32 @@
    "label": "§1.5 Number above noise (PDF p. 11)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "ok",
+     "at": "2027-01-01T16:08:19Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-30T15:08:50Z",
+      "verdict": "ok",
+      "readback": "For every positive dimension p, vector β, positive R, σ and s, with 0 < s ≤ 1 and a permutation ordering the absolute coordinates nonincreasingly and satisfying |β_(k)| ≤ R·k^(-1/s), the number of coordinates with |β_i| > σ is at most (R/σ)^(1/s).",
+      "note": "The printed statement on PDF p. 11 is |{i : |β_i| > σ}| ≤ (R/σ)^(1/s). This translation likewise uses strict excedance over σ and a non-strict upper bound, while the additional 0 < p condition only records the intended positive dimension.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10232s26.claim_1",
@@ -863829,7 +863856,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2027-01-01T16:08:19Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_26"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -863851,7 +863885,8 @@
      "key": "3627ebd6479505dc5979e738ce287519ca0e5ff3940bd5d33086118ab8841c99",
      "at": "2026-12-30T15:12:15Z"
     }
-   }
+   },
+   "frozen_at": "2027-01-01T16:08:19Z"
   },
   "A10232.claim_27": {
    "id": "A10232.claim_27",
@@ -863887,6 +863922,9 @@
      "key": "71468df8c670e6a3a49f275ba14164802c9836a57c6381df22e205089eecc708",
      "at": "2027-01-01T13:22:12Z"
     }
+   },
+   "ai_pair": {
+    "key": "6cbb67658204a2d480fdf14efd9c63055dd167c972c86d6c35b11e8667464f52"
    }
   },
   "A10232.claim_28": {
@@ -863923,6 +863961,9 @@
      "key": "9e55547243b87da46d5cb62fdf89a1ec16c09e992998bb4ff9743a3f20df0263",
      "at": "2027-01-01T12:12:55Z"
     }
+   },
+   "ai_pair": {
+    "key": "aa30b4d1d3031b0ae9dc27d1f32b28fbd8b297c37233f7ff25b71d42efe8ba0a"
    }
   },
   "A10232.claim_29": {
@@ -864045,6 +864086,9 @@
      "key": "f3804fab04269cf538fd1d1d254d2bfd35d5055af6f42e00c3e552db94fcb2b0",
      "at": "2027-01-01T14:54:33Z"
     }
+   },
+   "ai_pair": {
+    "key": "add55b4b3601389e8564bf3e1ac90b02606c6b560b053a8e8adbd8c80f7f85c9"
    }
   },
   "A10232.claim_34": {
@@ -891439,8 +891483,32 @@
    "label": "Lemma 7.1",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10903,
+     "verdict": "ok",
+     "at": "2027-01-01T16:08:19Z",
+     "pair": {
+      "issue": 11287,
+      "at": "2026-12-30T13:54:32Z",
+      "verdict": "ok",
+      "readback": "There exist positive constants C₁ and C₂ such that for all n>0, n≤m, and k≤mn, whenever C₁ log n≤ε=k/√(mn), a uniformly random k-subset E satisfies the edge-sum bound with coefficient C₂ε/(n√α) for the product of the l1-norms and coefficient C₂√(αε) for the product of the l2-norms, with probability strictly greater than 1−1/n^5, for all real vectors x and y.",
+      "note": "The source sentence in Section 7 gives both constants only as existentially chosen numerical constants and requires the inequality for all x,y. The peer translation preserves both coefficients and the strict probability bound; allowing k=0 is harmless because only n=1 can satisfy C₁ log n≤0 and the empty sum and both coefficients vanish there.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10903s15.claim_1",
@@ -891463,7 +891531,8 @@
    "ai_equiv": {
     "tries": 1,
     "auto_key": "aedf67e0cad5365bc436e6a1ddb383ffafdebca91a6f3267c9eb3cc8b23b2562"
-   }
+   },
+   "frozen_at": "2027-01-01T16:08:19Z"
   },
   "A10903.claim_16": {
    "id": "A10903.claim_16",
@@ -891473,8 +891542,32 @@
    "label": "Remark 7.2",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10903,
+     "verdict": "ok",
+     "at": "2027-01-01T16:08:19Z",
+     "pair": {
+      "issue": 11289,
+      "at": "2026-12-30T13:52:22Z",
+      "verdict": "ok",
+      "readback": "Whenever two finite-dimensional row sets U,W,X and V,Z,Y arise from valid Grassmann geodesics, n≤m, and the row norms of U,V are bounded by μ₀r and those of X,Y by 4μ₀r, then X−U and Y−V have row norm squares bounded by 10μ₀r and W,Z have row norm squares bounded by (5π²/2)μ₀r.",
+      "note": "Remark 7.2 is represented with an explicit geodesic endpoint condition and tangent condition; the conclusions 10μ₀ and 5π²μ₀/2 match the printed constants. The representation permits nonnegative θ as in the printed SVD and the row-bound hypotheses occur in the same direction.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10903s16.claim_1",
@@ -891486,7 +891579,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10903,
+    "at": "2027-01-01T16:08:19Z",
+    "module": "Audit.A10903",
+    "name": "prove_claim_16"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -891497,7 +891597,8 @@
    "ai_equiv": {
     "tries": 1,
     "auto_key": "4e467f78f7a5cbd0caaa3dee6d64dd615ea5ab58c82bcf83c93add02f2679d07"
-   }
+   },
+   "frozen_at": "2027-01-01T16:08:19Z"
   },
   "A10903.claim_17": {
    "id": "A10903.claim_17",
@@ -891507,8 +891608,32 @@
    "label": "Remark 7.3",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10903,
+     "verdict": "ok",
+     "at": "2027-01-01T16:08:19Z",
+     "pair": {
+      "issue": 11293,
+      "at": "2026-12-30T13:54:50Z",
+      "verdict": "ok",
+      "readback": "There exist positive C₁ and C₂ such that for all n>0, n≤m and k≤mn with C₁ log n≤ε, with probability greater than 1−1/n^5 every pair of row-bounded matrices X,Y and every matrix S satisfies the energy bound C₂||S||²√α n ε T² + C₂||S||²α μ r n√ε T, where T is the sum of mean squared row norms.",
+      "note": "The source inequality in Remark 7.3 factors as (√α n ε T)(T+μr√α/√ε), and the peer translation expands this into exactly the two displayed terms with the same coefficients. The use of √ε rather than division by √ε also avoids a degenerate denominator when k=0.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10903s17.claim_1",
@@ -891531,7 +891656,8 @@
    "ai_equiv": {
     "tries": 1,
     "auto_key": "1c99afe56e80b71c5c6f08fb67a03a7d98f45e63f85c6a1191008f904f59ada8"
-   }
+   },
+   "frozen_at": "2027-01-01T16:08:19Z"
   },
   "A10903.claim_18": {
    "id": "A10903.claim_18",
@@ -891541,8 +891667,32 @@
    "label": "Remark 8.1",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10903,
+     "verdict": "problem",
+     "at": "2027-01-01T16:08:19Z",
+     "pair": {
+      "issue": 11290,
+      "at": "2026-12-30T13:55:21Z",
+      "verdict": "problem",
+      "readback": "For any m,n,r>0 and two geodesic data sets with orthonormal frames, row bounds μ₀ at the initial factors and 4μ₀ at the endpoints, the terminal derivative matrices W₁,Z₁ have every row squared norm bounded by (11/2)π²μ₀r, without restricting m and n by m≥n.",
+      "note": "Section 2 states: \"Notice that we can assume m≥n ... Throughout this paper, therefore, we will assume α≥1.\" Unlike the other translations and claim_18, this peer proposition quantifies over all positive m,n with no n≤m restriction, so its domain is strictly broader than the paper's standing convention, even though the local row-bound calculation is symmetric.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10903s18.claim_1",
@@ -891565,7 +891715,8 @@
    "ai_equiv": {
     "tries": 1,
     "auto_key": "54c527ca7f807b271b14e823495819e8cccb9aa0054afc0d1c79bfdbba75f919"
-   }
+   },
+   "notified": "2027-01-01T16:08:19Z"
   },
   "A10903.claim_19": {
    "id": "A10903.claim_19",
@@ -899545,7 +899696,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -899603,7 +899754,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -899632,7 +899783,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -900318,7 +900469,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -907731,18 +907882,18 @@
   "parts": {
    "lean_archive.json": "ab00d79aee16969eb3bbd0365583c4da1d9f12339a34a0d3e2b12fe3e0b96862",
    "lean_blobs/00.json": "f5f866ed0ffaab824bd4f7817a1103619d8ea9680032bf285ca5711d531829f7",
-   "lean_blobs/01.json": "028f157fb15e97a7002e9bd0fc74243ef5a11199368b53d27638cb0d0b0bd617",
+   "lean_blobs/01.json": "8c2e97f8757298faa28617ba4f707f98fa41b981d752a13527b73e582d5faade",
    "lean_blobs/02.json": "7f4685f04fcf367cd79daa3ae489cef32694d077fffaa50ba93547353bfe86e0",
    "lean_blobs/03.json": "ba2e2468f46e7c6b2986983b20847ddc00278771ecdfd63b53a8dd21e08fcb76",
-   "lean_blobs/04.json": "4b4e67ea1e92eaad8da49991187fbe54884b14b3ecc210c47674854e1a08ae96",
-   "lean_blobs/05.json": "53292a196b7ebccd63ed1e4fc5af03a9389026ab99ea2c5b2c4db76d83e71c22",
+   "lean_blobs/04.json": "74b3e336cca27b0e892c93f637620c77acedfdf4908422d65637c282e858244a",
+   "lean_blobs/05.json": "fce6ae350c35f83382c106e80e6d20db3fdcf713d84150dc1e6876bc17ea0752",
    "lean_blobs/06.json": "6ad331b02f89d670baf0f791b80e152912cebe7652bc39eded828303a0b08fdd",
-   "lean_blobs/07.json": "ecb7fdbe8994e2ffcdf5d0d52e377ef278bead735c393cfa2c9b12f1dc34fbfd",
-   "lean_blobs/08.json": "3a38bae5d2c3201fa83c4c5530b17b336c77f1e22ff891b4c1fd7e74600a2349",
+   "lean_blobs/07.json": "7cf95d8ca6e8c831bc1795ca5eb2c65c6b25cbee610fc96fb274351956a10846",
+   "lean_blobs/08.json": "14ac34b0156099cd6d197c56eedfabd0b5f7d91b8214861f5347b39f4accba58",
    "lean_blobs/09.json": "91a1d544969776ab2a475457465954ae8e81ae864337039f9ce81ac145a0ef62",
    "lean_blobs/0a.json": "d1741605842ff35cb44ab28bbfa5b98eda6ab8db6a04866ba3c0e9d12f31c866",
-   "lean_blobs/0b.json": "a7ba1f6767856ef34387eaae01edf34a804fe42e377a80452f089ddf7d47ea46",
-   "lean_blobs/0c.json": "6d0867a6cabdf127bab2c2b889c19216b6ddfa6ec242f1e17fa75ee938227d51",
+   "lean_blobs/0b.json": "a005c7a8eaa7e57d61106f05bb84f640f517f7c836d60979ed8007d0db012ed5",
+   "lean_blobs/0c.json": "c4a53c8f79ccaafcbaf1429249eff626a1f1f71a9d9518a70f8778c5f76919ed",
    "lean_blobs/0d.json": "259826a27f28aae2cb5a96bdd39e87c99894fd8f9664d007a2faef96b3fd0731",
    "lean_blobs/0e.json": "afe5b48d6b1d22ad27f3bbeec8d0f05874fc5ca675ecce6fc8b805d3e06f49c7",
    "lean_blobs/0f.json": "8ded0ca9cc08dc1a4952381d4cc9eaa927bbc199fef90e530a1ae206301eb06d"
