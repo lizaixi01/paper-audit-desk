@@ -51528,6 +51528,47 @@
   "A10219.claim_69": {
    "original": "A consequence of \\eqref{eq:PTeabF} is the estimate:\n\\begin{align}\n  \\nonumber \\sum_{a'b'} |\\<\\PT(\\eabp), \\eab\\>|^2 & = \\sum_{a'b'}\n  |\\<\\PT(\\eab), \\eabp\\>|^2 \\\\\n  \\label{eq:useful2}\n  & = \\|\\PT(\\eab)\\|_F^2 \\le 2\\mu_0 r/\\min(n_1,n_2),\n\\end{align}",
    "plain": "固定目标坐标，对全部源坐标求和。平方和包括对角项，分母取较小边。利用投影自伴，交换目标和源后为 Frobenius 能量。等于单位坐标投影的能量且满足统一上界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "The source states on PDF p. 23: “A consequence of (6.2) is the estimate ... = ||P_T(e_a e_b^*)||_F² ≤ 2 μ₀ r/min(n₁,n₂).” The Lean total is the left-hand sum because pairing P_T(e_{ab}) with the matrix unit e_{ij} extracts its (i,j)-entry, and `energy` is the squared Frobenius norm. Its row-energy assumptions are exactly the coherence bound μ(U), μ(V) ≤ u under orthonormal columns, and all denominators are positive.",
+     "readback": "For every m, n and positive rank r with r ≤ m and r ≤ n, every pair U ∈ ℝ^{m×r} and V ∈ ℝ^{n×r} with orthonormal columns, every positive u such that each squared row norm of U is at most u·r/m and each squared row norm of V is at most u·r/n, and every i,j, the sum over all matrix units e_{ab} of the squared (i,j)-entry of P_T(e_{ab}) equals the squared Frobenius norm of P_T(e_{ij}) and is at most 2·u·r/min(m,n).",
+     "at": "2027-01-01T19:32:02Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:17:17Z",
+      "verdict": "ok",
+      "readback": "For all positive n1, n2 and rank r with r ≤ n1,n2, all orthonormal families u and v in ℝ^{n1} and ℝ^{n2}, and every positive μ0 dominating both associated matrix coherences, for every a,b the sum of squared inner products of P_T(e_{a'b'}) with e_{ab} equals the sum of squared inner products of P_T(e_{ab}) with e_{a'b'}, this common sum equals the squared Frobenius norm of P_T(e_{ab}), and that squared norm is at most 2·μ0·r/min(n1,n2).",
+      "note": "This translation reproduces the full equality chain printed on PDF p. 23: “∑_{a'b'} |<P_T(e_{a'b'}), e_{ab}>|² = ∑_{a'b'} |<P_T(e_{ab}), e_{a'b'}>|² = ||P_T(e_{ab})||_F² ≤ 2μ₀r/min(n₁,n₂).” The Gram matrices are the projections UU* and VV*, and their coherence definition agrees with Definition 1.2. Positivity of n1, n2 and r avoids empty suprema and division by zero.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T19:32:02Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_69",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

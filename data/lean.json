@@ -111601,7 +111601,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
    }
   },
   "A9827": {
@@ -114689,7 +114689,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+    "error": "没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
    }
   },
   "A10056s2": {
@@ -115564,7 +115564,8 @@
    "package": true,
    "review_first": true,
    "ai_review": {
-    "tries": 0
+    "tries": 0,
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -126992,7 +126993,8 @@
    "package": true,
    "review_first": true,
    "ai_review": {
-    "tries": 0
+    "tries": 0,
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -861365,8 +861367,32 @@
    "label": "§1.3 Multiclass linear constraints (PDF p. 8)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "problem",
+     "at": "2027-01-01T19:32:02Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-31T12:02:25Z",
+      "verdict": "problem",
+      "readback": "For every finite multiclass problem with ±1 or unobserved labels and any low-rank feasible W, the sets of least-rank solutions of the exact observed-equality formulation and of the existential observed-value formulation coincide, and there exists a least-rank solution whose rank is at most rank W.",
+      "note": "The printed passage only says the multiclass problem can be cast as (1.13)/(eq. rank-min-prob-general) with observations f_i* W e_j; it does not assert the two least-rank feasible-solution characterisations are equivalent or that a least-rank solution exists. The Lean also permits unobserved entries only as none and models ‘low-rank’ as rank W < K rather than the paper’s ‘significantly smaller than K’, so it states additional and stronger facts not present in this passage.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10219s44.claim_1",
@@ -861392,9 +861418,7 @@
    "ai_equiv": {
     "tries": 1
    },
-   "ai_pair": {
-    "key": "fcc1632daf57699e5df1f206e84195da040b87e4db54ee5dc185b9d29233afc8"
-   }
+   "notified": "2027-01-01T19:32:02Z"
   },
   "A10219.claim_45": {
    "id": "A10219.claim_45",
@@ -862562,8 +862586,32 @@
    "label": "§6 (6.3) Sum of squares of tangent coefficients (PDF p. 23)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "at": "2027-01-01T19:32:02Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:17:17Z",
+      "verdict": "ok",
+      "readback": "For all positive n1, n2 and rank r with r ≤ n1,n2, all orthonormal families u and v in ℝ^{n1} and ℝ^{n2}, and every positive μ0 dominating both associated matrix coherences, for every a,b the sum of squared inner products of P_T(e_{a'b'}) with e_{ab} equals the sum of squared inner products of P_T(e_{ab}) with e_{a'b'}, this common sum equals the squared Frobenius norm of P_T(e_{ab}), and that squared norm is at most 2·μ0·r/min(n1,n2).",
+      "note": "This translation reproduces the full equality chain printed on PDF p. 23: “∑_{a'b'} |<P_T(e_{a'b'}), e_{ab}>|² = ∑_{a'b'} |<P_T(e_{ab}), e_{a'b'}>|² = ||P_T(e_{ab})||_F² ≤ 2μ₀r/min(n₁,n₂).” The Gram matrices are the projections UU* and VV*, and their coherence definition agrees with Definition 1.2. Positivity of n1, n2 and r avoids empty suprema and division by zero.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10219s69.claim_1",
@@ -862575,7 +862623,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T19:32:02Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_69"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -862588,7 +862643,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "frozen_at": "2027-01-01T19:32:02Z"
   },
   "A10219.claim_70": {
    "id": "A10219.claim_70",
@@ -866795,6 +866851,9 @@
      "key": "2b48594fbdc120316d103de0234e242668eaad7cc93dd5ee34c6eba437f9ca3b",
      "at": "2027-01-01T17:31:57Z"
     }
+   },
+   "ai_pair": {
+    "key": "d394f4b6f17278e94ae6715f77c82185e38cec4adce2af50ca0f90a5786e303e"
    }
   },
   "A10234.claim_41": {
@@ -882640,7 +882699,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -908753,17 +908812,17 @@
    "lean_blobs/00.json": "988a5de7fd2bbec39b10d536d4f529fe32d3e0fcc1f39add800d799226ee6ddc",
    "lean_blobs/01.json": "7cea4b6619c6e0c002760ceca42863d8ab01d15dbb26216a80e5cf78519b8e5c",
    "lean_blobs/02.json": "a76da1e1d6b4f80a6906d3d13990ef1cac4cf335763da524f6a16c7ef4abaf71",
-   "lean_blobs/03.json": "0173e44ced02df56aa7ff6957cbdeb2772ed4794c676aef1b07696107d842233",
+   "lean_blobs/03.json": "5ba32dc650dd8e0f84512c9f079753e0728c1d77d27fd178809698782bcd56d3",
    "lean_blobs/04.json": "c65eebc43062334ecd0f30466395994ffd53e19a2921e8b7b747f31c63bf844a",
    "lean_blobs/05.json": "bee9f4b1298323de92d2c422b7f5d97416d92ab1e9ceed8406138c1b53489300",
    "lean_blobs/06.json": "ee29ce65dee20ade9c88fcd899595921cff6c431fd29f2269338ff08d86ebe91",
    "lean_blobs/07.json": "dc8656931127db5bdb31392cce6919a0141471bc16fe8a46477cd74df4b36f6e",
    "lean_blobs/08.json": "fc03c1fac5fb9b71feec954eb6ed58615cf1d36f07273921fffec5af768e5451",
    "lean_blobs/09.json": "0865c489a95fc558b2392f85c0a5d754e9beccb739b191c031a2243781661e0c",
-   "lean_blobs/0a.json": "64c79898ae9d0d914409c588a18381099e702957bab57d1054618e2981e9c6cf",
+   "lean_blobs/0a.json": "53416d79989e450dd9a472e9a8e02ad4714d0a7e67ef1c582cacc324f2efb0f6",
    "lean_blobs/0b.json": "5cb8d16afe2199497a799638d29c8af38734c9f9a7e0f68a77ac09628e53301c",
    "lean_blobs/0c.json": "8d156d7d1ba567ad92791c3fc5a308650cdb5929c9125de92b6efa2558109d17",
-   "lean_blobs/0d.json": "f54f1477a53b1dd7230ff4f3cc99cd42391c323ae24da20519db6f84dae69960",
+   "lean_blobs/0d.json": "3547bc2b55656e433c3f341a14f179ca57be82c78510a681f5d5857ef746bb8c",
    "lean_blobs/0e.json": "d569063ccf7d688f1d78dd498a38f410da52b6564e023236bbd736126d9022bd",
    "lean_blobs/0f.json": "1aae4f325bee84f61d19ead1b80b031dc9966be57ac7e35f3c8c45288c7f7d98"
   }

@@ -51469,6 +51469,33 @@
   "A10219.claim_44": {
    "original": "In the abstract formulation of this problem for linear classifiers,\nwe have $K$ classes to distinguish and are given training examples\n$\\vct{f}_1, \\ldots, \\vct{f}_n$.  For each example, we are given\npartial labeling information about which classes it belongs or does\nnot belong to. That is, for each example $\\vct{f}_j$ and class $k$,\nwe may either be told that $\\vct{f}_j$ belongs to class $k$, be told\n$\\vct{f}_j$ does not belong to class $k$, or provided no information\nabout the membership of $\\vct{f}_j$ to class $k$.  For each class $1\n\\le k \\le K$, we would like to produce a linear function $\\vct{w}_k$\nsuch that $\\vct{w}_k^* \\vct{f}_i\n> 0$ if $\\vct{f}_i$ belongs to class $k$ and $\\vct{w}_k^* \\vct{f}_i\n< 0$ otherwise.  Formally, we can search for the vector $\\vct{w}_k$\nthat satisfies the equality constraints $\\vct{w}_k^* \\vct{f}_i =\ny_{ik}$ where $y_{ik}=1$ if we are told that $\\vct{f}_i$ belongs to\nclass $k$, $y_{ik}=-1$ if we are told that $\\vct{f}_i$ does not\nbelong to class $k$, and $y_{ik}$ unconstrained if we are not\nprovided information. A common hypothesis in the multitask setting\nis that the $\\vct{w}_k$ corresponding to each of the classes\ntogether span a very low dimensional subspace with dimension\nsignificantly smaller than $K$~\\cite{Abernethy06, Argyriou07,\nAmit07}.  That is, the basic assumption is that\n\\[\n    \\mtx{W} = [\\vct{w}_1, \\ldots, \\vct{w}_K]\n\\]\nis low-rank. Hence, the multiclass learning problem can be cast as\n\\eqref{eq:rank-min-prob-general} with observations of the form\n$\\vct{f}_i^* \\mtx{W} \\vct{e}_j$.",
    "plain": "任意训练数据、权重和观测位置上的二元标签。每个观测标签为 ±1。双重和的标准基指示子选出第 j 个任务。线性分类约束和双线性测量逐一等价。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "problem",
+     "note": "第二版与原文有出入，需复查两版。The printed passage only says the multiclass problem can be cast as (1.13)/(eq. rank-min-prob-general) with observations f_i* W e_j; it does not assert the two least-rank feasible-solution characterisations are equivalent or that a least-rank solution exists. The Lean also permits unobserved entries only as none and models ‘low-rank’ as rank W < K rather than the paper’s ‘significantly smaller than K’, so it states additional and stronger facts not present in this passage.",
+     "readback": "For every finite feature set indexed by n and every collection of K coefficient vectors W, and for every set S of observed (i,j) pairs whose labels are ±1, the equality constraints ∑ₐ W(a,j) f(i,a)=y(i,j) on S are equivalent to the matrix-product coordinate equations ∑ₐ∑_b f(i,a)W(a,b)δ_{bj}=y(i,j) on S.",
+     "at": "2027-01-01T19:32:02Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-31T12:02:25Z",
+      "verdict": "problem",
+      "readback": "For every finite multiclass problem with ±1 or unobserved labels and any low-rank feasible W, the sets of least-rank solutions of the exact observed-equality formulation and of the existential observed-value formulation coincide, and there exists a least-rank solution whose rank is at most rank W.",
+      "note": "The printed passage only says the multiclass problem can be cast as (1.13)/(eq. rank-min-prob-general) with observations f_i* W e_j; it does not assert the two least-rank feasible-solution characterisations are equivalent or that a least-rank solution exists. The Lean also permits unobserved entries only as none and models ‘low-rank’ as rank W < K rather than the paper’s ‘significantly smaller than K’, so it states additional and stronger facts not present in this passage.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51492,42 +51519,6 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
-   },
-   "ai_pair": {
-    "key": "fcc1632daf57699e5df1f206e84195da040b87e4db54ee5dc185b9d29233afc8",
-    "held": {
-     "verdict": "problem",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
-     "pair": {
-      "issue": 10219,
-      "at": "2026-12-31T12:02:25Z",
-      "verdict": "problem",
-      "readback": "For every finite multiclass problem with ±1 or unobserved labels and any low-rank feasible W, the sets of least-rank solutions of the exact observed-equality formulation and of the existential observed-value formulation coincide, and there exists a least-rank solution whose rank is at most rank W.",
-      "note": "The printed passage only says the multiclass problem can be cast as (1.13)/(eq. rank-min-prob-general) with observations f_i* W e_j; it does not assert the two least-rank feasible-solution characterisations are equivalent or that a least-rank solution exists. The Lean also permits unobserved entries only as none and models ‘low-rank’ as rank W < K rather than the paper’s ‘significantly smaller than K’, so it states additional and stronger facts not present in this passage.",
-      "checklist": {
-       "quantifiers": false,
-       "bounds": true,
-       "hypotheses": false,
-       "conventions": false,
-       "definitions": false,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": false
-      }
-     },
-     "readback": "For every finite feature set indexed by n and every collection of K coefficient vectors W, and for every set S of observed (i,j) pairs whose labels are ±1, the equality constraints ∑ₐ W(a,j) f(i,a)=y(i,j) on S are equivalent to the matrix-product coordinate equations ∑ₐ∑_b f(i,a)W(a,b)δ_{bj}=y(i,j) on S.",
-     "note": "第二版与原文有出入，需复查两版。The printed passage only says the multiclass problem can be cast as (1.13)/(eq. rank-min-prob-general) with observations f_i* W e_j; it does not assert the two least-rank feasible-solution characterisations are equivalent or that a least-rank solution exists. The Lean also permits unobserved entries only as none and models ‘low-rank’ as rank W < K rather than the paper’s ‘significantly smaller than K’, so it states additional and stronger facts not present in this passage.",
-     "pair_key": "fcc1632daf57699e5df1f206e84195da040b87e4db54ee5dc185b9d29233afc8"
-    }
    }
   },
   "A10219.claim_55": {
