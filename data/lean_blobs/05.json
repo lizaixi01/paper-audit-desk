@@ -51619,6 +51619,47 @@
   "A10236.claim_36": {
    "original": "iterations. In particular, the backward stepwise deletion regression which deletes one variable each time in ITRRS until the number of remaining variables drops to below sample size might not work in general as it requires $p-d$ iterations. When $p$ is of exponential",
    "plain": "任意首集是全部 p 个指标且每轮删一列的序列。p>n>d，终止时刻 k。将各轮基数相差一及终值写成离散递推。达到 d 时恰好做了 p−d 轮。未声称每次删除必丢失真变量。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "ok",
+     "note": "The paper states that backward stepwise deletion “deletes one variable each time … until the number of remaining variables drops to below sample size” and “requires p-d iterations.” The Lean claim captures exactly the cardinality telescope from p to d; because d<n<p, p-d is ordinary nontruncated natural subtraction.",
+     "readback": "If a sequence of subsets of a p-element index set starts with the full set, ends with cardinality d, and reduces cardinality by exactly one at each of k steps, with d<n<p, then k=p-d.",
+     "at": "2027-01-01T19:13:19Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-28T17:20:30Z",
+      "verdict": "ok",
+      "readback": "For positive n, p, k and δ∈(0,1) with n<p, if d=floor(δ^k p) satisfies d<n and floor(δ^{k-1}p)≥n, then exactly p-d unit deletions are necessary and sufficient to take a natural-number size from p down to d.",
+      "note": "The source's ITRRS stops at d=[δ^k p]<n with [δ^{k-1}p]≥n and says deletion one variable at a time requires p-d iterations. The Lean claim states both the floor-defined stopping condition and the minimality of p-d one-step decrements. The case d=0 is harmless because iterated natural subtraction then first reaches zero after p steps.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2027-01-01T19:13:19Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_36",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -52872,6 +52913,42 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "e68feea2477c9a03139bc191d7a7788209916ec36d565725c4757dfa466f1949",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 11355,
+      "at": "2026-12-31T04:33:49Z",
+      "verdict": "ok",
+      "readback": "For every pair of vertex types V,W, every d>1, every symmetric loopless finitely-neighbored degree-≤d relation on each type, every surjective neighbor-set bijection π, every upper-half-plane z, and every pair of matrices G and T whose rows are square-summable and satisfy the paper's two resolvent equations, if π(x)=i and every fiber series of the x-th row of T is summable, then for every j that fiber series sums to G_{i j}.",
+      "note": "The paper's displayed covering identity is immediately qualified by “if the right-hand side is summable”, and Appendix B, Lemma B.1 states the same identity for all i,j. The Lean translation records the resolvent row equations directly and makes the required summability an explicit hypothesis before taking the tsum. Allowing d>1 is harmless because the only excluded algebraic singularity is d-1=0.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every natural number d at least 3, every pair of (possibly infinite) simple graphs G and H whose vertex degrees are bounded by d, every surjective local-bijection covering π from H to G, every complex number z in the open upper half-plane, all vertices i,j of G and every vertex x of H with π(x)=i, the family of resolvent entries G̃_{x y} indexed by all y in the fiber π^{-1}(j) has an unordered sum in ℂ, and that sum equals G_{i j}.",
+     "note": "Appendix B states: “Given a covering π: G̃ → G of graphs ... for all vertices i,j in G, the Green's functions obey G_{ij} = ∑_{y:π(y)=j} G̃_{xy}.” The Lean statement preserves the simple-graph, degree-at-most-d, covering, upper-half-plane and arbitrary-lift hypotheses, and HasSum expresses the asserted infinite-sum equality. The bound d ≥ 3 also avoids the zero normalization at d=1 and agrees with the paper's standing d ≥ 3 convention.",
+     "pair_key": "e68feea2477c9a03139bc191d7a7788209916ec36d565725c4757dfa466f1949"
+    }
    }
   },
   "A2924s19.claim_1": {

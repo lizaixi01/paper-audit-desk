@@ -51594,11 +51594,74 @@
     "errors": [
      "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
     ]
+   },
+   "ai_pair": {
+    "key": "186fc57de5949cba56ca51f5fe9f01d2818df63d2bafcec4e6090d85c344f416",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10219,
+      "at": "2027-01-01T17:32:30Z",
+      "verdict": "ok",
+      "readback": "For every pair of positive or possibly degenerate finite dimensions, every M and X and every observed set Ω, if X and M have equal sampled entries and there exists a dual function on Ω whose sampling adjoint is a nuclear-norm subgradient of X, then X is feasible and minimizes the nuclear norm among all matrices agreeing with M on Ω.",
+      "note": "The same sentence in Section 3 establishes the stated sufficient condition. `samplingAdjoint` produces a matrix supported on Ω, `IsSubgradient` is the printed inequality in (3.2), and `IsSolution` states feasibility together with minimality of the nuclear norm.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every finite real matrix size and observed-entry set S, if X and M agree on S, W is supported inside S, and W satisfies the subgradient inequality for the nuclear norm at X against every matrix Y, then X has nuclear norm at most that of every matrix agreeing with M on S.",
+     "note": "Section 3, just before the subgradient formula, says: 'Standard convex optimization theory asserts that X is solution to (1.5) if there exists a dual vector (or Lagrange multiplier) such that RΩ*λ is a subgradient of the nuclear norm at the point X'. Support inside S is exactly the condition that the multiplier comes from the sampling adjoint, and the Lean conclusion is global nuclear-norm minimization over the feasible affine set.",
+     "pair_key": "186fc57de5949cba56ca51f5fe9f01d2818df63d2bafcec4e6090d85c344f416"
+    }
    }
   },
   "A10219.claim_62": {
    "original": "\\label{sec:bernoulli}\n\n\nInstead of showing that the theorem holds when $\\Omega$ is a set of\nsize $m$ sampled uniformly at random, we prove the theorem for a\nsubset $\\Omega'$ sampled according to the {\\em Bernoulli model}. Here\nand below, $\\{\\delta_{ij}\\}_{1\\le i \\le n_1, 1\\le j \\le n_2}$ is a\nsequence of independent identically distributed $0/1$ Bernoulli random\nvariables with\n\\begin{equation}\n\\label{eq:delta}\n\\P(\\delta_{ij} = 1) = p \\equiv \\frac{m}{n_1n_2},\n\\end{equation}\nand define\n\\begin{equation}\n\\label{eq:Omega}\n  \\Omega' = \\{ (i,j) : \\delta_{ij} = 1\\}.\n\\end{equation}\nNote that $\\E |\\Omega'| = m$, so that the average cardinality of\n$\\Omega'$ is that of $\\Omega$.  Then following the same reasoning as\nthe argument developed in Section II.C of~\\cite{CRT06} shows that\nthe probability of `failure' under the uniform model is bounded by 2\ntimes the probability of failure under the Bernoulli model; the\nfailure event is the event on which the solution to \\eqref{eq:sdp}\nis not exact.  Hence, we can restrict our attention to the Bernoulli\nmodel and from now on, we will assume that $\\Omega$ is given by\n\\eqref{eq:Omega}.  This is advantageous because the Bernoulli model\nadmits a simpler analysis than uniform sampling thanks to the\nindependence between the $\\delta_{ij}$'s.",
    "plain": "任意真矩阵及固定大小 m 和同均值的 Bernoulli 样本。0≤m≤ab，两个失败概率之比按不等式书写。asEdges 把逐行子集转为掩码，失败指不能唯一精确核范数恢复。均匀失败概率至多独立采样失败概率的两倍。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "Section 4.1 states: 'the probability of failure under the uniform model is bounded by 2 times the probability of failure under the Bernoulli model'. The Lean numerator counts exact-cardinality subsets and the denominator is their binomial count; `gridPr` gives the independent entrywise Bernoulli distribution with p=m/(ab).",
+     "readback": "For every positive matrix dimensions a,b, every integer m with 0 ≤ m ≤ ab, and every matrix M, the probability that M is not the unique nuclear-norm minimizer when an exact m-element subset is sampled uniformly is at most twice the probability of the same failure event when every entry is included independently with probability m/(ab).",
+     "at": "2027-01-01T19:13:19Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T16:25:43Z",
+      "verdict": "ok",
+      "readback": "For all positive n1,n2, all m ≤ n1 n2, and every n1-by-n2 real matrix M, the uniform probability over all m-element observation sets that M is not the unique nuclear-norm minimizer is at most twice the corresponding Bernoulli failure probability with entry probability m/(n1 n2).",
+      "note": "The printed sentence in Section 4.1 again says the uniform failure probability is bounded by twice the Bernoulli failure probability. `ExactRecovery` expresses that M is the unique minimizer, and the two Lean sums use respectively the normalized exact-cardinality count and the independent Bernoulli weight p^k(1-p)^(N-k).",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [
