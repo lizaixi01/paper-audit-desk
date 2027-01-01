@@ -50795,6 +50795,33 @@
   "A10219.claim_42": {
    "original": "\\item The second example is more general and, in a nutshell, simply\n  requires that the components of the singular vectors of $\\mtx{M}$\n  are small.  Assume that the $\\vct{u}_j$ and $\\vct{v}_j$'s obey\n\\begin{equation}\n  \\label{eq:muB}\n  \\max_{ij} |\\<\\vct{e}_i, \\vct{u}_j\\>|^2 \\le \\mu_B/n, \\quad  \\max_{ij} |\\<\\vct{e}_i, \\vct{v}_j\\>|^2\n  \\le \\mu_B/n,\n\\end{equation}\nfor some value of $\\mu_B=O(1)$. Then the maximum coherence is at\nmost $\\mu_B$ since $\\mu(U) \\le \\mu_B$ and $\\mu(V) \\le \\mu_B$.",
    "plain": "方阵两组每个元素平方≤μB/n 的正交列。0<r≤n，A0 取 μB。boundedEntries 逐元，aZero 对各行求和。两边相干度同时有上界 μB。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "problem",
+     "note": "第二版与原文有出入，需复查两版。Printed equation (1.12) is ‘max_{ij} |⟨e_i,u_j⟩|² ≤ μ_B/n’ and the same with n, in the section where n is the common square dimension. This translation divides by max(n1,n2) even for a rectangular n2<n1, although for u supported on n1 coordinates the paper’s scaled expression would use the corresponding ambient dimension, not the larger one for both. It therefore changes the bound when n1≠n2.",
+     "readback": "For positive r≤n and orthonormal-column U,V, if every entry squared of both U and V is at most b/n for some b>0, then the row-coherence bounds for both matrices hold with parameter b: every squared row norm is at most b·r/n.",
+     "at": "2027-01-01T06:14:49Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:53:15Z",
+      "verdict": "problem",
+      "readback": "For positive n1,n2,r and orthonormal families u,v, if every component squared is at most μ_B divided by the larger of n1,n2, then both coherences are at most μ_B.",
+      "note": "Printed equation (1.12) is ‘max_{ij} |⟨e_i,u_j⟩|² ≤ μ_B/n’ and the same with n, in the section where n is the common square dimension. This translation divides by max(n1,n2) even for a rectangular n2<n1, although for u supported on n1 coordinates the paper’s scaled expression would use the corresponding ambient dimension, not the larger one for both. It therefore changes the bound when n1≠n2.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": false,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

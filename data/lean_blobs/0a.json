@@ -50953,6 +50953,33 @@
   "A10219.claim_4": {
    "original": "\\begin{lemma}\n  \\label{teo:gaussian} Set $\\bar r = \\max(r,\\log n)$. Then there exist\n  constants $C$ and $c$ such that the random orthogonal model\n  obeys:\\footnote{When $r \\ge C' (\\log n)^3$ for some positive constant\n    $C'$, a better estimate is possible, namely, $\\|\\mtx{\\sum_{1 \\le k\n        \\le r} \\vct{u}_k \\vct{v}_k^*}\\|_\\infty \\le C\\, \\sqrt{r\\log\n      n}/n$.}\n  \\begin{enumerate}\n  \\item $\\max_i \\|\\mtx{P}_U \\vct{e}_i\\|^2 \\le C \\, \\bar r/n$,\n  \\item $\\|\\sum_{1 \\le k \\le r} \\vct{u}_k \\vct{v}_k^*\\|_\\infty \\le C\n    \\, \\log n \\, \\sqrt{\\bar r}/n$.\n\\end{enumerate}\n  with probability $1- c n^{-3} \\log n$.\n\\end{lemma}",
    "plain": "对任意有 Haar 边际的左右正交标架联合分布。r̄=max(r,log n)，失败项 c n⁻³ log n，另含 r≥A log³ n 的脚注。orthBounds 用行平方和及 UVᵀ 各坐标，firstCols 保留前 r 列。第一条投影界和第二条最大元界同时成立，脚注另列。diagCoupled 构造 U=V 的合法耦合，任意大维度时第二条恒失败，不增添独立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "problem",
+     "note": "Lemma 2.2 says both displayed bounds hold ‘with probability 1 − c n⁻³ log n’; its footnote says a better bound namely C√(r log n)/n is possible only when r ≥ C′(log n)³. The Lean puts a condition on r for the sharper bound but states its probability separately as another conjunction after the same existential constants, which is acceptable, yet it also requires the arbitrary pair measure to have both marginals exactly uniform via a coupling; this is stronger packaging of the random orthogonal model than the printed lemma, which directly concerns the model. The key printed probability is preserved, so the principal mismatch is the added exact-coupling hypothesis.",
+     "readback": "There exist positive constants C, c, A, B such that for every positive-rank r ≤ n and every probability measure on pairs of orthogonal n×n matrices whose two marginals are Haar-uniform, with probability at least 1 − c (log n)/n³ both bounds hold: every squared row norm of each first-r-column block is at most C max(r,log n)/n, and every entry of the product of the two blocks is at most C log n·√max(r,log n)/n; additionally, when A(log n)³ ≤ r, the sharper cross-product bound B√(r log n)/n holds with the same probability.",
+     "at": "2027-01-01T06:14:49Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T16:25:43Z",
+      "verdict": "problem",
+      "readback": "There exist positive C and c such that for every 1 ≤ n and r ≤ n, and every measure on pairs of n×r matrices whose marginals are uniform Stiefel measures, with probability at least 1 − c log n/n³ every squared row norm of each component is at most C max(r,log n)/n, and every entry of U Vᵀ has absolute value at most C log n·√max(r,log n)/n.",
+      "note": "The printed Lemma 2.2 also contains the footnote: ‘When r ≥ C′ (log n)³ ... a better estimate is possible, namely, ‖∑u_k v_k*‖∞ ≤ C√(r log n)/n.’ This translation omits the sharper r-dependent clause entirely, and its IsRandomOrthogonalPair permits arbitrary dependence between marginals whereas the paper says the two families ‘may or may not be independent’, so that much is compatible. The omission of the second asserted estimate is a missing part of the lemma.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -51071,6 +51098,42 @@
     "lsp_stuck": {
      "key": "ab209f7742e9a7ca9ea435c7b89e0d0102222c354350468d217205405d37455c",
      "at": "2027-01-01T05:13:32Z"
+    }
+   },
+   "ai_pair": {
+    "key": "525bfd806d2333a7ede08db8d398872af6624de90e53e446489290146c035cff",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:17:15Z",
+      "verdict": "ok",
+      "readback": "For every positive n and r and every r-dimensional real subspace U of ℝⁿ, its coherence lies between 1 and n/r; if U is spanned by vectors all of whose entries have magnitude 1/√n, its coherence is 1; and if U contains a standard basis vector, its coherence is n/r.",
+      "note": "This directly follows the printed sentence: ‘the smallest μ(U) can be is 1 ... if U is spanned by vectors whose entries all have magnitude 1/√n’ and ‘The largest possible value ... n/r which would correspond to any subspace that contains a standard basis element.’ The Lean formulation uses subspaces rather than a matrix representative, which is faithful to the paper’s definition.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every positive r ≤ n and every n×r orthonormal-column matrix U, the coherence (n/r) times the supremum of the squared row norms of U lies between 1 and n/r; if every entry of U has absolute value 1/√n then the coherence is 1; and if the last column of U is a standard basis vector, then the coherence is n/r.",
+     "note": "The paper says: ‘the smallest μ(U) can be is 1, achieved ... if U is spanned by vectors whose entries all have magnitude 1/√n’ and ‘The largest possible value ... n/r ... any subspace that contains a standard basis element.’ The Lean statement preserves both endpoint assertions and the inequality 1 ≤ coherence U ≤ n/r; its standard-basis condition for the last column implies containment of that basis vector.",
+     "pair_key": "525bfd806d2333a7ede08db8d398872af6624de90e53e446489290146c035cff"
     }
    }
   },

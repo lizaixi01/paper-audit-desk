@@ -52227,6 +52227,47 @@
   "A10219.claim_40": {
    "original": "To state our main result, we introduce two assumptions about an\n$n_1\\times n_2$ matrix $\\mtx{M}$ whose SVD is given by $\\mtx{M} =\n\\sum_{1 \\le k \\le r} \\sigma_k \\vct{u}_k \\vct{v}_k^*$ and with column\nand row spaces denoted by $U$ and $V$ respectively.\n\\begin{description}\n\\item[{A0}] The coherences obey $\\max(\\mu(U), \\mu(V)) \\le \\mu_0$ for\n  some positive $\\mu_0$.\n\\item[{A1}] The $n_1 \\times n_2$ matrix $\\sum_{1 \\le k \\le r}\n  \\vct{u}_k \\vct{v}_k^*$ has a maximum entry bounded by $\\mu_1\n  \\sqrt{r/(n_1 n_2)}$ in absolute value for some positive $\\mu_1$.\n\\end{description}\nThe $\\mu$'s above may depend on $r$ and $n_1, n_2$. Moreover, note\nthat {\\bf A1} always holds with $\\mu_1 = \\mu_0 \\, \\sqrt{r}$ since\nthe $(i,j)$th entry of the matrix $\\sum_{1\\le k \\le r} \\vct{u}_k\n\\vct{v}_k^*$ is given by $\\sum_{1\\le k \\le r} u_{ik} v_{jk}$ and by\nthe Cauchy-Schwarz inequality,\n\\[\n\\left|\\sum_{1\\le k \\le r} u_{ik} v_{jk}\\right| \\le \\sqrt{\\sum_{1\\le k\n    \\le r} |u_{ik}|^2}\\, \\sqrt{\\sum_{1\\le k \\le r} |v_{jk}|^2} \\le\n\\frac{\\mu_0 r}{\\sqrt{n_1 n_2}}.\n\\]",
    "plain": "任意矩形 A0 正交标架。μ₁ 取 μ₀√r，矩形归一化为 √(r/(mn))。aZero 和 aOne 用行能量及逐坐标绝对值。由 A0 的 Cauchy 界得到 A1。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "The paper states: ‘note that A1 always holds with μ1 = μ0√r’ and proves it using the Cauchy–Schwarz bound μ0 r/√(n1 n2). The Lean hypothesis aZero U V u is precisely max coherence bounding rows by u r/dimension, and its conclusion aOne U V (u√r) is the stated bound.",
+     "readback": "For every m,n,r with 0<r≤m,n, every pair of orthonormal-column matrices U and V, and every μ0>0, if A0 holds with coherence bound u then A1 holds with bound u√r for the matrix UVᵀ.",
+     "at": "2027-01-01T06:14:49Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:17:15Z",
+      "verdict": "ok",
+      "readback": "For positive n1,n2,r, positive singular values σ, and orthonormal left and right families u,v whose induced rank-r matrix is M, if A0 holds with μ0>0 then A1 holds with parameter μ0√r.",
+      "note": "The printed text explicitly says ‘A1 always holds with μ1 = μ0√r’. The extra presence of positive singular values and M = U diag(σ)Vᵀ only packages the SVD context already assumed in the paragraph and does not alter the implication.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T06:14:49Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_40",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

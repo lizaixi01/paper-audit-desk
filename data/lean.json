@@ -111650,7 +111650,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 35s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A9826": {
@@ -111671,7 +111671,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 36s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A9827": {
@@ -115393,8 +115393,7 @@
    "package": true,
    "review_first": true,
    "ai_review": {
-    "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "tries": 0
    },
    "coverage": {
     "results": [
@@ -115635,7 +115634,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 30s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 19s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -124029,7 +124028,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 524 peer: error code: 524"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 30s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -127415,7 +127414,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 46s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A10246s1": {
@@ -858558,8 +858557,32 @@
    "label": "Lemma 2.2 (PDF p. 13)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "problem",
+     "at": "2027-01-01T06:14:49Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T16:25:43Z",
+      "verdict": "problem",
+      "readback": "There exist positive C and c such that for every 1 ≤ n and r ≤ n, and every measure on pairs of n×r matrices whose marginals are uniform Stiefel measures, with probability at least 1 − c log n/n³ every squared row norm of each component is at most C max(r,log n)/n, and every entry of U Vᵀ has absolute value at most C log n·√max(r,log n)/n.",
+      "note": "The printed Lemma 2.2 also contains the footnote: ‘When r ≥ C′ (log n)³ ... a better estimate is possible, namely, ‖∑u_k v_k*‖∞ ≤ C√(r log n)/n.’ This translation omits the sharper r-dependent clause entirely, and its IsRandomOrthogonalPair permits arbitrary dependence between marginals whereas the paper says the two families ‘may or may not be independent’, so that much is compatible. The omission of the second asserted estimate is a missing part of the lemma.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10219s4.claim_1",
@@ -858592,7 +858615,8 @@
      "key": "16d5c941fd9844f8363715c9852bcf5fb5a09fb035a7335a07d30e40d270a450",
      "at": "2026-12-29T08:45:03Z"
     }
-   }
+   },
+   "notified": "2027-01-01T06:14:49Z"
   },
   "A10219.claim_5": {
    "id": "A10219.claim_5",
@@ -860004,6 +860028,9 @@
      "key": "ab209f7742e9a7ca9ea435c7b89e0d0102222c354350468d217205405d37455c",
      "at": "2027-01-01T05:13:32Z"
     }
+   },
+   "ai_pair": {
+    "key": "525bfd806d2333a7ede08db8d398872af6624de90e53e446489290146c035cff"
    }
   },
   "A10219.claim_40": {
@@ -860014,8 +860041,32 @@
    "label": "§1.2 From A0 to A1 (PDF p. 6)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "at": "2027-01-01T06:14:49Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:17:15Z",
+      "verdict": "ok",
+      "readback": "For positive n1,n2,r, positive singular values σ, and orthonormal left and right families u,v whose induced rank-r matrix is M, if A0 holds with μ0>0 then A1 holds with parameter μ0√r.",
+      "note": "The printed text explicitly says ‘A1 always holds with μ1 = μ0√r’. The extra presence of positive singular values and M = U diag(σ)Vᵀ only packages the SVD context already assumed in the paragraph and does not alter the implication.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10219s40.claim_1",
@@ -860027,7 +860078,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T06:14:49Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_40"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -860040,7 +860098,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "frozen_at": "2027-01-01T06:14:49Z"
   },
   "A10219.claim_41": {
    "id": "A10219.claim_41",
@@ -860074,8 +860133,32 @@
    "label": "§1.2 Example 2 (1.12) · incoherence of bounded vectors (PDF p. 7)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "problem",
+     "at": "2027-01-01T06:14:49Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:53:15Z",
+      "verdict": "problem",
+      "readback": "For positive n1,n2,r and orthonormal families u,v, if every component squared is at most μ_B divided by the larger of n1,n2, then both coherences are at most μ_B.",
+      "note": "Printed equation (1.12) is ‘max_{ij} |⟨e_i,u_j⟩|² ≤ μ_B/n’ and the same with n, in the section where n is the common square dimension. This translation divides by max(n1,n2) even for a rectangular n2<n1, although for u supported on n1 coordinates the paper’s scaled expression would use the corresponding ambient dimension, not the larger one for both. It therefore changes the bound when n1≠n2.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": false,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10219s42.claim_1",
@@ -860100,7 +860183,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "notified": "2027-01-01T06:14:49Z"
   },
   "A10219.claim_43": {
    "id": "A10219.claim_43",
@@ -860159,6 +860243,9 @@
      "key": "6e6780ab956c8f884808e97a62b555d951eff39df87a44d54157705c2fb9e60b",
      "at": "2027-01-01T05:13:33Z"
     }
+   },
+   "ai_pair": {
+    "key": "fcc1632daf57699e5df1f206e84195da040b87e4db54ee5dc185b9d29233afc8"
    }
   },
   "A10219.claim_45": {
@@ -860194,6 +860281,9 @@
      "key": "70ba559f880fc55682e77ae1f3e2e06b8aba8b7d7b6a977894651bb4ddb7aadb",
      "at": "2027-01-01T05:13:33Z"
     }
+   },
+   "ai_pair": {
+    "key": "bfa2c6ad5ef037f8171a55f09f5b5ad225ba910ae80308cfb4fe089bd01837bd"
    }
   },
   "A10219.claim_46": {
@@ -879595,7 +879685,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -904449,16 +904539,16 @@
   "parts": {
    "lean_archive.json": "b33c63f17153a9a84644854890a3deff6aedd167ebca9375168e88f2e102ec0f",
    "lean_blobs/00.json": "6487155157721ef8f70d093c551cdff3eda4174d593ae872b78a3b7447e0f4f0",
-   "lean_blobs/01.json": "cda7665663ac681163663240f9d4c3dd05e9e4d2a941175c16bb5db4932305b6",
+   "lean_blobs/01.json": "1cff7e632431a22cfcb48ec73d7d812c146b5c69f6dccaafc472eca10d79e54f",
    "lean_blobs/02.json": "f8713863d6da38d8d1b630a3f08c1976fe89a05cf95943248933af96fb23b1a0",
-   "lean_blobs/03.json": "1c2d298031817d8871008fea7762003f352d37ad9df4877ffeacb069b8305aa5",
+   "lean_blobs/03.json": "4b1d49e4c1a8974dbfd26171ca0532af50726e2004d9fcaf04b308032d0fa296",
    "lean_blobs/04.json": "66e5765f2742103107a5cd8b4bc9cfcf25fe94762c2ff66c5b1a3c49e036da7a",
    "lean_blobs/05.json": "7b30d768845cd7d47926c518665ecaff95236d3014b8697204439841d813ec55",
    "lean_blobs/06.json": "e5ff37dc0057738a1a58afb6f8f6bb81fb87d530e2551279068ad00b0ed6ffa0",
-   "lean_blobs/07.json": "08470c2a873b669524f33f13a976f912c7071df00c55b01b199f44b6fa0d9710",
-   "lean_blobs/08.json": "d6f38f7459fa16103a497220eb71ea644a053a846767631271650532b35efa4a",
+   "lean_blobs/07.json": "805c43d99ad860c1252858b2d838ef48713cb1c18696c6e14cf2ba855c61374b",
+   "lean_blobs/08.json": "3759d15b7dc324ad69a07192c529337c4053b87c1660e5c2ccd17525493a8fa6",
    "lean_blobs/09.json": "e75da6174a3d54906df6188954ecc3424e719be12073ff0d6245fe386cda8d03",
-   "lean_blobs/0a.json": "ffc58a1fa6d2a8fbfc50a5b3034700f214c628d87fb8ecc0864fa3ece02147a7",
+   "lean_blobs/0a.json": "365fb1ce11b056f6db279bea70d5a849ea5c088ca27e5e7da3574d8107a13245",
    "lean_blobs/0b.json": "9b35c5af21be5782bda91f0a5f15c217a06ffa7598eb8b392f2f3e3ceefbbd67",
    "lean_blobs/0c.json": "48e4ea4b44f35f8641b735b0ba0500b7f2a2d43266cdaf7efa0d1552a4f9b040",
    "lean_blobs/0d.json": "6f5731b085f5999243b0d0c9be162bb010667edb4168dcea05bd5a1d64b6b646",
