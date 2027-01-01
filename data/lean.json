@@ -115424,7 +115424,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -115665,7 +115665,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -127175,7 +127175,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 402 free: {\"error\":{\"message\":\"Insufficient balance: apikey status is overdue\",\"type\":\"insufficient_balance\",\"code\":\"insufficient_balance\"},\"trace_id\":\"41b678bfff7319d0a08acf817ebf179d\",\"request_id\":\"defffafc-3034-4d31-961b-40d655d81ff5\"}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A10246s1": {
@@ -869491,8 +869491,32 @@
    "label": "Two strict nonintersection cases (PDF p. 16)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10246,
+     "verdict": "ok",
+     "at": "2027-01-01T08:08:31Z",
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-30T13:24:44Z",
+      "verdict": "ok",
+      "readback": "For every finite dimension n, symmetric positive-definite real matrix H, real δ>0, vectors g and b, and real c, put s=b^T H^{-1}b. If c^2/s-δ>0, then: for c<0 the full quadratic set {x : x^T H x≤δ} is contained in the half-space {x : b^T x+c≤0}, so their intersection, the infimum of g^T x, and the set of minimizers are unchanged; for c>0 the quadratic set and half-space have empty intersection.",
+      "note": "The same p. 16 strict nonintersection passage is represented faithfully: the strict test is \"c^2/s - δ > 0\", with the complete-trust-region containment for c<0 and disjointness for c>0. The added value and minimizer equalities follow immediately from the asserted set equality and therefore introduce no stronger claim. If b=0, Lean's division by zero makes c^2/s zero, and since δ>0 the strict antecedent is simply false, so no spurious branch is activated.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10246s42.claim_1",
@@ -869504,7 +869528,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2027-01-01T08:08:31Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_42"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -869517,7 +869548,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "frozen_at": "2027-01-01T08:08:31Z"
   },
   "A10246.claim_43": {
    "id": "A10246.claim_43",
@@ -897836,7 +897868,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -905168,7 +905200,7 @@
    "lean_blobs/04.json": "315f5a86cd88500732c24aeb12b83d4be9f6f5a294cf7d866aab2a01f597f9d4",
    "lean_blobs/05.json": "f3bd0f08e55bf9f36873ff6fa211b02d9b6c38b7e0eca6fdb872ef425c48f127",
    "lean_blobs/06.json": "d388a2f33cd582c340233475fe259823bbbabdb1e4c4bbed4ad63fc102602dbe",
-   "lean_blobs/07.json": "cab59bd0b4af8ed496057146165a6135d0dded63049bb2b274ac07a024cbec02",
+   "lean_blobs/07.json": "9355c42a32041dd246648f7a6e78e112c68747d9fafbd2e3a7915c45428165bb",
    "lean_blobs/08.json": "a2ac69b490e7933795ee1f7aeb4a487568a1134bc3e93510648f0b553a410ed7",
    "lean_blobs/09.json": "052b4102ad8873afd1fc348ccaca7d4b11613fce565ae842f8cd37ffd3d63a7c",
    "lean_blobs/0a.json": "517966f5b5a06b06d44c21a71d694d031a24d92ba576e3088d9927a694a3edc2",

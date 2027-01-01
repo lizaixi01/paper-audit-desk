@@ -51800,6 +51800,47 @@
   "A10246.claim_42": {
    "original": "If $c^2 /s - \\delta > 0$ and $c < 0$, then the quadratic trust region lies entirely within the linear constraint-satisfying halfspace, and we can remove the linear constraint without changing the optimization problem. If $c^2 / s - \\delta > 0$ and $c > 0$, the problem is infeasible (the intersection of the quadratic trust region and linear constraint-satisfying halfspace is empty). Otherwise, we follow the procedure below.",
    "plain": "任意 s>0 的平面及正半径椭球。仅当 c²/s>δ，分 c<0 或 c>0。比较整个闭椭球与成本不等式半空间。负 c 时全椭球满足，正 c 时可行集为空。未在讨论不可行时额外假定严格可行。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10246,
+     "verdict": "ok",
+     "note": "The p. 16 proof passage for the strict condition \"c^2/s - δ > 0\" separates \"c < 0\", where the whole ellipsoid lies in \"b^T x + c ≤ 0\", from \"c > 0\", where the ellipsoid contains no point satisfying that constraint. The Lean bilinear-form model is equivalent to H≻0 by taking v=H^{-1}b, and its explicit hypothesis B(v,v)>0 keeps the displayed division well defined. The strict threshold and the two sign cases match the printed geometry.",
+     "readback": "For every finite dimension n, every symmetric positive-definite bilinear form B on R^n, every vector v and real numbers c and d, if d>0, B(v,v)>0, and c^2/B(v,v)-d>0, then: when c<0 every x with B(x,x)≤d satisfies B(v,x)+c≤0; when c>0 there is no x satisfying both B(x,x)≤d and B(v,x)+c≤0.",
+     "at": "2027-01-01T08:08:31Z",
+     "pair": {
+      "issue": 10246,
+      "at": "2026-12-30T13:24:44Z",
+      "verdict": "ok",
+      "readback": "For every finite dimension n, symmetric positive-definite real matrix H, real δ>0, vectors g and b, and real c, put s=b^T H^{-1}b. If c^2/s-δ>0, then: for c<0 the full quadratic set {x : x^T H x≤δ} is contained in the half-space {x : b^T x+c≤0}, so their intersection, the infimum of g^T x, and the set of minimizers are unchanged; for c>0 the quadratic set and half-space have empty intersection.",
+      "note": "The same p. 16 strict nonintersection passage is represented faithfully: the strict test is \"c^2/s - δ > 0\", with the complete-trust-region containment for c<0 and disjointness for c>0. The added value and minimizer equalities follow immediately from the asserted set equality and therefore introduce no stronger claim. If b=0, Lean's division by zero makes c^2/s zero, and since δ>0 the strict antecedent is simply false, so no spurious branch is activated.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10246,
+    "at": "2027-01-01T08:08:31Z",
+    "module": "Audit.A10246",
+    "name": "prove_claim_42",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
