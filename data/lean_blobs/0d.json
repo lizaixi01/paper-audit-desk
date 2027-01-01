@@ -52556,6 +52556,33 @@
   "A10265.claim_79": {
    "original": "\\textbf{A} \\textbf{Left:} Learning time (on MNIST using the same architecture and parameters as in Fig. \\ref{depth_dependence_fig}) as a function of depth for different initial conditions on weights (scaled i.i.d. uniform weights chosen to preserve the norm of propagated gradients as proposed in \\cite{Glorot2010} (blue), greedy unsupervised pre-training (green) and random orthogonal matrices (red).  The red curve lies on top of the green curve. \\textbf{Middle:} Optimal learning rates as a function of depth for different weight initilizations. \\textbf{Right:} The eigenvalue spectrum, in the complex plane, of a random $100$ by $100$ orthogonal matrix. \\textbf{B} Histograms of the singular values of products of $N_l-1$ independent random Gaussian $N$ by $N$ matrices whose elements themselves are chosen i.i.d. from a zero mean Gaussian with standard deviation $1/\\sqrt{N}$.  In all cases, $N=1000$, and histograms are taken over $500$ realizations of such random product matrices, yielding a total $5\\cdot 10^5$ singular values in each histogram. \\textbf{C} Histograms of the eigenvalue distributions on the complex plane of the same product matrices in \\textbf{B}. The bin width is 0.1, and, for visualization purposes, the bin containing the origin has been removed in each case; this bin would otherwise dominate the histogram in the middle and right plots, as it contains $32\\%$ and $94\\%$ of the eigenvalues respectively.",
    "plain": "图 6 所列每个矩阵因子数 1、5、100。每档 500 次，每次取 1000 个谱值。按图注乘法计数。各档总数为 5×10⁵。只核算直方图样本量，未将删箱后的频率当总数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "problem",
+     "note": "The Figure 6 caption on PDF p. 10 states that N = 1000 and 500 realizations yield 5·10^5 singular values in each histogram, that the origin bin is removed, that its share is 32% in the middle and 94% in the right eigenvalue histograms, and that the bin width is 0.1. The Lean claim records only one arithmetic product and conditions it on an unrelated finite list [1,5,100], omitting the percentages, bin width, eigenvalue/singular-value distinction and origin-bin context.",
+     "readback": "The Lean proposition merely says that for every integer k belonging to the finite list 1, 5, 100, the arithmetic equality 500·1000 = 5·10^5 holds; the variable k is otherwise unused.",
+     "at": "2027-01-01T03:41:56Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-31T21:47:47Z",
+      "verdict": "ok",
+      "readback": "The Lean asserts the Figure 6 numerical data: matrix order and singular/eigenvalues per realization are 1000, there are 500 realizations, the entries have Gaussian mean 0, variance 1/1000 and standard deviation 1/√1000, the bin width is 0.1, each histogram totals 500000 eigenvalues or singular values, and the origin-bin counts are 160000 (32%) in the middle plot and 470000 (94%) in the right plot.",
+      "note": "The Figure 6 caption on PDF p. 10 gives N = 1000, 500 realizations, total 5·10^5 values, zero-mean Gaussian entries with standard deviation 1/√N, bin width 0.1, and origin-bin shares 32% and 94% in the middle and right plots. The Lean conjunction records those quantities and translates the two reported percentages against the total 5·10^5 as 160000 and 470000.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

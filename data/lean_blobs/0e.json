@@ -51953,6 +51953,42 @@
     "errors": [
      "禁止使用 unsafe（第 5 行第 1 列：unsafe theorem solution : Audit.A10265.claim_73 ↔ Audit.A10265s73.claim_1 := by）"
     ]
+   },
+   "ai_pair": {
+    "key": "dc22f2d1837b68734d60ccd66b1305152e4ee4bc2912cb9a039011df0dcbd282",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-31T13:58:32Z",
+      "verdict": "problem",
+      "readback": "The Lean says the critical gain is 1; for every real g < 1 and every real q, q is a fixed point of the tanh variance map iff q = 0; and for every g > 1, zero is fixed and not locally stable while some positive q is fixed and locally stable.",
+      "note": "PDF p. 22 states the dichotomy for the positive gain around the critical value and adds that for g < 1 the zero solution is the only, stable solution. This translation allows every real g < 1, including g = -2, for which g² > 1 produces a nonzero positive fixed point, and it omits that zero is attracting when g < 1; it also quantifies over negative q even though q is a population variance, exposing Mathlib's Real.sqrt q = 0 convention on negative inputs.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": false
+      }
+     },
+     "readback": "For the tanh map, the critical gain is 1; positive-gain recurrences below 1 send every positive variance to 0; below 1 the only nonnegative fixed point is 0 and it attracts a neighbourhood; above 1 the map fixes 0, 0 is unstable under a positive-perturbation criterion, and there is a unique globally attracting positive fixed point reached from every positive initial variance.",
+     "note": "第二版与原文有出入，需复查两版。PDF p. 22 states the dichotomy for the positive gain around the critical value and adds that for g < 1 the zero solution is the only, stable solution. This translation allows every real g < 1, including g = -2, for which g² > 1 produces a nonzero positive fixed point, and it omits that zero is attracting when g < 1; it also quantifies over negative q even though q is a population variance, exposing Mathlib's Real.sqrt q = 0 convention on negative inputs.",
+     "pair_key": "dc22f2d1837b68734d60ccd66b1305152e4ee4bc2912cb9a039011df0dcbd282"
+    }
    }
   },
   "A10326.claim_2": {

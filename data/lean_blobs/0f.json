@@ -55640,6 +55640,42 @@
     "errors": [
      "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 10s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "c5550ee969784d9070d7810664b6d06d7f1c3d77c3f8486d2fd752c0a14a8c1c",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": false,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-31T15:09:08Z",
+      "verdict": "ok",
+      "readback": "For every positive finite N, gain g, saturating odd φ, layer activities x_l and orthogonal N-by-N matrix W, if x^{l+1} = g W φ(x_l) and the empirical average of φ(x_l_i)² already equals the standard-Gaussian integral with variance equal to layer l's population variance, then layer l+1's population variance equals g² times that integral.",
+      "note": "PDF p. 21, equation (48), writes q^{l+1} = g²∫Dz φ(√q^l z)² after replacing the empirical sum under the Gaussian approximation. The Lean implication states that replacement directly as its hypothesis and uses orthogonality to obtain the variance identity; the moment assumption is satisfiable, for example with zero activity and tanh.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every q ≥ 0, gain g and continuous bounded φ, and for sequences of n-dimensional activity vectors x_n and orthogonal n-by-n matrices W_n whose empirical averages of every bounded continuous function converge to the expectation under N(0,q), the population mean square of g W_n φ(x_n) tends to g² times the expectation of φ(√q Z)² for a standard normal Z.",
+     "note": "Appendix, PDF p. 21, equation (48) says that after one assumes the layer's activity distribution is approximately Gaussian, one replaces the finite sum by g²∫Dz φ(√q^l z)². The Lean version instead turns the finite-N replacement into an asymptotic weak-convergence statement as network width tends to infinity, with an added bounded-continuous distributional limit hypothesis, while not imposing the paper's standing assumption that φ saturates as x tends to ±∞.",
+     "pair_key": "c5550ee969784d9070d7810664b6d06d7f1c3d77c3f8486d2fd752c0a14a8c1c"
+    }
    }
   },
   "A10320.claim_1": {

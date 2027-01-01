@@ -54114,6 +54114,47 @@
   "A10265.claim_70": {
    "original": "We can derive a simple, analytical recursion relation for the propagation of neural population variance $q^l$, defined in \\eqref{eq:ql}, across layers $l$ under the nonlinear dynamics \\eqref{eq:ffnldyn}.  We have \\begin{equation} q^{l+1} = \\frac{1}{N} \\sum_{i=1}^N (x^{l+1}_i)^2 = g^2 \\frac{1}{N} \\sum_{i=1}^N \\phi(x^{l}_i)^2, \\end{equation} due to the dynamics in \\eqref{eq:ffnldyn} and the orthogonality of $W^{(l+1,l)}$.  Now we know that by definition, the layer $l$ population $x^l_i$ has normalized variance $q^l$.  If we further assume that the distribution of activity across neurons in layer $l$ is well approximated by a Gaussian distribution, we can replace the sum over neurons $i$ with an integral over a zero mean unit variance Gaussian variable $z$:",
    "plain": "任意 n>0、正交 W、实增益、激活函数和输入向量。有限宽，按坐标先激活。输出 gWφ(x)，q 为坐标平方的平均。输出 q 等于 g² 乘激活值平方平均。不必把有限样本均值设为零。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "ok",
+     "note": "Appendix, PDF p. 20, equation (47): the paper writes q^{l+1} = (1/N)∑(x^{l+1}_i)² = g²(1/N)∑φ(x^l_i)² because of equation (46) and orthogonality of W. The Lean statement is exactly this norm-preservation identity, with the first equality absorbed into the definition of population mean square, and n > 0 prevents division by zero.",
+     "readback": "For every positive finite layer width n, every real square matrix W of that size, gain g, nonlinearity φ and vector x, if W is orthogonal, then the population mean square of g·W(φ(x)) equals g² times the average of φ(x_i)² over the n coordinates.",
+     "at": "2027-01-01T03:41:56Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-30T14:10:07Z",
+      "verdict": "ok",
+      "readback": "For every positive layer size N, saturating odd nonlinearity φ, gain g, initial vector x1 and layer-indexed matrices W, if every W_k with k ≥ 1 is orthogonal and the activities satisfy x^{l+1} = g W_l φ(x^l), then for every l ≥ 1 the population variance at layer l+1 equals the average square of its coordinates and also equals g² times the average of φ(x^l_i)².",
+      "note": "Appendix, PDF p. 20, derives equation (47) under equation (46) and orthogonality of the layer connectivity matrix; the surrounding nonlinear-network discussion also assumes a saturating nonlinearity and subsequently specializes to odd φ so the mean can be neglected. The Lean recurrence places W_1 at the transition from layer 1 to layer 2 and the l ≥ 1 restriction avoids its dummy zero layer.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10265,
+    "at": "2027-01-01T03:41:56Z",
+    "module": "Audit.A10265",
+    "name": "prove_claim_70",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
