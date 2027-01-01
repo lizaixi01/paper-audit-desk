@@ -53873,7 +53873,7 @@
      "at": "2027-01-01T04:36:25Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -53934,7 +53934,7 @@
      "at": "2027-01-01T07:59:00Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53966,14 +53966,14 @@
     "tries": 1,
     "mcp_stuck": {
      "key": "7964a3a140f38a44b25f94b5cc615700e599317e64b261a1252b60f35594236c",
-     "at": "2027-01-01T04:03:51Z"
+     "at": "2027-01-01T08:21:36Z"
     },
     "lsp_stuck": {
      "key": "b86516a6975f05a322579550e3514ac168d15ca87a6fea9fdf53a2cf155626e0",
-     "at": "2027-01-01T04:03:50Z"
+     "at": "2027-01-01T08:21:35Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -54069,11 +54069,47 @@
      "at": "2027-01-01T06:01:09Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "99dde9b8f5eeedbe6d9f76524f4aa786f62cc2d279f61f2ed5bca067c9b4d70b",
      "at": "2027-01-01T06:47:35Z"
+    }
+   },
+   "ai_pair": {
+    "key": "cd87289e62cf60521fc5570a5af80f1586b72a16282e7a50e89ea9d0fe9e5f54",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-31T21:24:20Z",
+      "verdict": "ok",
+      "readback": "For positive n and p, a unit-column real matrix X, observation y, regularizer parameter λp > 0, noise level σ ≥ 0, vectors β and u, and arbitrary dual block entries l, it forms the uniform threshold δ = λpσ, the Dantzig slacks f = Fβ−b, and d = l/f pointwise. It then asserts as matrices that Fᵀ diag(d) F equals the 2×2 block Gram matrix with diagonal blocks D₁+D₂+Uᵀ(D₃+D₄)U and D₁+D₂ and off-diagonal blocks D₂−D₁.",
+      "note": "This encodes the page-32 identity “F∗ diag(λ/f)F = [[D1 + D2 + U∗(D3+D4)U, D2−D1],[D2−D1, D1+D2]].” The block order, uniform threshold λpσ, unit-column normalization and D_i = diag(λ_i/f_i) agree with the source. The use of total division at a zero slack does not affect this matrix identity because the same diagonal d appears on both sides.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every real design matrix X, vector y, threshold a > 0, vectors β, u, x, z and four block multipliers d, setting U = XᵀX, it states that the Dantzig LP epigraph conditions are equivalent to the four block inequalities F₄(β,u) ≤ (0,0,a+Xᵀy,a−Xᵀy), that the LP objective is the sum of the entries of u, that the displayed block matrix has the claimed adjoint identity, and that F₄ᵀ applied to the pointwise d-weighted F₄(x,z) equals the 2×2 weighted system with blocks involving D₁+D₂, D₂−D₁ and Uᵀ(D₃+D₄)U.",
+     "note": "Page 32 says that with U = X*X and ỹ = X*y, the parameters have block structure F = [[I,−I],[−I,−I],[U,0],[−U,0]], b = (0,0,δ+ỹ,δ−ỹ) and c = (0,1), and that this gives F* diag(λ/f) F with blocks D1+D2+U*(D3+D4)U, D2−D1 and D1+D2. The Lean statement reproduces these blocks, the LP inequalities and the objective; its use of transpose for U* is correct here because X and U are real and U is symmetric.",
+     "pair_key": "cd87289e62cf60521fc5570a5af80f1586b72a16282e7a50e89ea9d0fe9e5f54"
     }
    }
   },
@@ -54106,14 +54142,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "f6358c310e7c24e29fbc3430efa5c0e7472c16db1aabe105f2d0ce92354599ed",
-     "at": "2027-01-01T04:05:39Z"
+     "at": "2027-01-01T08:31:16Z"
     },
     "lsp_stuck": {
      "key": "f9e49910119d52ac08966b20bb8cfe99a455b7d75444288e6fd2e0d56886a067",
-     "at": "2027-01-01T04:05:37Z"
+     "at": "2027-01-01T08:31:14Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
