@@ -28264,7 +28264,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 22s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 44s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "differ": {
@@ -51139,7 +51139,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 36s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51170,14 +51170,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "9d11b5500f7161e4b94ed6b97babea9802ecce611835ad3ea2b4b32ab5ac67f3",
-     "at": "2026-12-31T20:40:58Z"
+     "at": "2027-01-01T01:18:56Z"
     },
     "lsp_stuck": {
      "key": "6e6780ab956c8f884808e97a62b555d951eff39df87a44d54157705c2fb9e60b",
-     "at": "2026-12-31T20:40:57Z"
+     "at": "2027-01-01T00:57:26Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51229,7 +51229,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 22s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 28s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51267,7 +51267,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 10s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51317,7 +51317,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 31s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -51382,7 +51382,7 @@
      "at": "2027-01-01T00:10:36Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -51425,6 +51425,47 @@
   "A10234.claim_46": {
    "original": "The statistic nV²_n has O(n²) time and space computational complexity.",
    "plain": "每对固定正维数存在统一正常数 K 和正阈值 N，所有 n≥N 及样本。逐坐标算术和开方按单位成本，空间按标量单元。plan 记录距离阵、行列均值、中心化、内积和存储，dense 是相应的 nVₙ²。该直接计算结果等于 n 乘样本平方协方差，所需操作数与存储均至多 K n²。见证 K=3p+3q+40，N=1；不声称随维数增长仍有同一常数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "ok",
+     "note": "Source p. 20 states: “The statistic nV_n² has O(n²) time and space computational complexity.” The Lean `dense` quantity is the centered sum divided by n, hence exactly n·V_n², while the resource counts are bounded by O(n²) for fixed positive p,q.",
+     "readback": "For every fixed pair of positive dimensions p and q, there is an explicit row- and column-centered-distance computation plan whose time and space counts are bounded by a constant times n² for all sufficiently large n, and the dense centered sum computes exactly n times V_n² for every n-sample.",
+     "at": "2027-01-01T00:55:42Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-31T12:25:17Z",
+      "verdict": "ok",
+      "readback": "For every pair of positive dimensions p and q, both a designated direct-computation time count and a designated direct-computation space count are eventually bounded by a constant depending on p and q times n².",
+      "note": "This directly encodes the p. 20 claim that computing the statistic has O(n²) time and O(n²) space complexity. The bound constants may depend on p and q, which is the natural reading when n is the sample-size parameter.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2027-01-01T00:55:42Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_46",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51449,42 +51490,6 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
-   },
-   "ai_pair": {
-    "key": "e7dfb05bbd1a3b0849bbd78eb0fdf1409be04c6f89339e3f98663a282f856ae0",
-    "held": {
-     "verdict": "ok",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
-     "pair": {
-      "issue": 10234,
-      "at": "2026-12-31T12:25:17Z",
-      "verdict": "ok",
-      "readback": "For every pair of positive dimensions p and q, both a designated direct-computation time count and a designated direct-computation space count are eventually bounded by a constant depending on p and q times n².",
-      "note": "This directly encodes the p. 20 claim that computing the statistic has O(n²) time and O(n²) space complexity. The bound constants may depend on p and q, which is the natural reading when n is the sample-size parameter.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": true
-      }
-     },
-     "readback": "For every fixed pair of positive dimensions p and q, there is an explicit row- and column-centered-distance computation plan whose time and space counts are bounded by a constant times n² for all sufficiently large n, and the dense centered sum computes exactly n times V_n² for every n-sample.",
-     "note": "Source p. 20 states: “The statistic nV_n² has O(n²) time and space computational complexity.” The Lean `dense` quantity is the centered sum divided by n, hence exactly n·V_n², while the resource counts are bounded by O(n²) for fixed positive p,q.",
-     "pair_key": "e7dfb05bbd1a3b0849bbd78eb0fdf1409be04c6f89339e3f98663a282f856ae0"
-    }
    }
   },
   "A10236.claim_41": {
@@ -51517,7 +51522,7 @@
      "at": "2026-12-31T23:11:18Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 14s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "597744a5ecf676e3e613afdd4160c16870a38def4d3eadc958c8756bef0d9268",
@@ -51587,7 +51592,7 @@
      "at": "2027-01-01T00:27:56Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51618,14 +51623,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "d9d1225470fd6b524a6c1d5b59f06cc35b5f05f3b9d31bc2e16c540cac5527c9",
-     "at": "2026-12-31T20:03:08Z"
+     "at": "2027-01-01T00:48:10Z"
     },
     "lsp_stuck": {
      "key": "016256be14dc39ac109fd554803e0d7733ededab080d1423673b96bea1fd195a",
-     "at": "2026-12-31T20:03:07Z"
+     "at": "2027-01-01T00:48:08Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51705,7 +51710,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 11s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52053,7 +52058,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52063,7 +52068,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52073,7 +52078,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 9s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52083,7 +52088,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52104,7 +52109,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52152,7 +52157,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52176,7 +52181,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ]
    }
   },
@@ -52200,7 +52205,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -52224,7 +52229,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
