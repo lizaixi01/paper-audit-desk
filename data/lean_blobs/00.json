@@ -28722,7 +28722,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 10s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53388,7 +53388,7 @@
      "at": "2026-12-31T21:50:37Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 6s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "70350e56ac1ef45872f1b0bca25e2918ff6119aa5aab19a423d1f9cdb8b1d755",
@@ -53478,7 +53478,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 14s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 21s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53540,7 +53540,7 @@
      "at": "2026-12-31T21:50:46Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 27s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "3049a1d2bf1f5e55e80ef18ea77cb413c91b539c1110530934c484ef15331635",
@@ -53635,7 +53635,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -53660,7 +53660,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53737,6 +53737,21 @@
      "note": "The paper says: \"Therefore, the accumulated error probability, from the union bound, is still of exponentially small with a possibility of a different constant C.\" The Lean claim isolates precisely that union-bound step: k_n=O(n^ξ), each summand is exponentially small, and since ξ<1−2κ the polynomial factor k_n can be absorbed by reducing C to some D>0. The possible multiplicative Big-O constant is retained as K, and only eventual behavior at infinity matters.",
      "pair_key": "422f365593fac218471154957782ff0cebff48b8e0096f0507641de2cb1b6383"
     }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "f290fdabecc82b46cd46899e3f0fbed8626d4fd38b4fe4314d19165ce4a04822",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "Audit.A10236.claim_75 assumes `∀ᶠ n in atTop, (k n : ℝ) ≤ A*(n:ℝ)^ξ ∧ ∀ i < k n, ... P(E n i) ≤ ...` and concludes only the union-probability bound. Audit.A10236s75.claim_1 instead assumes `(∃ N, ∀ n ≥ N, IsFirstInteger δ p n (k n))`, `TendsToInfinity (fun n => δ n * n^θ)`, and `accumulatedError n ≤ (k n : ℝ) * stepError n`, and concludes both `BigOAtTop (fun n => k n) (fun n => log (p n)/log n)` and `BigOAtTop (fun n => k n) (fun n => n^ξ)` as well as the accumulated-error bound.",
+      "why": "The paper says `k is the first integer such that [δ^k p] < n. This implies that k = O(log p / log n) = O(n^ξ). Therefore, the accumulated error probability, from the union bound, is still of exponentially small with a possibility of a different constant C.` The second statement retains the first-integer definition, the printed hypothesis `δ n^θ → ∞`, the `2κ+τ<1` standing condition, and both printed Big-O conclusions; the first instead assumes `k ≤ A n^ξ` and drops those printed items, silently turning the asserted deduction into a hypothesis.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A10246.claim_11": {
@@ -53773,7 +53788,7 @@
      "at": "2026-12-31T21:13:42Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 4s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -53825,7 +53840,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -54702,6 +54717,9 @@
   },
   "A10306s1.claim_1": {
    "original": "For each fixed $s \\geq 2$, if $H=H(s)$ is the $s$-book then $n^{2-o(1)} \\leq ex(n,K_3,H)=o(n^2)$"
+  },
+  "A10265s18.claim_1": {
+   "original": "\\caption{Vector field (blue), stable manifold (red) and two solution trajectories (green) for the two dimensional dynamics of $a$ and $b$ in \\eqref{ab_dyn}, with $\\tau=1,s=1$.} ... This implies that the product $ab$ monotonically approaches the fixed point $s$ from its initial value. Moreover, $E(a,b)$ satisfies a symmetry under the one parameter family of scaling transformations $a \\rightarrow \\lambda a$, $b \\rightarrow \\frac{b}{\\lambda}$.  This symmetry implies, through Noether's theorem, the existence of a conserved quantity, namely $a^2-b^2$, which is a constant of motion.  Thus the dynamics simply follows hyperbolas of constant $a^2-b^2$ in the $(a,b)$ plane until it approaches the hyperbolic manifold of fixed points, $ab=s$. The origin $a=0,b=0$ is also a fixed point, but is unstable. Fig.~\\ref{vector_field} shows a typical phase portrait for these dynamics."
   }
  }
 }
