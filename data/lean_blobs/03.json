@@ -51691,6 +51691,42 @@
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
+   },
+   "ai_pair": {
+    "key": "f56e4eae2045a7c4b5f5e05788664fbfdbcff9f53838f35936dcd6d89fd6586a",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10232,
+      "at": "2027-01-01T05:32:10Z",
+      "verdict": "problem",
+      "readback": "For every positive n and p, a sign matrix is drawn uniformly from all Boolean n-by-p sign matrices; thus every coordinate is +1 or -1 with probability 1/2, every complete sign matrix has probability 2^{-np}, the normalized design entry is the sign divided by √n, and every column in every realization has squared Euclidean norm 1.",
+      "note": "At PDF p. 25, §4.2, the paper states that the entries are “i.i.d. entries taking on values ±1, each with probability 1/2” and are divided by √n so columns have unit norm; the uniform distribution over sign matrices here captures those facts correctly. However, the paper continues “This simply amounts to measuring differences among randomly selected subsets of coordinates,” and adds the 0/1-entry aggregate pooling interpretation. The Lean proposition contains neither the measurement-as-differences assertion nor the 0/1 pooling alternative.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For every positive number of rows n, every p, every pair of real n-by-p matrices X and ε, and every vector b ∈ R^p, if each ε_ij is either 1 or -1 and every X_ij equals ε_ij/√n, then every column of X has squared Euclidean norm 1, and every row product (Xb)_i equals the sum of the b_j with ε_ij = 1 minus the sum of the b_j with ε_ij = -1, all divided by √n.",
+     "note": "At PDF p. 25, §4.2, the paper says: “the design matrix has i.i.d. entries taking on values ±1, each with probability 1/2 (the entries are then divided by √n so that the columns have unit norm).” The Lean claim instead quantifies over every arbitrary ±1 matrix and therefore drops the i.i.d. and equiprobability assertions. It also omits the stated 0/1-entry pooling alternative, although its difference-of-sums formula correctly expresses the ±1 measurement operation.",
+     "pair_key": "f56e4eae2045a7c4b5f5e05788664fbfdbcff9f53838f35936dcd6d89fd6586a"
+    }
    }
   },
   "A10232.claim_52": {
