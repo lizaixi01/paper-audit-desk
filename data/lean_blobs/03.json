@@ -28527,14 +28527,31 @@
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 28s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
+   "ai_differ": {
+    "tries": 0,
+    "again": true,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "11ad894122d60b9afa4f11aa49ea4853eeb6400b2f00461f15365d21e20360c5",
+     "vote": {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "Besides the extra bit/firstBit/lambda conjuncts, the decisive difference is `Audit.A3722.claim_15`'s `J 10 = shiftInterval (J (2 ^ 1)) (2 ^ 14)` (and similarly `J 15 = shiftInterval (J (2 ^ 0)) ...`) versus `Audit.A3722s15.claim_1`'s `JEight 10 = shiftInterval (Jpow 1) (2 ^ 14)` (and corresponding `JEight 15`). In the first, `J s` comes from `ia2Step 6`, whose recursive step uses `shift := 3 * 2 ^ (4 * r + 2)`; in the second, `JEight s` is defined by `shiftInterval (Jpow (firstBitEight s)) (2 ^ (4 * firstBitEight s + 6) * lambdaEight s)`, with coefficient 1 instead of 3.",
+      "why": "Printed IA 2 says `J_{u}=J_{j}+3\\cdot 2^{4\\times (t-3)+2}=J_j+3\\cdot2^{4t-10}`, while printed Example 2 says `J_s=J_{2^1}+2^{14}` and `J_s=J_{2^0}+2^6+2^{10}+2^{14}`; the first statement keeps both as printed (and is therefore false when `J_s` is taken from IA 2), whereas the second replaces `J_s` by `JEight` built from the missing-3 formula and so ignores the printed definition.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
+   },
    "ai_equiv": {
-    "tries": 2,
+    "tries": 3,
     "mcp_stuck": {
      "key": "47c4bc3115820bea2cba0ab1cb9f8bae7499ec7bbe8730c6e7ccf5d22772ffa8",
      "at": "2027-01-01T16:26:00Z"
     },
     "errors": [
-     "模型出错：HTTP 429 backup: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "结构不等价早停转 differ：Audit.A3722.claim_15 asserts `J 10 = shiftInterval (J (2 ^ 1)) (2 ^ 14)` with `J s := (ia2Step 6).getD (s - 1) (0,0)`, but `ia2Step 6` places `J 10` at `J 2` shifted by `3 * 2 ^ 14`, whereas Audit.A3722s15.claim_1 instea",
+     "禁止使用 opaque（第 5 行第 1 列：opaque bridge : Audit.A3722.claim_15 ↔ Audit.A3722s15.claim_1）"
     ]
    }
   },
@@ -51445,13 +51462,40 @@
      "at": "2027-01-01T17:14:11Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ]
    }
   },
   "A10219.claim_44": {
    "original": "In the abstract formulation of this problem for linear classifiers,\nwe have $K$ classes to distinguish and are given training examples\n$\\vct{f}_1, \\ldots, \\vct{f}_n$.  For each example, we are given\npartial labeling information about which classes it belongs or does\nnot belong to. That is, for each example $\\vct{f}_j$ and class $k$,\nwe may either be told that $\\vct{f}_j$ belongs to class $k$, be told\n$\\vct{f}_j$ does not belong to class $k$, or provided no information\nabout the membership of $\\vct{f}_j$ to class $k$.  For each class $1\n\\le k \\le K$, we would like to produce a linear function $\\vct{w}_k$\nsuch that $\\vct{w}_k^* \\vct{f}_i\n> 0$ if $\\vct{f}_i$ belongs to class $k$ and $\\vct{w}_k^* \\vct{f}_i\n< 0$ otherwise.  Formally, we can search for the vector $\\vct{w}_k$\nthat satisfies the equality constraints $\\vct{w}_k^* \\vct{f}_i =\ny_{ik}$ where $y_{ik}=1$ if we are told that $\\vct{f}_i$ belongs to\nclass $k$, $y_{ik}=-1$ if we are told that $\\vct{f}_i$ does not\nbelong to class $k$, and $y_{ik}$ unconstrained if we are not\nprovided information. A common hypothesis in the multitask setting\nis that the $\\vct{w}_k$ corresponding to each of the classes\ntogether span a very low dimensional subspace with dimension\nsignificantly smaller than $K$~\\cite{Abernethy06, Argyriou07,\nAmit07}.  That is, the basic assumption is that\n\\[\n    \\mtx{W} = [\\vct{w}_1, \\ldots, \\vct{w}_K]\n\\]\nis low-rank. Hence, the multiclass learning problem can be cast as\n\\eqref{eq:rank-min-prob-general} with observations of the form\n$\\vct{f}_i^* \\mtx{W} \\vct{e}_j$.",
    "plain": "任意训练数据、权重和观测位置上的二元标签。每个观测标签为 ±1。双重和的标准基指示子选出第 j 个任务。线性分类约束和双线性测量逐一等价。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "problem",
+     "note": "第二版与原文有出入，需复查两版。The printed passage only says the multiclass problem can be cast as (1.13)/(eq. rank-min-prob-general) with observations f_i* W e_j; it does not assert the two least-rank feasible-solution characterisations are equivalent or that a least-rank solution exists. The Lean also permits unobserved entries only as none and models ‘low-rank’ as rank W < K rather than the paper’s ‘significantly smaller than K’, so it states additional and stronger facts not present in this passage.",
+     "readback": "For every finite feature set indexed by n and every collection of K coefficient vectors W, and for every set S of observed (i,j) pairs whose labels are ±1, the equality constraints ∑ₐ W(a,j) f(i,a)=y(i,j) on S are equivalent to the matrix-product coordinate equations ∑ₐ∑_b f(i,a)W(a,b)δ_{bj}=y(i,j) on S.",
+     "at": "2027-01-01T19:32:02Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-31T12:02:25Z",
+      "verdict": "problem",
+      "readback": "For every finite multiclass problem with ±1 or unobserved labels and any low-rank feasible W, the sets of least-rank solutions of the exact observed-equality formulation and of the existential observed-value formulation coincide, and there exists a least-rank solution whose rank is at most rank W.",
+      "note": "The printed passage only says the multiclass problem can be cast as (1.13)/(eq. rank-min-prob-general) with observations f_i* W e_j; it does not assert the two least-rank feasible-solution characterisations are equivalent or that a least-rank solution exists. The Lean also permits unobserved entries only as none and models ‘low-rank’ as rank W < K rather than the paper’s ‘significantly smaller than K’, so it states additional and stronger facts not present in this passage.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51473,54 +51517,8 @@
     ]
    },
    "ai_equiv": {
-    "tries": 0,
-    "mcp_stuck": {
-     "key": "9d11b5500f7161e4b94ed6b97babea9802ecce611835ad3ea2b4b32ab5ac67f3",
-     "at": "2027-01-01T14:29:51Z"
-    },
-    "lsp_stuck": {
-     "key": "6e6780ab956c8f884808e97a62b555d951eff39df87a44d54157705c2fb9e60b",
-     "at": "2027-01-01T13:46:16Z"
-    },
-    "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
-    ]
-   },
-   "ai_pair": {
-    "key": "fcc1632daf57699e5df1f206e84195da040b87e4db54ee5dc185b9d29233afc8",
-    "held": {
-     "verdict": "problem",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
-     "pair": {
-      "issue": 10219,
-      "at": "2026-12-31T12:02:25Z",
-      "verdict": "problem",
-      "readback": "For every finite multiclass problem with ±1 or unobserved labels and any low-rank feasible W, the sets of least-rank solutions of the exact observed-equality formulation and of the existential observed-value formulation coincide, and there exists a least-rank solution whose rank is at most rank W.",
-      "note": "The printed passage only says the multiclass problem can be cast as (1.13)/(eq. rank-min-prob-general) with observations f_i* W e_j; it does not assert the two least-rank feasible-solution characterisations are equivalent or that a least-rank solution exists. The Lean also permits unobserved entries only as none and models ‘low-rank’ as rank W < K rather than the paper’s ‘significantly smaller than K’, so it states additional and stronger facts not present in this passage.",
-      "checklist": {
-       "quantifiers": false,
-       "bounds": true,
-       "hypotheses": false,
-       "conventions": false,
-       "definitions": false,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": false
-      }
-     },
-     "readback": "For every finite feature set indexed by n and every collection of K coefficient vectors W, and for every set S of observed (i,j) pairs whose labels are ±1, the equality constraints ∑ₐ W(a,j) f(i,a)=y(i,j) on S are equivalent to the matrix-product coordinate equations ∑ₐ∑_b f(i,a)W(a,b)δ_{bj}=y(i,j) on S.",
-     "note": "第二版与原文有出入，需复查两版。The printed passage only says the multiclass problem can be cast as (1.13)/(eq. rank-min-prob-general) with observations f_i* W e_j; it does not assert the two least-rank feasible-solution characterisations are equivalent or that a least-rank solution exists. The Lean also permits unobserved entries only as none and models ‘low-rank’ as rank W < K rather than the paper’s ‘significantly smaller than K’, so it states additional and stronger facts not present in this passage.",
-     "pair_key": "fcc1632daf57699e5df1f206e84195da040b87e4db54ee5dc185b9d29233afc8"
-    }
+    "tries": 1,
+    "errors": []
    }
   },
   "A10219.claim_55": {
@@ -51573,11 +51571,88 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "f7bf72bd846504ade85bab87bb9c2a222fea9191d4c375b25749bf305c58fe7e",
+     "at": "2027-01-01T17:42:13Z"
+    },
+    "lsp_stuck": {
+     "key": "ceb976eb3f37f6d03ef87f5f636b9c7972042fb332948f67023f5283e3902e20",
+     "at": "2027-01-01T17:42:11Z"
+    },
+    "errors": [
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+    ]
+   },
+   "ai_pair": {
+    "key": "186fc57de5949cba56ca51f5fe9f01d2818df63d2bafcec4e6090d85c344f416",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10219,
+      "at": "2027-01-01T17:32:30Z",
+      "verdict": "ok",
+      "readback": "For every pair of positive or possibly degenerate finite dimensions, every M and X and every observed set Ω, if X and M have equal sampled entries and there exists a dual function on Ω whose sampling adjoint is a nuclear-norm subgradient of X, then X is feasible and minimizes the nuclear norm among all matrices agreeing with M on Ω.",
+      "note": "The same sentence in Section 3 establishes the stated sufficient condition. `samplingAdjoint` produces a matrix supported on Ω, `IsSubgradient` is the printed inequality in (3.2), and `IsSolution` states feasibility together with minimality of the nuclear norm.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every finite real matrix size and observed-entry set S, if X and M agree on S, W is supported inside S, and W satisfies the subgradient inequality for the nuclear norm at X against every matrix Y, then X has nuclear norm at most that of every matrix agreeing with M on S.",
+     "note": "Section 3, just before the subgradient formula, says: 'Standard convex optimization theory asserts that X is solution to (1.5) if there exists a dual vector (or Lagrange multiplier) such that RΩ*λ is a subgradient of the nuclear norm at the point X'. Support inside S is exactly the condition that the multiplier comes from the sampling adjoint, and the Lean conclusion is global nuclear-norm minimization over the feasible affine set.",
+     "pair_key": "186fc57de5949cba56ca51f5fe9f01d2818df63d2bafcec4e6090d85c344f416"
+    }
    }
   },
   "A10219.claim_62": {
    "original": "\\label{sec:bernoulli}\n\n\nInstead of showing that the theorem holds when $\\Omega$ is a set of\nsize $m$ sampled uniformly at random, we prove the theorem for a\nsubset $\\Omega'$ sampled according to the {\\em Bernoulli model}. Here\nand below, $\\{\\delta_{ij}\\}_{1\\le i \\le n_1, 1\\le j \\le n_2}$ is a\nsequence of independent identically distributed $0/1$ Bernoulli random\nvariables with\n\\begin{equation}\n\\label{eq:delta}\n\\P(\\delta_{ij} = 1) = p \\equiv \\frac{m}{n_1n_2},\n\\end{equation}\nand define\n\\begin{equation}\n\\label{eq:Omega}\n  \\Omega' = \\{ (i,j) : \\delta_{ij} = 1\\}.\n\\end{equation}\nNote that $\\E |\\Omega'| = m$, so that the average cardinality of\n$\\Omega'$ is that of $\\Omega$.  Then following the same reasoning as\nthe argument developed in Section II.C of~\\cite{CRT06} shows that\nthe probability of `failure' under the uniform model is bounded by 2\ntimes the probability of failure under the Bernoulli model; the\nfailure event is the event on which the solution to \\eqref{eq:sdp}\nis not exact.  Hence, we can restrict our attention to the Bernoulli\nmodel and from now on, we will assume that $\\Omega$ is given by\n\\eqref{eq:Omega}.  This is advantageous because the Bernoulli model\nadmits a simpler analysis than uniform sampling thanks to the\nindependence between the $\\delta_{ij}$'s.",
    "plain": "任意真矩阵及固定大小 m 和同均值的 Bernoulli 样本。0≤m≤ab，两个失败概率之比按不等式书写。asEdges 把逐行子集转为掩码，失败指不能唯一精确核范数恢复。均匀失败概率至多独立采样失败概率的两倍。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "Section 4.1 states: 'the probability of failure under the uniform model is bounded by 2 times the probability of failure under the Bernoulli model'. The Lean numerator counts exact-cardinality subsets and the denominator is their binomial count; `gridPr` gives the independent entrywise Bernoulli distribution with p=m/(ab).",
+     "readback": "For every positive matrix dimensions a,b, every integer m with 0 ≤ m ≤ ab, and every matrix M, the probability that M is not the unique nuclear-norm minimizer when an exact m-element subset is sampled uniformly is at most twice the probability of the same failure event when every entry is included independently with probability m/(ab).",
+     "at": "2027-01-01T19:13:19Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T16:25:43Z",
+      "verdict": "ok",
+      "readback": "For all positive n1,n2, all m ≤ n1 n2, and every n1-by-n2 real matrix M, the uniform probability over all m-element observation sets that M is not the unique nuclear-norm minimizer is at most twice the corresponding Bernoulli failure probability with entry probability m/(n1 n2).",
+      "note": "The printed sentence in Section 4.1 again says the uniform failure probability is bounded by twice the Bernoulli failure probability. `ExactRecovery` expresses that M is the unique minimizer, and the two Lean sums use respectively the normalized exact-cardinality count and the independent Bernoulli weight p^k(1-p)^(N-k).",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [
@@ -51676,6 +51751,42 @@
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
+   },
+   "ai_pair": {
+    "key": "f56e4eae2045a7c4b5f5e05788664fbfdbcff9f53838f35936dcd6d89fd6586a",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10232,
+      "at": "2027-01-01T05:32:10Z",
+      "verdict": "problem",
+      "readback": "For every positive n and p, a sign matrix is drawn uniformly from all Boolean n-by-p sign matrices; thus every coordinate is +1 or -1 with probability 1/2, every complete sign matrix has probability 2^{-np}, the normalized design entry is the sign divided by √n, and every column in every realization has squared Euclidean norm 1.",
+      "note": "At PDF p. 25, §4.2, the paper states that the entries are “i.i.d. entries taking on values ±1, each with probability 1/2” and are divided by √n so columns have unit norm; the uniform distribution over sign matrices here captures those facts correctly. However, the paper continues “This simply amounts to measuring differences among randomly selected subsets of coordinates,” and adds the 0/1-entry aggregate pooling interpretation. The Lean proposition contains neither the measurement-as-differences assertion nor the 0/1 pooling alternative.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For every positive number of rows n, every p, every pair of real n-by-p matrices X and ε, and every vector b ∈ R^p, if each ε_ij is either 1 or -1 and every X_ij equals ε_ij/√n, then every column of X has squared Euclidean norm 1, and every row product (Xb)_i equals the sum of the b_j with ε_ij = 1 minus the sum of the b_j with ε_ij = -1, all divided by √n.",
+     "note": "At PDF p. 25, §4.2, the paper says: “the design matrix has i.i.d. entries taking on values ±1, each with probability 1/2 (the entries are then divided by √n so that the columns have unit norm).” The Lean claim instead quantifies over every arbitrary ±1 matrix and therefore drops the i.i.d. and equiprobability assertions. It also omits the stated 0/1-entry pooling alternative, although its difference-of-sums formula correctly expresses the ±1 measurement operation.",
+     "pair_key": "f56e4eae2045a7c4b5f5e05788664fbfdbcff9f53838f35936dcd6d89fd6586a"
+    }
    }
   },
   "A10232.claim_52": {

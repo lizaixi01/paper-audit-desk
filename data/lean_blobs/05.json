@@ -51034,14 +51034,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "f4603bceecc514a8bec74e375d1ad8142c601f9d1b82353637abd2008687d7d0",
-     "at": "2027-01-01T15:39:15Z"
+     "at": "2027-01-01T19:59:56Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限（TimeoutError）"
     ],
     "lsp_stuck": {
      "key": "3117475b51645b8b2889228c5d344000a972460f5e58c3638f6d3f676e922d1c",
-     "at": "2027-01-01T14:53:20Z"
+     "at": "2027-01-01T19:15:54Z"
     }
    }
   },
@@ -51454,6 +51454,42 @@
      "key": "820f737b4dcc6caf2705572efdec30028c06c869d26fd64b0e95250e050c2d39",
      "at": "2027-01-01T15:18:53Z"
     }
+   },
+   "ai_pair": {
+    "key": "76d2be3f3143c44b3228c5195d236f8ba8d896ef715229de7163adf78fba587f",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10234,
+      "at": "2027-01-01T02:02:35Z",
+      "verdict": "problem",
+      "readback": "For every joint probability measure on R^2 whose marginal second moments are finite, the Lean definition first computes the exponent-two distance correlation directly by integrating the squared characteristic-function difference against |t|^{-3}|s|^{-3}, and then asserts that this quantity equals the absolute value of the ordinary population correlation coefficient.",
+      "note": "PDF p. 17 says “if p=q=1, then R_(2)=|ρ|,” but Lemma 1 and the α-integral are formulated for 0<α<2; at α=2 the weight 1/(|t|^3|s|^3) gives a near-zero divergence proportional to Var(X)^2/(|t||s|), so the self-energy is not Bochner-integrable. In Mathlib’s convention the integral of a non-integrable real function is 0, making vx and vy zero and forcing the fallback distance correlation to 0 even when |ρ|>0. Thus the Lean definition does not implement the printed α=2 specialization, which must be understood via the α→2 limit or its resulting covariance identity.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": false
+      }
+     },
+     "readback": "For any probability space and square-integrable real random variables X,Y whose variances are nonzero, the population exponent-two distance correlation, formed from 4 times the squared covariance and the corresponding squared distance variances, equals the absolute value of the ordinary population correlation coefficient.",
+     "note": "第二版与原文有出入，需复查两版。PDF p. 17 says “if p=q=1, then R_(2)=|ρ|,” but Lemma 1 and the α-integral are formulated for 0<α<2; at α=2 the weight 1/(|t|^3|s|^3) gives a near-zero divergence proportional to Var(X)^2/(|t||s|), so the self-energy is not Bochner-integrable. In Mathlib’s convention the integral of a non-integrable real function is 0, making vx and vy zero and forcing the fallback distance correlation to 0 even when |ρ|>0. Thus the Lean definition does not implement the printed α=2 specialization, which must be understood via the α→2 limit or its resulting covariance identity.",
+     "pair_key": "76d2be3f3143c44b3228c5195d236f8ba8d896ef715229de7163adf78fba587f"
+    }
    }
   },
   "A10234.claim_43": {
@@ -51619,6 +51655,47 @@
   "A10236.claim_36": {
    "original": "iterations. In particular, the backward stepwise deletion regression which deletes one variable each time in ITRRS until the number of remaining variables drops to below sample size might not work in general as it requires $p-d$ iterations. When $p$ is of exponential",
    "plain": "任意首集是全部 p 个指标且每轮删一列的序列。p>n>d，终止时刻 k。将各轮基数相差一及终值写成离散递推。达到 d 时恰好做了 p−d 轮。未声称每次删除必丢失真变量。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "ok",
+     "note": "The paper states that backward stepwise deletion “deletes one variable each time … until the number of remaining variables drops to below sample size” and “requires p-d iterations.” The Lean claim captures exactly the cardinality telescope from p to d; because d<n<p, p-d is ordinary nontruncated natural subtraction.",
+     "readback": "If a sequence of subsets of a p-element index set starts with the full set, ends with cardinality d, and reduces cardinality by exactly one at each of k steps, with d<n<p, then k=p-d.",
+     "at": "2027-01-01T19:13:19Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-28T17:20:30Z",
+      "verdict": "ok",
+      "readback": "For positive n, p, k and δ∈(0,1) with n<p, if d=floor(δ^k p) satisfies d<n and floor(δ^{k-1}p)≥n, then exactly p-d unit deletions are necessary and sufficient to take a natural-number size from p down to d.",
+      "note": "The source's ITRRS stops at d=[δ^k p]<n with [δ^{k-1}p]≥n and says deletion one variable at a time requires p-d iterations. The Lean claim states both the floor-defined stopping condition and the minimality of p-d one-step decrements. The case d=0 is harmless because iterated natural subtraction then first reaches zero after p steps.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2027-01-01T19:13:19Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_36",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -52037,6 +52114,33 @@
   "A10324.claim_2": {
    "original": "\\begin{lemma}\\label{error in x neighborhood small}\nThere exists a constant $c_3$ not depending on $n$ such that \n\\[\n0 \\leq \\frac{1}{|N(x)|} \\sum_{y\\sim x} d_y - \\lambda_1 \\mathbf{v}_y \\leq c_3\\sqrt{n}.\n\\]\n\\end{lemma}",
    "plain": "对最大化谱半径与平均度之差的连通图，取特征向量最大分量所在顶点，对邻点的度数减去对应谱项后求平均。该平均值非负，且至多是常数乘以顶点数的平方根。按原证明补全求和括号。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10324,
+     "verdict": "problem",
+     "note": "Lemma 17 is printed as: 'There exists a constant c3 not depending on n such that 0 ≤ (1/|N(x)|) ∑_{y~x} d_y - λ_1 v_y ≤ c3√n.' The printed TeX leaves the final -λ_1 v_y outside the summation and its index y unbound, whereas this Lean formulation silently places the subtraction inside the summed average. It also adds a positive C and replaces the printed n-range by an eventual-at-top quantifier, although finite exceptional n could in principle be absorbed into the constant. Thus it silently regularizes the displayed expression and changes the quantified form.",
+     "readback": "There is a positive real constant C and a threshold such that, for all sufficiently large n, every connected n-vertex graph G maximizing spectral radius minus average degree among connected graphs on the same vertex set, together with every positive principal eigenvector v normalized to have maximum entry 1 at a vertex x, satisfies 0 ≤ (∑ over neighbors y of x of (deg(y) - λ(G)·v_y)) / deg(x) ≤ C√n.",
+     "at": "2027-01-01T17:59:28Z",
+     "pair": {
+      "issue": 10324,
+      "at": "2026-12-30T19:49:10Z",
+      "verdict": "problem",
+      "readback": "There is a real constant c3 such that, for every natural number n and every connected graph G on n vertices maximizing spectral radius minus average degree among connected graphs on the same vertex set, every positive adjacency-eigenvector v for the largest eigenvalue, normalized so that v_x = 1 and all entries are at most 1, satisfies 0 ≤ (1/|N(x)|) ∑ over neighbors y of x of (deg(y) - λ(G)·v_y) ≤ c3√n.",
+      "note": "The paper states: 'There exists a constant c3 not depending on n such that 0 ≤ (1/|N(x)|) ∑_{y~x} d_y - λ_1 v_y ≤ c3√n.' As in the other translation, peer_claim_2 puts deg(y) - λ(G)v_y inside the sum and under the average, silently correcting the printed summation scope. Because it quantifies over all n, the case n = 1 with x having no neighbors enters; Lean's 1/0 = 0 then evaluates the average as 0, although the paper's displayed quotient by |N(x)| is undefined there. The internal name claim_1 was counted only as this single translation of Lemma 17.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -52063,42 +52167,6 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
-   },
-   "ai_pair": {
-    "key": "564007b9628741cd45c1770845e32f19351e6d2a6975565d5319402dce469dc3",
-    "held": {
-     "verdict": "problem",
-     "checklist": {
-      "quantifiers": false,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": false
-     },
-     "pair": {
-      "issue": 10324,
-      "at": "2026-12-30T19:49:10Z",
-      "verdict": "problem",
-      "readback": "There is a real constant c3 such that, for every natural number n and every connected graph G on n vertices maximizing spectral radius minus average degree among connected graphs on the same vertex set, every positive adjacency-eigenvector v for the largest eigenvalue, normalized so that v_x = 1 and all entries are at most 1, satisfies 0 ≤ (1/|N(x)|) ∑ over neighbors y of x of (deg(y) - λ(G)·v_y) ≤ c3√n.",
-      "note": "The paper states: 'There exists a constant c3 not depending on n such that 0 ≤ (1/|N(x)|) ∑_{y~x} d_y - λ_1 v_y ≤ c3√n.' As in the other translation, peer_claim_2 puts deg(y) - λ(G)v_y inside the sum and under the average, silently correcting the printed summation scope. Because it quantifies over all n, the case n = 1 with x having no neighbors enters; Lean's 1/0 = 0 then evaluates the average as 0, although the paper's displayed quotient by |N(x)| is undefined there. The internal name claim_1 was counted only as this single translation of Lemma 17.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": false,
-       "as_printed": false
-      }
-     },
-     "readback": "There is a positive real constant C and a threshold such that, for all sufficiently large n, every connected n-vertex graph G maximizing spectral radius minus average degree among connected graphs on the same vertex set, together with every positive principal eigenvector v normalized to have maximum entry 1 at a vertex x, satisfies 0 ≤ (∑ over neighbors y of x of (deg(y) - λ(G)·v_y)) / deg(x) ≤ C√n.",
-     "note": "Lemma 17 is printed as: 'There exists a constant c3 not depending on n such that 0 ≤ (1/|N(x)|) ∑_{y~x} d_y - λ_1 v_y ≤ c3√n.' The printed TeX leaves the final -λ_1 v_y outside the summation and its index y unbound, whereas this Lean formulation silently places the subtraction inside the summed average. It also adds a positive C and replaces the printed n-range by an eventual-at-top quantifier, although finite exceptional n could in principle be absorbed into the constant. Thus it silently regularizes the displayed expression and changes the quantified form.",
-     "pair_key": "564007b9628741cd45c1770845e32f19351e6d2a6975565d5319402dce469dc3"
-    }
    }
   },
   "A3805s3.claim_1": {
@@ -52881,6 +52949,42 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "e68feea2477c9a03139bc191d7a7788209916ec36d565725c4757dfa466f1949",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 11355,
+      "at": "2026-12-31T04:33:49Z",
+      "verdict": "ok",
+      "readback": "For every pair of vertex types V,W, every d>1, every symmetric loopless finitely-neighbored degree-≤d relation on each type, every surjective neighbor-set bijection π, every upper-half-plane z, and every pair of matrices G and T whose rows are square-summable and satisfy the paper's two resolvent equations, if π(x)=i and every fiber series of the x-th row of T is summable, then for every j that fiber series sums to G_{i j}.",
+      "note": "The paper's displayed covering identity is immediately qualified by “if the right-hand side is summable”, and Appendix B, Lemma B.1 states the same identity for all i,j. The Lean translation records the resolvent row equations directly and makes the required summability an explicit hypothesis before taking the tsum. Allowing d>1 is harmless because the only excluded algebraic singularity is d-1=0.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every natural number d at least 3, every pair of (possibly infinite) simple graphs G and H whose vertex degrees are bounded by d, every surjective local-bijection covering π from H to G, every complex number z in the open upper half-plane, all vertices i,j of G and every vertex x of H with π(x)=i, the family of resolvent entries G̃_{x y} indexed by all y in the fiber π^{-1}(j) has an unordered sum in ℂ, and that sum equals G_{i j}.",
+     "note": "Appendix B states: “Given a covering π: G̃ → G of graphs ... for all vertices i,j in G, the Green's functions obey G_{ij} = ∑_{y:π(y)=j} G̃_{xy}.” The Lean statement preserves the simple-graph, degree-at-most-d, covering, upper-half-plane and arbitrary-lift hypotheses, and HasSum expresses the asserted infinite-sum equality. The bound d ≥ 3 also avoids the zero normalization at d=1 and agrees with the paper's standing d ≥ 3 convention.",
+     "pair_key": "e68feea2477c9a03139bc191d7a7788209916ec36d565725c4757dfa466f1949"
+    }
    }
   },
   "A2924s19.claim_1": {

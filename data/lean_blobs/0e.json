@@ -29236,6 +29236,20 @@
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 27s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "b3678323aa210b0b9674984953da4b11d4113e94fcd24991475f2e37191ee7a8",
+     "at": "2027-01-01T17:35:40Z"
+    },
+    "errors": [
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+    ],
+    "lsp_stuck": {
+     "key": "078870bda0f73568d1bc50979ec63acf4618a215b1370819ac63e01c6396bf8e",
+     "at": "2027-01-01T17:59:07Z"
+    }
    }
   },
   "A3728.claim_2": {
@@ -51174,7 +51188,7 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "9361e644b587f75ea8a8e13e113df2e114c3f39f32c342787af7f5af534e1d3d",
-     "at": "2027-01-01T14:53:21Z"
+     "at": "2027-01-01T19:15:51Z"
     },
     "errors": [
      "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
@@ -51271,6 +51285,47 @@
   "A10234.claim_20": {
    "original": "The statistic V_n(𝐗) = 0 if and only if every sample observation is identical.",
    "plain": "所有正维、正样本量和任意观测行。包括 n=1，逐对等同。样本 dVar 是双中心距离矩阵元素平方平均的非负平方根。样本 dVar 为零当且仅当全部观测相等。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "ok",
+     "note": "Remark 2 on PDF p. 6 says: “The statistic V_n(X)=0 if and only if every sample observation is identical.” The Lean statement uses the positive p and n conventions from the paper, and the self double-centered expression is a sum of squares, so Real.sqrt introduces no spurious zero case.",
+     "readback": "For every positive dimension p and sample size n, and every sample of n vectors in R^p, the empirical distance variance V_n(X), represented as the square root of the self empirical distance-covariance expression, is zero if and only if every pair of sample observations is equal.",
+     "at": "2027-01-01T20:09:48Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2027-01-01T16:46:12Z",
+      "verdict": "ok",
+      "readback": "For every positive n and p and every n-by-p real sample matrix X, the empirical distance variance computed from Euclidean row distances is zero if and only if all rows of X are identical.",
+      "note": "This also matches the sentence in Remark 2 on PDF p. 6: “V_n(X)=0 if and only if every sample observation is identical.” Matrices with coordinates in Fin p represent the same Euclidean vectors as in the paper, and the positive n condition avoids division by zero.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2027-01-01T20:09:48Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_20",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51400,6 +51455,42 @@
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
+   },
+   "ai_pair": {
+    "key": "89b808b374f6696eedc48a1bd6017e3de334224938f67fec61970ea842ac73b8",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-31T15:09:08Z",
+      "verdict": "ok",
+      "readback": "For square-integrable one-dimensional random variables the population exponent-two distance correlation equals the absolute population correlation; and for every positive finite sample of real pairs, the empirical exponent-two distance correlation equals the absolute sample correlation and the empirical exponent-two distance covariance equals twice the absolute MLE sample covariance.",
+      "note": "The sample and population identities are both explicitly stated in the sentence on PDF p. 17: “R_(2)=|ρ|, R_n^(2)=|ρ̂| and V_n^(2)=2|σ̂_xy|.” The Lean definitions use 4 times covariance squared for exponent two, which gives exactly these ratios and the factor 2, while the zero-variance fallbacks match the definitions of distance correlation.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every positive sample size and all one-dimensional real samples X,Y, whenever both sample variances are positive the empirical exponent-two distance correlation equals the absolute sample correlation, and always the exponent-two empirical distance covariance equals twice the absolute value of the maximum-likelihood sample covariance.",
+     "note": "PDF p. 17 states that for p=q=1, “R_n^(2)=|ρ̂| and V_n^(2)=2|σ̂_xy|, where σ̂_xy is the maximum likelihood estimator of Cov(X,Y).” Here covN is the 1/n maximum-likelihood covariance, and the double-centered squared-distance calculation yields 4 times its square, whose square root is 2|covN|.",
+     "pair_key": "89b808b374f6696eedc48a1bd6017e3de334224938f67fec61970ea842ac73b8"
+    }
    }
   },
   "A10236.claim_27": {

@@ -17407,15 +17407,15 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ],
     "mcp_stuck": {
      "key": "5d8e04f1a4598cbcb9a96af949ebe4fced6fc28fea9fb3c812077747ddea95d0",
-     "at": "2027-01-01T14:53:16Z"
+     "at": "2027-01-01T19:15:51Z"
     },
     "lsp_stuck": {
      "key": "ca19a25e66985d7d744a0ec79d5ce75ab496ef354978cf767e533e76ae631f2f",
-     "at": "2027-01-01T13:21:31Z"
+     "at": "2027-01-01T17:58:57Z"
     }
    }
   },
@@ -55267,6 +55267,47 @@
   "A10219.claim_59": {
    "original": "(see, e.g.,~\\cite{Lewis03,Watson92}). To express these properties\nconcisely, it is convenient to introduce the orthogonal decomposition\n$\\R^{n_1 \\times n_2} = T \\oplus T^\\perp$ where $T$ is the linear space\nspanned by elements of the form $\\vct{u}_k \\vct{x}^*$ and $\\vct{y}\n\\vct{v}_k^*$, $1 \\le k \\le r$, where $\\vct{x}$ and $\\vct{y}$ are\narbitrary, and $T^\\perp$ is its orthogonal complement.  Note that\n$\\textrm{dim}(T) = r(n_1+n_2-r)$, precisely the number of degrees of\nfreedom in the set of $n_1 \\times n_2$ matrices of rank $r$. $T^\\perp$ is\nthe subspace of matrices spanned by the family $(\\vct{x}\\vct{y}^*)$,\nwhere $\\vct{x}$ (respectively $\\vct{y}$) is any vector orthogonal to\n$U$ (respectively $V$).\n\nThe orthogonal projection $\\PT$ onto $T$ is given by\n\\begin{equation}\n  \\label{eq:PT}\n  \\PT(\\mtx{X}) = \\mtx{P}_U \\mtx{X} + \\mtx{X} \\mtx{P}_V  - \\mtx{P}_U \\mtx{X} \\mtx{P}_V,\n\\end{equation}\nwhere $\\mtx{P}_{U}$ and $\\mtx{P}_V$ are the orthogonal projections\nonto $U$ and $V$.  Note here that while $\\mtx{P}_{U}$ and\n$\\mtx{P}_V$ are matrices, $\\PT$ is a linear operator mapping\nmatrices to matrices.  We also have\n\\[\n\\PTc(\\mtx{X}) = (\\OpId - \\PT)(\\mtx{X}) = (\\mtx{I}_{n_1} -\n\\mtx{P}_{U}) \\mtx{X} (\\mtx{I}_{n_2} - \\mtx{P}_{V})\n\\]\nwhere $\\mtx{I}_d$ denotes the $d\\times d$ identity matrix. With",
    "plain": "任意两个正交标架和同型 X。不受采样集合限制，正交补在全空间。tangent 为 UB+AVᵀ，tangentProj 为三项展开。像属于 T、残差与整个 T 正交且等于两侧余投影相乘。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "The paper states: “The orthogonal projection P_T onto T is given by P_T(X)=P_U X+X P_V−P_U X P_V,” and then gives P_{T^\\perp}(X)=(I−P_T)(X)=(I_{n1}−P_U)X(I_{n2}−P_V). The Lean formula and the accompanying membership and orthogonality assertions match these identities under the orthonormal-frame hypothesis.",
+     "readback": "For all natural m, n, r and real matrices U : Fin m×Fin r and V : Fin n×Fin r whose columns satisfy UᵀU=I and VᵀV=I, and for every real m×n matrix X, the formula UUᵀX + XVVᵀ − UUᵀXVVᵀ belongs to the tangent space T, its complement is Frobenius-orthogonal to every member of T, and X minus that formula equals (I−UUᵀ)X(I−VVᵀ).",
+     "at": "2027-01-01T17:59:29Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:17:17Z",
+      "verdict": "ok",
+      "readback": "For all dimensions and a reduced SVD X0 = ∑ σ_k u_k v_k* with orthonormal u and v and positive σ, if PU and PV are orthogonal projections onto the spans of u and v and if PT and PTc are orthogonal projections onto the printed spaces T and T-perp, then for every matrix X, PT(X) is the sum-minus-product projection formula, PTc(X)=(id−PT)(X), and PTc(X)=(I−PU)X(I−PV).",
+      "note": "The source defines T as the span of matrices u_k x* and y v_k*, defines T-perp via vectors orthogonal to U and V, and then states the projection formula and PTc(X)=(id−PT)(X). The peer formalization keeps the reduced-SVD orthonormality and both coherences of the decomposition, and its conclusions are exactly those displayed identities.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T17:59:29Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_59",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -55295,6 +55336,47 @@
   "A10219.claim_61": {
    "original": "To compute the solution to \\eqref{eq:frob2}, we introduce the\noperator $\\cAOT$ defined by\n\\[\n\\cAOT(\\mtx{M}) = \\PO \\PT (\\mtx{M}).\n\\]\nThen, if $\\cAOT^* \\cAOT = \\PT \\PO \\PT$ has full rank when restricted\nto $T$, the minimizer to \\eqref{eq:frob2} is given by\n\\begin{equation}\n  \\label{eq:Lambda1}\n  \\mtx{Y} = \\cAOT (\\cAOT^* \\cAOT)^{-1}(\\mtx{E}),\n\\qquad \\mtx{E} \\equiv  \\sum_{k  = 1}^r \\vct{u}_k \\vct{v}_k^*.\n\\end{equation}\nWe clarify the meaning of \\eqref{eq:Lambda1} to avoid any confusion.\n$(\\cAOT^* \\cAOT)^{-1}(\\mtx{E})$ is meant to be that element\n$\\mtx{F}$ in $T$ obeying $(\\cAOT^* \\cAOT)(\\mtx{F}) = \\mtx{E}$.",
    "plain": "采样投影复合在整个 T 上双射。对每个切向右侧有唯一切向原像。F 是 UVᵀ 的切向原像，Y=P_Ω P_T F。该公式给出最小二乘问题唯一解。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "The paper states that when P_T P_Ω P_T has full rank when restricted to T, the minimizer is Y=A_{ΩT}(A_{ΩT}*A_{ΩT})^{-1}(E)=P_Ω P_T(F). The Lean version replaces full rank by the equivalent finite-dimensional bijection condition and expresses the same F, Y, and unique Frobenius minimizer.",
+     "readback": "For all dimensions, observed sets S, and orthonormal-column U and V, if the equation P_T P_S P_T(B)=A has a unique tangent solution A for every tangent B, then there exists F in T with P_T(P_S P_T(F))=∑u_kv_k*, and Y=P_S P_T(F) is the unique minimizer of squared Frobenius energy among all matrices Z satisfying P_T(P_S Z)=∑u_kv_k*.",
+     "at": "2027-01-01T17:59:29Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:53:16Z",
+      "verdict": "ok",
+      "readback": "For all positive-dimensional m×n matrix spaces and orthonormal-column U and V, if P_T P_Ω P_T has trivial kernel on T, then there is a unique F in T solving P_T(P_Ω F)=∑u_kv_k*, and P_ΩF is the unique Frobenius minimizer among all matrices X satisfying P_T(P_ΩX)=∑u_kv_k*.",
+      "note": "The printed formula is Y=A_{ΩT}(A_{ΩT}*A_{ΩT})^{-1}(E). The peer formalization uses injectivity on the finite-dimensional T-space, which gives existence and uniqueness of F, then takes the mask of T-projected F and proves unique Frobenius minimization, matching the source.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T17:59:29Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_61",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

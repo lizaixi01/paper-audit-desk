@@ -51978,14 +51978,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "777de384a55b7ba8533514ffea5b5066db710cb52c75f6bca5b42a71518f97d2",
-     "at": "2027-01-01T14:53:24Z"
+     "at": "2027-01-01T19:15:56Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "b7decccad3615d9131e3aff87738c77b70233c66b52ba91662466e0276de942a",
-     "at": "2027-01-01T14:53:23Z"
+     "at": "2027-01-01T19:15:55Z"
     }
    }
   },
@@ -52078,7 +52078,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -52088,7 +52088,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -52480,6 +52480,42 @@
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
+   },
+   "ai_pair": {
+    "key": "09a5c732bea641f6e8a98b4ec22b7e1b853cbad46b477a984af1c1879ae75539",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10234,
+      "at": "2027-01-01T08:15:58Z",
+      "verdict": "ok",
+      "readback": "For positive p,q, under a probability law whose R^p×R^q pair has product marginals and finite first and second vector moments, the full permutation symmetrization of the raw four-pair distance kernel has zero conditional first moment in its fixed argument; and for every positive finite sample size, the fourfold average of the raw kernel equals the empirical distance-covariance square.",
+      "note": "This captures the first-order degeneracy asserted in Remark 3, PDF p. 16, and its raw kernel is exactly the three-term expression |X1-X2||Y1-Y2| + |X1-X2||Y3-Y4| - 2|X1-X2||Y1-Y3| evaluated in the remark. Averaging the kernel over all permutations does not change the ordered V-statistic average, so the finite-sample identity also correctly reproduces V_n^2.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For positive dimensions p,q, the empirical distance-covariance square on every finite sample equals a fourfold average of the kernel |X_i-X_j|[(|Y_i-Y_j|-|Y_k-Y_j|)-(|Y_i-Y_l|-|Y_k-Y_l|)]; moreover, under product-marginal probability laws with finite second moments, the integral of that kernel against three independent additional pairs vanishes for each fixed pair, and so do the integrals after each of the three listed permutations of the arguments.",
+     "note": "Remark 3 on PDF p. 16 states that under independence “V_n^2 is a degenerate kernel V-statistic. The first-order degeneracy follows from inequalities proved in [10].” The finite-sample four-index identity is the algebra of the same kernel, and MemLp 2 supplies the integrated second moments needed for the degeneracy integrals.",
+     "pair_key": "09a5c732bea641f6e8a98b4ec22b7e1b853cbad46b477a984af1c1879ae75539"
+    }
    }
   },
   "A10234.claim_40": {
@@ -52518,6 +52554,42 @@
     "mcp_stuck": {
      "key": "2b48594fbdc120316d103de0234e242668eaad7cc93dd5ee34c6eba437f9ca3b",
      "at": "2027-01-01T17:31:57Z"
+    }
+   },
+   "ai_pair": {
+    "key": "d394f4b6f17278e94ae6715f77c82185e38cec4adce2af50ca0f90a5786e303e",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10234,
+      "at": "2027-01-01T04:23:12Z",
+      "verdict": "problem",
+      "readback": "For every positive-dimensional sample with nonzero sample-covariance determinant, and for every invertible affine transformation, the squared Mahalanobis standardized distance between every pair of transformed rows equals that between the original rows; the same holds separately for X and Y. The final conjunct merely repeats the defining expression for the affine distance-correlation square.",
+      "note": "Page 17 says: “Although the sample vectors in (3.2) are not invariant to affine transformations, the distances … are invariant to affine transformations.” This formalization verifies only the invariant-distance clause and then adds a tautological restatement of its own definition; it never formalizes the printed assertion that the standardized sample vectors themselves are not invariant. The transformed-distance invariance does follow correctly, so the defect is the omitted negative clause rather than the Mahalanobis calculation.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For every positive-dimensional sample with more than one observation, an invertible symmetric positive-definite square root R of the sample covariance satisfies that translating all observations by any nonzero vector leaves the sample covariance unchanged while changing the whitened sample matrix. Moreover, for nondegenerate samples X and Y, any invertible affine transformations of X and Y preserve their standardized Mahalanobis distance tables, and hence preserve the resulting empirical distance-correlation value.",
+     "note": "第二版与原文有出入，需复查两版。Page 17 says: “Although the sample vectors in (3.2) are not invariant to affine transformations, the distances … are invariant to affine transformations.” This formalization verifies only the invariant-distance clause and then adds a tautological restatement of its own definition; it never formalizes the printed assertion that the standardized sample vectors themselves are not invariant. The transformed-distance invariance does follow correctly, so the defect is the omitted negative clause rather than the Mahalanobis calculation.",
+     "pair_key": "d394f4b6f17278e94ae6715f77c82185e38cec4adce2af50ca0f90a5786e303e"
     }
    }
   },

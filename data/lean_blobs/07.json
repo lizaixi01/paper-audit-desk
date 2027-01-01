@@ -50771,10 +50771,10 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "a913c4c654244b06f578dbddc410ae0d193ac80b45a5589b78331751ce05eea8",
-     "at": "2027-01-01T14:53:24Z"
+     "at": "2027-01-01T19:15:56Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ],
     "lsp_stuck": {
      "key": "a1ec24e421fddbc005ce1036e586a57b79a26b7a9c0fcdfb511ebd1761016e0c",
@@ -50788,7 +50788,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -51202,6 +51202,43 @@
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
+   },
+   "ai_first": {
+    "key": "d6bbd56fc5a25cf3102c115418cdc89d79434fa24e3439d5e1a5669826d69920",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10234,
+      "at": "2027-01-01T10:58:30Z",
+      "verdict": "ok",
+      "readback": "Under a probability measure with measurable R^p- and R^q-valued maps having finite first moments, for all frequencies t,s the joint-characteristic-function residual equals the integral of the centered exponentials, and its squared norm satisfies the same two successive upper bounds and the same printed product equality involving the two marginal characteristic functions.",
+      "note": "The four conjuncts follow the displayed inequality chain in the proof of Theorem 3(i), PDF p. 11, including the printed equality to (1-|f_X(t)|^2)(1-|f_Y(s)|^2). The expression exp(i(〈t,X〉+〈s,Y〉)) is the same joint complex exponential used in the source.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every probability space, positive dimensions p and q, measurable R^p- and R^q-valued random vectors with finite first moments, and every t,s, the difference between the joint characteristic function and the product of marginals equals the integral of the two centered exponentials; its squared norm is bounded successively by the squared integral of their absolute product and by the integral of the product of their squared absolute values, and that last integral is asserted to equal (1-|f_X(t)|^2)(1-|f_Y(s)|^2).",
+     "note": "The displayed chain in the proof of Theorem 3(i) on PDF p. 11 reads: “|E[UV]|^2 ≤ (E[|U||V|])^2 ≤ E[|U|^2|V|^2] = (1-|f_X(t)|^2)(1-|f_Y(s)|^2).” The Lean statement preserves that printed chain literally, including the final product-identity step, rather than silently replacing it by a correct Cauchy–Schwarz factorization."
+    },
+    "provider": "strong",
+    "model": "deepseek-v4.1-flash-1214"
    }
   },
   "A10234.claim_28": {

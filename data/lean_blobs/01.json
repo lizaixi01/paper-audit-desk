@@ -52198,9 +52198,23 @@
    "original": "\\begin{theorem}\n  \\label{teo:main}\n  Let $\\mtx{M}$ be an $n_1 \\times n_2$ matrix of rank $r$ sampled from\n  the random orthogonal model, and put $n = \\max(n_1, n_2)$. Suppose\n  we observe $m$ entries of $\\mtx{M}$ with locations sampled uniformly\n  at random. Then there are numerical constants $C$ and $c$ such that if\n\\begin{equation}\n\\label{eq:main1} m \\ge C \\, n^{5/4} r \\log n\\, ,\n\\end{equation}\nthe minimizer to the problem \\eqref{eq:sdp} is unique and equal to\n$\\mtx{M}$ with probability at least $1 - c n^{-3}$; that is to say,\nthe semidefinite program $\\eqref{eq:sdp}$ recovers all the entries of\n$\\mtx{M}$ with no error.  In addition, if $r \\leq n^{1/5}$, then the\nrecovery is exact with probability at least $1 - c n^{-3}$ provided\nthat\n\\begin{equation}\n\\label{eq:main2} m \\ge C \\,  n^{6/5}r \\log n\\,.\n\\end{equation}\n\\end{theorem}",
    "plain": "任意两边维数、正秩、预算及允许相关的联合分布。两档分别为 n^(5/4)r log n 和 r≤n^(1/5) 时 n^(6/5)r log n。randomModel 取正交群 Haar 边际和任意正奇异值，averagedRecovery 再按等大小集合平均。两档使用同一对绝对常数，核范数唯一恢复率至少 1−c n⁻³。",
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "545be3e67f70d9e3ebb45997c8e0e57f6a5b5cad7ef041e54cdc4e7d756af163",
+     "at": "2027-01-01T17:59:05Z"
+    },
+    "lsp_stuck": {
+     "key": "8da27ce753ba891a30ec96ea1a38f504f76fb6aaeb68b5c1b56b25233d53acd0",
+     "at": "2027-01-01T17:59:04Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52454,14 +52468,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "afc9698e0326fb078b203ec3cb99e65eaaa020b96d485c1c90801b84f8b4c032",
-     "at": "2027-01-01T14:30:16Z"
+     "at": "2027-01-01T18:40:15Z"
     },
     "lsp_stuck": {
      "key": "6741229e44327020ef6cf9c86c36b1fda4fb23b5210a7ed5a46602e90e2bb7da",
-     "at": "2027-01-01T13:46:23Z"
+     "at": "2027-01-01T18:06:18Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
     ]
    },
    "ai_pair": {
@@ -54328,6 +54342,33 @@
   "A11319.claim_21": {
    "original": "Assume \\eqref{distdega} and \\eqref{distdegb}. \\begin{itemize} \\item For any index $i\\in \\qq{1,\\mu}\\setminus(\\sBa \\cup \\sBb)$, \\begin{align} \\dist_{\\tcGT}(\\{a_i,b_i\\}, \\{a_j,b_j: j\\in \\qq{1,\\mu}\\setminus \\{i\\}\\})>R/2. \\end{align} \\item For any vertex $x\\in \\qq{N}\\setminus \\T$, \\begin{align} |\\{i\\in\\qq{1,\\mu}: \\dist_{\\tcGT}(x,\\{a_i,b_i\\})\\leq R/4\\}|\\leq 5\\n. \\end{align} \\end{itemize}",
    "plain": "第35页。假设(8.3)与(8.4)。在换边删球图中，好指标的端点对距其余端点对大于R/2，任一球外顶点在R/4内至多遇到5ω个指标。计数保留指标重数。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 11319,
+     "verdict": "ok",
+     "note": "Proposition 8.2 states: 'Assume (distdega) and (distdegb)' and concludes the separation estimate (tcGTdist) and the count (e:lessshortdist), with bounds R/2 and R/4 and constants 3 omega, 2 omega, and 5 omega. The Lean definition of nearSets expresses distance at most these integer bounds, and the switched graph is obtained by deleting the two old edges and adding {a_i,b_i} before removing T, as required. The strict conclusions above R/2 are represented by negating the at-most relation.",
+     "readback": "For every admissible choice of the paper's standing parameters and all sufficiently large N, let G be a simple d-regular graph whose radius-R balls have excess at most omega and with at most N^delta cyclic radius-R balls; let T be a radius-ell ball and let a valid independent boundary resampling be given. If fewer than 3 omega indices are bad in the a-to-{a,b} sense and fewer than 2 omega are bad in the b-to-{a,b} sense, then in the switched graph with T removed every good pair {a_i,b_i} is at distance strictly greater than R/2 from every other {a_j,b_j}, and every vertex outside T has distance at most R/4 to at most 5 omega of the pairs {a_i,b_i}.",
+     "at": "2027-01-01T18:55:13Z",
+     "pair": {
+      "issue": 11322,
+      "at": "2026-12-30T17:40:41Z",
+      "verdict": "ok",
+      "readback": "For every tuple of standing parameters satisfying the stated inequalities and sufficiently large N (allowing a threshold on N*d), every symmetric loopless d-regular graph on Fin N whose radius-R neighborhoods have removable edge sets of size at most omega and only N^delta cyclic neighborhoods, and every enumeration of its T-boundary together with independent outside oriented-edge draws, satisfies the two conclusions in the switched outside graph whenever the two defect counts are below 3 omega and 2 omega: all endpoint pairs are more than R/2 apart, and any vertex outside T is within R/4 of at most 5 omega endpoint pairs.",
+      "note": "Proposition 8.2 says that assuming the two displayed count estimates, every index outside their union has its switched pair separated by more than R/2 and every outside vertex is near at most 5 omega pairs. In peer_claim_1 the biconditional in sampleData forces the listed pairs (l_i,a_i) to be exactly the oriented T-boundary, switchOK matches I_i and J_i, rewired removes {b_i,c_i} and inserts {a_i,b_i}, and defects counts exactly the two displayed bad-index sets. Encoding the assumptions as implications inside bothDistances is logically equivalent to assuming the two count inequalities.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "auto_key": "2d7e54683f8e948f70de51923b77468ded142ee6136204890cc64ed2cbabc229",

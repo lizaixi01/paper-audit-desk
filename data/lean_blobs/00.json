@@ -53462,10 +53462,10 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "c8b950c8df8e150ad5ab204de778f6ffec78e4f0c5b3115c0fcc5da78bbd3e61",
-     "at": "2027-01-01T14:53:21Z"
+     "at": "2027-01-01T19:15:51Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "70350e56ac1ef45872f1b0bca25e2918ff6119aa5aab19a423d1f9cdb8b1d755",
@@ -53486,14 +53486,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "08084835ed0053c6f32982338728b894f1983ea7cb48e614f54fe3f78fe64ff2",
-     "at": "2027-01-01T15:16:44Z"
+     "at": "2027-01-01T19:38:08Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ],
     "lsp_stuck": {
      "key": "62d51867bc4cebbe368671e897652fcf264eb54ee0b3b293d1b770fc6dd09f57",
-     "at": "2027-01-01T15:39:13Z"
+     "at": "2027-01-01T19:59:55Z"
     }
    }
   },
@@ -53555,13 +53555,54 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+     "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
    }
   },
   "A10219.claim_60": {
    "original": "Set $\\PO$ to be the orthogonal projector onto the indices in\n$\\Omega$ so that the $(i,j)$th component of $\\PO(\\mtx{X})$ is equal\nto $X_{ij}$ if $(i,j) \\in \\Omega$ and zero otherwise.  Our\ncandidate $\\mtx{Y}$ will be the solution to\n\\begin{equation}\n\\label{eq:frob2}\n  \\begin{array}{ll}\n    \\textrm{minimize}   & \\quad \\|\\mtx{X}\\|_F \\\\\n    \\textrm{subject to} & \\quad  ({\\cal P}_T {\\cal P}_\\Omega)(\\mtx{X})  =  \\sum_{k  = 1}^r \\vct{u}_k \\vct{v}_k^*.\n  \\end{array}\n\\end{equation}\nThe matrix $\\mtx{Y}$ vanishes on $\\Omega^c$ as otherwise it would not be an\noptimal solution since $\\PO(\\mtx{Y})$ would obey the constraint and\nhave a smaller Frobenius norm. Hence $\\mtx{Y} = \\PO(\\mtx{Y})$ and\n$\\PT(\\mtx{Y}) = \\sum_{k = 1}^r \\vct{u}_k \\vct{v}_k^*$. Since the",
    "plain": "任意最小能量证书，约束 P_T P_Ω Y=UVᵀ。和所有满足相同约束的矩阵比较。certificateConstraint 用掩码，energy 为 Frobenius 范数平方。最小者只在采样处有支撑且切投影为 UVᵀ。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "The paper says: “The matrix Y vanishes on Ω^c as otherwise it would not be an optimal solution since P_Ω(Y) would obey the constraint and have a smaller Frobenius norm. Hence Y=P_Ω(Y) and P_T(Y)=∑u_kv_k*.” The Lean minimization over all matrices satisfying P_T(P_S X)=E and its two conclusions state precisely this argument.",
+     "readback": "For all dimensions, observed sets S, and orthonormal-column matrices U and V, if a matrix Y satisfies P_T(P_S Y)=∑u_kv_k* and minimizes squared Frobenius energy among all matrices satisfying that constraint, then Y is zero outside S and its tangent projection equals ∑u_kv_k*.",
+     "at": "2027-01-01T17:59:29Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:53:16Z",
+      "verdict": "ok",
+      "readback": "For all positive-dimensional matrix spaces and orthonormal families u and v, if Y satisfies P_T(P_Ω Y)=∑u_kv_k* and its Frobenius norm is no larger than that of every other matrix satisfying the same equality, then Y is equal to its mask on Ω and P_T(Y)=∑u_kv_k*.",
+      "note": "The source states that an optimal solution to min ||X||_F subject to (P_T P_Ω)(X)=∑u_kv_k* must vanish outside Ω and hence satisfy P_T(Y)=∑u_kv_k*. The peer definition calls Y a least-squares solution exactly when it satisfies the constraint and the Frobenius comparison, so its conclusion matches the printed statement.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T17:59:29Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_60",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -53668,10 +53709,10 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "35bcfe1a5f5d151b2423f5c8acd4c6d7415fafa4e2f4cd8d3b1cc00c3c909a17",
-     "at": "2027-01-01T14:53:52Z"
+     "at": "2027-01-01T19:03:43Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ],
     "lsp_stuck": {
      "key": "42e950bcd351048fc170fa6af0c897d35c7ff3f53c6ea8787c0fe383342b0c72",
@@ -53813,14 +53854,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "813b8d1beca7213fdae393cc993d7c57d470c6d97a66a447282c9a099648f843",
-     "at": "2027-01-01T14:30:16Z"
+     "at": "2027-01-01T18:40:15Z"
     },
     "lsp_stuck": {
      "key": "8e1ae9911998bd3ac509dc212f9c656e9a3f6ffe1c3983d969d2d4dfdc3ba172",
-     "at": "2027-01-01T14:08:53Z"
+     "at": "2027-01-01T18:40:14Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+     "模型出错：已到本轮时长上限（TimeoutError）"
     ]
    },
    "ai_pair": {
@@ -55067,6 +55108,33 @@
   "A11319.claim_24": {
    "original": "Let $\\cG\\in \\Omega_1^+(z,\\ell)$ (as in Section \\ref{sec:outline-structure}) and $x \\in \\qq{N} \\setminus \\T$. Then \\begin{equation} \\P_{\\cG}(b_i\\sim x)\\leq 16 (d-1)^{8r}/M^2. \\end{equation}",
    "plain": "第40页。给定Ω₁⁺中的图和球外顶点x，任意边界指标的取样端点b与x满足接近关系的条件概率至多16(d−1)^(8r)/M²。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 11319,
+     "verdict": "problem",
+     "note": "第二版与原文有出入，需复查两版。The radius and the stated probability bound match Lemma 9.4, but the peer's omegaPlus premise and linked relation are defined from its localized shifted inverse, whose diagonal term has denominator d-1 instead of the sqrt(d-1) appearing in the paper's Section 5 tree-extension self-loop weight. Hence the lemma is not stated for the paper's event Omega_1^+.",
+     "readback": "For admissible parameters and sufficiently large N, given G in Omega_1^+(z,ell) and a vertex x outside T, for any boundary edge index i, under the uniform distribution of independent oriented-edge draws from the graph with T removed, the probability that the first endpoint b_i is Green-linked to x is at most 16 (d-1)^{8(2 ell+1)} / M^2.",
+     "at": "2027-01-01T18:55:13Z",
+     "pair": {
+      "issue": 11363,
+      "at": "2026-12-31T04:55:01Z",
+      "verdict": "problem",
+      "readback": "For every standing parameter choice, large N, z and associated m, regular graph in barOmega satisfying the peer's omegaPlus approximation, and every x outside T, the uniform probability over draws of outside oriented edges that the draw at any fixed index is linked to x at radius 4r and threshold M/sqrt(N Im z) is at most 16 (d-1)^{8r}/M^2.",
+      "note": "The radius and the stated probability bound match Lemma 9.4, but the peer's omegaPlus premise and linked relation are defined from its localized shifted inverse, whose diagonal term has denominator d-1 instead of the sqrt(d-1) appearing in the paper's Section 5 tree-extension self-loop weight. Hence the lemma is not stated for the paper's event Omega_1^+.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "ai_equiv": {
     "tries": 1,
     "auto_key": "962160af9e86bc771f5fa2df0218e7bc614d0b82301610fb8fde243cb923ff64",
@@ -55255,6 +55323,9 @@
   },
   "A3722s4.claim_1": {
    "original": "(Theorems 38 and 39 of \\cite{Ding8}) Let $m\\geq 3$ be an integer  and $h=\\lfloor \\frac{m-1}{2}\\rfloor$.  Then  the following hold for $2 \\leq \\delta \\leq q^{h+1}$:\n\n(1) If $m\\geq 4$ is an even integer, then $\\mathcal{C}(n,q,\\delta,1)$ has parameters $[q^m+1,q^m+1-2m(\\delta-1-\\lfloor \\frac{\\delta-1}{q}\\rfloor),d\\geq \\delta]$ and $ \\mathcal{C}(n,q,\\delta+1,0)$ has parameters $[q^m+1,q^m-2m(\\delta-\\lfloor \\frac{\\delta}{q}\\rfloor),d\\geq 2\\delta]$."
+  },
+  "A10219s1.claim_1": {
+   "original": "\\begin{theorem}\n  \\label{teo:main}\n  Let $\\mtx{M}$ be an $n_1 \\times n_2$ matrix of rank $r$ sampled from\n  the random orthogonal model, and put $n = \\max(n_1, n_2)$. Suppose\n  we observe $m$ entries of $\\mtx{M}$ with locations sampled uniformly\n  at random. Then there are numerical constants $C$ and $c$ such that if\n\\begin{equation}\n\\label{eq:main1} m \\ge C \\, n^{5/4} r \\log n\\, ,\n\\end{equation}\nthe minimizer to the problem \\eqref{eq:sdp} is unique and equal to\n$\\mtx{M}$ with probability at least $1 - c n^{-3}$; that is to say,\nthe semidefinite program $\\eqref{eq:sdp}$ recovers all the entries of\n$\\mtx{M}$ with no error.  In addition, if $r \\leq n^{1/5}$, then the\nrecovery is exact with probability at least $1 - c n^{-3}$ provided\nthat\n\\begin{equation}\n\\label{eq:main2} m \\ge C \\,  n^{6/5}r \\log n\\,.\n\\end{equation}\n\\end{theorem}"
   }
  }
 }

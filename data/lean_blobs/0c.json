@@ -53568,6 +53568,33 @@
   "A9817.claim_1": {
    "original": "The following are two alternative forms of \\eqref{eq-1} and \\eqref{eq-2}, respectively. For all $x,y\\in L$,\n$$\n\\mathbb{U}(x,y)=\n\\begin{cases}\nf^{-1}(f(x)+f(y)), &\\mbox{either } (f(x),f(y))\\in [-\\infty,0]^2 \\mbox{ and } f(x)+f(y)\\in Ran(f)\\\\\n& \\mbox{or }(f(x),f(y))\\in [0,f(a)]^2,  f(x)+f(y)\\leq f(a), f(x)+f(y)\\in Ran(f) \\\\\n& \\mbox{ and } x,y\\notin I_a;\\\\\n0_L, &(f(x),f(y))\\in [-\\infty,0]^2 \\mbox{ and }  f(x)+f(y)\\in [-\\infty,f(0_L));\\\\\na, &\\mbox{either }(f(x),f(y))\\in [0,f(a)]^2 \\mbox{ and }  f(x)+f(y)\\geq f(a),\\\\\n& \\mbox{or }(f(x),f(y))\\in [f(a),+\\infty]\\times [0,f(a)] \\cup [0,f(a)]\\times [f(a),+\\infty]\\\\\n& \\mbox{or }(f(x),f(y))\\in [0,f(a)]\\times \\mathcal{F}_a\\cup \\mathcal{F}_a\\times [0,f(a)];\\\\\nx, &\\mbox{either }(f(x),f(y))\\in [-\\infty,0]\\times [0,+\\infty],\\\\\n& \\mbox{or }(f(x),f(y))\\in [f(e_2),+\\infty]\\times [f(a),f(e_2)],\\\\\n& \\mbox{or }(f(x),f(y))\\in [f(a),f(e_2)]^2 \\mbox{ and }  f(x)\\leq f(y)\\\\\n& \\mbox{or }(f(x),f(y))\\in [f(e_2),+\\infty]^2 \\mbox{ and }  f(x)\\geq f(y);\\\\\ny, & \\mbox{either }(f(x),f(y))\\in [0,+\\infty]\\times [-\\infty,0],\\\\\n& \\mbox{or }(f(x),f(y))\\in [f(a),f(e_2)]\\times [f(e_2),+\\infty],\\\\\n& \\mbox{or }(f(x),f(y))\\in [f(a),f(e_2)]^2 \\mbox{ and }  f(x)\\geq f(y)\\\\\n& \\mbox{or }(f(x),f(y))\\in [f(e_2),+\\infty]^2 \\mbox{ and }  f(x)\\leq f(y).\n\\end{cases}\n$$",
    "plain": "递增情形。按每个适用行均须成立且所有输入都有输出读原表，不加优先顺序。证明它与式 (3.1) 处处一致当且仅当 e₁ 是最大元。六点链取 f(t)=t−1，(e₁,a,e₂)=(1,2,4)，在 (1,2)、(2,1)、(4,3)、(3,4) 各有冲突。另证调整若干区间后的表处处成立，修正表不用于反驳。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9817,
+     "verdict": "problem",
+     "note": "Remark 3.1 (ii) says only that the displayed formulas are two alternative forms of (1) and (2); its cases are not simultaneous requirements. At f(x) = 0 and f(y) = f(a), with x = e1 and y = a, the sum/a branches give a while the x-branch condition [−∞,0] × [0,+∞] gives e1, so Lean's everyRow forces u = a and u = e1 at once. This can occur in the paper's own Example 3.1 setting with e1 < a. Lean also adds [Nontrivial L], which the printed bounded-lattice statement does not explicitly assume.",
+     "readback": "This says that for every nontrivial bounded lattice L, all b, a, c in L with b ≤ a ≤ c, every injective increasing f : L → EReal with f(b) = 0 satisfying the five hypotheses of Theorem 3.1, and every increasing pseudo-inverse r, each pair x, y has a common output u that simultaneously represents both printed increasing formulas: u must equal every additionally applicable branch value in both the original case split and the alternative displayed form.",
+     "at": "2027-01-01T18:36:34Z",
+     "pair": {
+      "issue": 9892,
+      "at": "2026-12-26T18:13:14Z",
+      "verdict": "problem",
+      "readback": "This says that for every bounded lattice, every injective increasing f with f(e) = 0 satisfying the five hypotheses of Theorem 3.1, and every x, y, there is a unique w such that the priority-ordered source case split holds exactly at w and the alternative displayed disjunction also holds exactly at w.",
+      "note": "Remark 3.1 (ii) states that the second displayed expression is an alternative form of formula (1). Although sourceRow is handled by if-then-else, altRow is a disjunction and uniqueness is demanded, so at f(x) = 0 and f(y) = f(a) it accepts both z = a from the sum/a branches and z = x = e1 from the [−∞,0] × [0,+∞] branch. Thus no unique w exists when e1 < a, exactly as allowed in the paper's setting. The printed misprints outside the increasing formula are immaterial here, and the pseudo-inverse is otherwise read as the required infimum when the value is not attained.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "tianhao2316-beep",
@@ -53873,7 +53900,7 @@
      "at": "2027-01-01T17:02:04Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
     ]
    },
    "ai_pair": {
@@ -54316,6 +54343,42 @@
     "mcp_stuck": {
      "key": "a3556a9b7b17570e1c42fd8641018e7210d7bd071fc4b7aeac5815fe44642f0f",
      "at": "2027-01-01T15:48:50Z"
+    }
+   },
+   "ai_pair": {
+    "key": "d0e51a5cb62dda4486cb4166c34700b7827967d6771f2bcd0412a08bab848484",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-31T17:53:49Z",
+      "verdict": "ok",
+      "readback": "For every γ>1 and every sequence p_n with p_n/n→γ, the lower median under the explicit independent standard Gaussian matrix measure of the square root of the largest eigenvalue of p_n^{-1}ZZᵀ tends to 1+1/√γ, while the liminf of the integral of the square root of the smallest eigenvalue is at least 1-1/√γ.",
+      "note": "This is the same printed lemma: “lim median(√λ_max(...))=1+γ^{-1/2}” and “liminf E(√λ_min(...))≥1-γ^{-1/2}.” Rayleigh extrema define the largest and smallest eigenvalues of the symmetric scaled Gram matrix, and the explicit product Gaussian measure matches Z∼N(0,I_{n×p}). The n=0 empty Rayleigh set only affects finitely many initial terms and not the atTop limits.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every sequence p_n and every γ>1 with p_n/n→γ, whenever for all sufficiently large n there is a probability space carrying an n×p_n independent standard Gaussian array and a sorted nonnegative spectral root s of its eigenvalues of p_n^{-1}ZZᵀ, u_n is a median of the largest root and v_n is the expectation of the smallest root, then u_n→1+γ^{-1/2}, and for every ε>0 eventually v_n≥1-γ^{-1/2}-ε.",
+     "note": "The source says: “If p/n→γ>1 as n→∞, then lim median(√λ_max(p^{-1}ZZᵀ))=1+γ^{-1/2} and liminf E(√λ_min(p^{-1}ZZᵀ))≥1-γ^{-1/2}.” The Lean statement faithfully expresses the median limit and the liminf lower bound; its spectral representation sorts the roots and handles n=0 outside the eventual range.",
+     "pair_key": "d0e51a5cb62dda4486cb4166c34700b7827967d6771f2bcd0412a08bab848484"
     }
    }
   },

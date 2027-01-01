@@ -28897,6 +28897,20 @@
     "errors": [
      "模型出错：没有可用的模型渠道（free, strong 已熔断、冷却或并发已满）"
     ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "517bd6713a4802d4ac3bd12670ffc67210cc997d4851fc5ed1a9339ff1097e90",
+     "at": "2027-01-01T17:35:40Z"
+    },
+    "errors": [
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    ],
+    "lsp_stuck": {
+     "key": "2add5280ae58a51f22f7f639c4661cc6f768cc9141c6fad5993036247a91f652",
+     "at": "2027-01-01T17:58:59Z"
+    }
    }
   },
   "A3728.claim_1": {
@@ -53504,15 +53518,51 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "27c791471bf6f4e02925722b70eb565b7d3cc76870141a8f7246e4646c1e59a6",
-     "at": "2027-01-01T14:53:52Z"
+     "at": "2027-01-01T19:01:25Z"
     },
     "lsp_stuck": {
      "key": "337439a52650a2bc89edb990dd9d027aada43239d1b361bc886e4b903bcf85c3",
-     "at": "2027-01-01T14:30:02Z"
+     "at": "2027-01-01T18:30:23Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
+   },
+   "ai_pair": {
+    "key": "6165be097d66154519613f7cbae401c8bfd4f369d82ac971d5d0552c16db58d9",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-31T17:07:04Z",
+      "verdict": "ok",
+      "readback": "For every real m×n X0 of row rank r expressed as ∑σ_k u_k v_k* with orthonormal u and v and positive σ_k, if X0 matches M on Ω, some sampling multiplier λ supported on Ω has tangent projection ∑u_kv_k* and perpendicular spectral norm below 1, and sampling is injective on T, then X0 is the unique nuclear-norm minimizer among all matrices agreeing with M on Ω.",
+      "note": "Lemma 3.1 says that under the dual certificate condition and injectivity of the sampling operator restricted to T, “X0 is the unique minimizer.” The peer version states all these hypotheses separately, uses the sampling adjoint for λ, and defines uniqueness with both minimality and equality-of-norm uniqueness, matching the printed lemma.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For all positive rank r and dimensions r≤m,n, if X is a real m×n matrix with an orthonormal thin SVD having all r singular values positive, X agrees with M on an observed set S, there is a matrix supported on S whose tangent projection is ∑u_kv_k* and whose perpendicular projection has spectral norm less than 1, and any tangent matrix vanishing on S is zero, then X is the unique matrix matching X on S with minimal nuclear norm.",
+     "note": "The paper states the two conditions P_T(Y)=∑u_kv_k* with ||P_{T-perp}(Y)||<1 and injectivity of R_Ω on T, and concludes that X0 is the unique minimizer. The Lean proposition uses a supported matrix in place of R_Ω*λ and characterizes uniqueness by comparing nuclear norms only among matrices agreeing on S, which is equivalent.",
+     "pair_key": "6165be097d66154519613f7cbae401c8bfd4f369d82ac971d5d0552c16db58d9"
+    }
    }
   },
   "A10219.claim_7": {
@@ -53721,7 +53771,7 @@
      "at": "2027-01-01T16:50:55Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "f5ac7326a65c2a7eee3665ea6506c336f884291a18f89fd12f04c96e6ea88281",
@@ -55693,6 +55743,42 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_pair": {
+    "key": "703ba5038d554601c85149d5c9f1f1ae0f5a1fbf43517573f3770cc4ad7ab611",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 11327,
+      "at": "2026-12-30T18:14:00Z",
+      "verdict": "problem",
+      "readback": "For every standing parameter choice and epsilon greater than zero, all large N, every complex z in the upper half-plane and the associated m solving z=-(m+1/m), every regular graph in barOmega, and z,m such that the finite matrix approximation using coreEdge holds on the graph with T removed, every boundary enumeration and independent oriented-edge draw satisfies, with probability at least 1-epsilon N^{delta-omega}, a long list of estimates about the linked-cell graph and merged cells.",
+      "note": "The paper's tree-extension representation in Section 5, Lemma 5.4, attaches at an extensible vertex a self-loop of weight -m_sc(z)(d-g(v)-deg(v))/sqrt(d-1). The peer kernelG instead uses diagonal shift m*(outDeg F - outDeg U)/(d-1), with denominator d-1 rather than sqrt(d-1), so its greenFit premise and its definition of the linked relation are not those of Omega_1^+ or of the relation ~ used in Proposition 9.2. Hence the proposition is stated for different Green-function quantities despite retaining the general cardinality conclusions.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For every admissible parameter tuple and epsilon greater than zero, for all sufficiently large N and every graph G in the event Omega_1^+(z,ell), where the Green function on G with a radius-ell ball T removed is approximated by the localized tree-extension Green function to 2^10 |m_sc| q^{2 ell+1}, the probability under uniform independent oriented-edge boundary draws of failure of the listed Green-function-cell inequalities and their consequences is at most epsilon N^{delta-omega}: at most omega' b-indices are linked to an outside vertex or to another a/b site, most cells are isolated, and each cell and merged S' cell contains the stated bounded number of boundary b-indices.",
+     "note": "第二版与原文有出入，需复查两版。The paper's tree-extension representation in Section 5, Lemma 5.4, attaches at an extensible vertex a self-loop of weight -m_sc(z)(d-g(v)-deg(v))/sqrt(d-1). The peer kernelG instead uses diagonal shift m*(outDeg F - outDeg U)/(d-1), with denominator d-1 rather than sqrt(d-1), so its greenFit premise and its definition of the linked relation are not those of Omega_1^+ or of the relation ~ used in Proposition 9.2. Hence the proposition is stated for different Green-function quantities despite retaining the general cardinality conclusions.",
+     "pair_key": "703ba5038d554601c85149d5c9f1f1ae0f5a1fbf43517573f3770cc4ad7ab611"
+    }
    }
   },
   "A11319.claim_42": {
