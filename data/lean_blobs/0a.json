@@ -50999,6 +50999,33 @@
   "A9817.claim_2": {
    "original": "For all $x,y\\in L$,\n$$\n\\mathbb{U}_d(x,y)=\n\\begin{cases}\nf^{-1}(f(x)+f(y)), &\\mbox{either }(f(x),f(y))\\in [0,+\\infty]^2 \\mbox{ and } f(x)+f(y)\\in Ran(f)\\\\\n& \\mbox{or }(f(x),f(y))\\in [f(a),0]^2 \\mbox{ and }  f(x)+f(y)\\geq f(a) \\mbox{ and }  \\\\\n&f(x)+f(y)\\in Ran(f) \\mbox{ and } x,y\\notin I_a;\\\\\n0_L, & (f(x),f(y))\\in [0,+\\infty]^2 \\mbox{ and }  f(x)+f(y)\\in [f(0_L),+\\infty);\\\\\na, & \\mbox{either }(f(x),f(y))\\in [f(a),f(e_1)]\\times [-\\infty ,f(a)]\\\\\n&```````````````````````````\\cup [-\\infty, f(a)]\\times [f(a),f(e_1)],\\\\\n& \\mbox{or }(f(x),f(y))\\in [0,f(a)]^2 \\mbox{ and } x\\notin I_a \\mbox{ and } y\\notin I_a\\\\\n& \\mbox{or }(f(x),f(y))\\in [f(a),0]\\times \\mathcal{F}_a\\cup \\mathcal{F}_a\\times [f(a),0];\\\\\nx, &\\mbox{either }(f(x),f(y))\\in [0,+\\infty]\\times [-\\infty,0],\\\\\n& \\mbox{or }(f(x),f(y))\\in [f(e_2),f(a)]\\times [-\\infty,f(e_2)],\\\\\n& \\mbox{or }(f(x),f(y))\\in [f(e_2),f(a)]^2 \\mbox{ and } f(x)\\geq f(y)\\\\\n& \\mbox{or }(f(x),f(y))\\in [-\\infty,f(e_2)]^2 \\mbox{ and } f(x)\\geq f(y);\\\\\ny, &\\mbox{either }(f(x),f(y))\\in [-\\infty,0]\\times [0,+\\infty],\\\\\n& \\mbox{or }(f(x),f(y))\\in [-\\infty,f(e_2)]\\times [f(e_2),f(a)],\\\\\n& \\mbox{or }(f(x),f(y))\\in [f(e_2),f(a)]^2 \\mbox{ and } f(x)\\leq f(y)\\\\\n& \\mbox{or }(f(x),f(y))\\in [-\\infty,f(e_2)]^2 \\mbox{ and } f(x)\\leq f(y).\n\\end{cases}\n$$",
    "plain": "递减情形。保留原式 (3.3) 及替代表全部五行。六点链 0 至 5，f(x)=1−x，参数 e₁=1、a=2、e₂=3。输入 (4,5) 时原式取 5，替代表只命中 x 行且取 4。两点的函数值都严格低于 f(e₂)，反例不靠端点重叠或第三行的记号。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 9817,
+     "verdict": "problem",
+     "note": "Remark 3.1 (ii) presents the second displayed decreasing expression as an alternative to formula (2), not as a conjunction of every matching branch. Taking x = e1 with f(x) = 0 and y = a with f(y) = f(a) ≤ 0 makes the printed a-branch [f(a), f(e1)] × [−∞, f(a)] output a and the x-branch [0,+∞] × [−∞,0] output e1, so everyRow again requires two different u values when e1 < a. The Lean statement also adds [Nontrivial L]. The evident printed reversals, notably [0,f(a)] and F_a, are nevertheless preserved rather than silently corrected.",
+     "readback": "This says that for every nontrivial bounded lattice L, all b, a, c in L with b ≤ a ≤ c, every injective decreasing f : L → EReal with f(b) = 0 satisfying the five hypotheses of Theorem 3.2, and every decreasing pseudo-inverse r, each pair x, y has one u that simultaneously equals all applicable outputs of both printed decreasing formulas, including the printed but reversed [0,f(a)] interval and the use of F_a.",
+     "at": "2027-01-01T18:36:34Z",
+     "pair": {
+      "issue": 9893,
+      "at": "2026-12-26T18:15:50Z",
+      "verdict": "problem",
+      "readback": "This says that for every bounded lattice, every injective decreasing f with f(e) = 0 satisfying the five hypotheses of Theorem 3.2, and every x, y, there is a unique w such that the if-then-else source cases and the alternative decreasing disjunction both select exactly w, using the printed intervals and F_a literally.",
+      "note": "Remark 3.1 (ii) calls the displayed decreasing expression an alternative form of (2), whereas the Lean uniqueness condition turns all its disjuncts into simultaneous alternatives for z. At x = e1 and y = a with f(e1) = 0 and f(a) ≤ 0, the a-branch and the x-branch select distinct a and e1 when e1 < a, so altRow holds for two different z values. The literal printed oddities [0,f(a)] and F_a are correctly retained, but that does not repair the overlapping-branch uniqueness failure.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "tianhao2316-beep",
