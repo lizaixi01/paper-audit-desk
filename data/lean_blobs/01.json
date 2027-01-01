@@ -52200,7 +52200,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 36s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 33s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52434,7 +52434,7 @@
      "at": "2027-01-01T05:13:54Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 16s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -52579,7 +52579,7 @@
      "at": "2027-01-01T03:41:47Z"
     },
     "errors": [
-     "模型出错：HTTP 524 peer: error code: 524"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -52603,7 +52603,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 3s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -53916,6 +53916,21 @@
      "readback": "For every positive d, every feasible row matrix satisfies the strict-saddle trichotomy in the scaling of the undivided objective: either the tangent gradient has norm at least 2*cut(d)^6, or there is a unit tangent direction whose Hessian quadratic form is at most -cut(d)^4/4, or there is a local minimum within distance 2*d*cut(d) whose 2*delta neighborhood has Hessian quadratic form at least 1 in every unit tangent direction; moreover every local minimum is a signed permutation of the standard basis rows.",
      "note": "Theorem 11 states that problem (eq:hardprob) is (alpha,gamma,epsilon,delta)-strict saddle with alpha = 1 and gamma, epsilon, delta = 1/poly(d), and that all local minima have the form u_i = kappa_i a_{pi(i)}. The Lean statement works in the orthogonal coordinate normalization used in the tensor appendix and instantiates the polynomial bounds by the explicit cut values from Eq. (choice_2), while retaining the undivided objective scaling. It also preserves the printed requirement that all local minima, not just global minima, have signed-permutation form.",
      "pair_key": "edc014dd3379ef6cf7223939b69e1cd26d160aa5f800c0d199a14c95b5705b1a"
+    }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "34e73d4ffd55b7175c409573e41a058a74f65e076052f455283eadd6a147fd61",
+     "vote": {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "Audit.A10905 fixes the exact constants from choice_2: `rowCut d = 1 / (10 * (d : ℝ)) ^ 6`, then requires `2 * rowCut d ^ 6 ≤ 2 * ‖rowSlope u‖`, `2 * rowForm u v ≤ -(rowCut d ^ 4 / 4)`, and `rowNear u (2 * (d : ℝ) * rowCut d) 2`; Audit.A10905s17 instead quantifies `∃ p q r : Polynomial ℝ` and uses `strictSaddle11 a (p.eval d)⁻¹ (q.eval d)⁻¹ (r.eval d)⁻¹`, requiring only that p(d), q(d), r(d) be positive.",
+      "why": "The printed choice_2 states `ε_0 = (10d)^(-6), ε = 2ε_0^6, δ = 2dε_0, γ = ε_0^4/4`, and the first statement reproduces those constants, including the printed `ε_0^6`; the second replaces them by an existential reciprocal-polynomial choice and therefore does not preserve the printed constant.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
     }
    }
   },

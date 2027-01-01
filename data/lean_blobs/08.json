@@ -52427,7 +52427,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 43s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 29s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52488,7 +52488,7 @@
      "at": "2027-01-01T05:35:12Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 16s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "70ba559f880fc55682e77ae1f3e2e06b8aba8b7d7b6a977894651bb4ddb7aadb",
@@ -52787,7 +52787,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 30s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
    }
@@ -52823,7 +52823,7 @@
      "at": "2027-01-01T04:37:00Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ],
     "mcp_stuck": {
      "key": "9562c56458eff0cd7d6a74acc5f75e29464cd0baaa600d0fa5e69bcbd0febab0",
@@ -54522,6 +54522,21 @@
      "readback": "For every finite-dimensional real normed space, convex set function h, differentiable f and h with derivatives df and dh, every L>0, μ≥0 and every sequence X in Q satisfying the relative smoothness/strong-convexity inequalities on the intrinsic interior and minimizing the primal-gradient model over Q at every step, the sequence f(X k) is nonincreasing, and for every k≥1 and every x∈Q, f(X k)−f(x) is at most the piecewise rate pgRate(L,μ,D_h(x,X0),k), which in turn is at most (L−μ)/k times D_h(x,X0).",
      "note": "Theorem 3.1 is stated for L>0, μ≥0, all k≥1 and x∈Q, with middle expression μ D_h(x,x^0)/((1+μ/(L−μ))^k−1), interpreted by a limit when μ=0. The Lean statement omits the paper's standing assumptions that Q is closed and convex and that f is convex; it assumes only that h is convex on Q. Moreover, pgRate silently sets the middle expression to 0 whenever L≤μ, whereas the printed theorem has no such branch (and its denominator is not defined at μ=L). Thus it does not reproduce the printed statement exactly.",
      "pair_key": "d480bd69af5a5258949d0c56b6c8fec95fcf74d877b694ae0318cf908475944e"
+    }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "f9399d1ca16431df458ac2c196530a9eeb96acd4654ac75ec38e005d88942700",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "In the rate conclusion, the first uses `pgRate L μ (pgD h dh x (X 0)) k`, whose definition contains `if μ = 0 then L / k * D else if L ≤ μ then 0 else μ * D / ((1 + μ / (L - μ)) ^ k - 1)`, and directly asserts the two inequalities with that value. The second instead requires `∃ b : ℝ, printed31 L μ (gap31 h H x (u 0)) k b ∧ f (u k) - f x ≤ b ∧ b ≤ (L - μ) / k * gap31 h H x (u 0)`, where for `μ ≠ 0`, `printed31` requires `L - μ ≠ 0` and `(1 + μ/(L-μ))^k - 1 ≠ 0` and fixes `b = μ * D / ((1 + μ/(L-μ))^k - 1)`. The first also omits the second's `IsClosed Q`, `Convex ℝ Q`, and `ConvexOn ℝ Q f` hypotheses.",
+      "why": "The paper's standing set-up says `Q` is a closed convex set and `f` is a differentiable convex function, and Theorem 3.1 prints the middle quantity `\\frac{\\mu D_h(x,x^0)}{(1+\\frac{\\mu}{L-\\mu})^k-1}` with only the special instruction that when `μ = 0` it is defined by the limit; it contains no `L ≤ μ ↦ 0` replacement, so the first silently adds a branch, whereas the second retains the printed fraction and its required nonzero denominators.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
     }
    }
   },
