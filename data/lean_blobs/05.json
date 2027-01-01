@@ -52037,6 +52037,33 @@
   "A10324.claim_2": {
    "original": "\\begin{lemma}\\label{error in x neighborhood small}\nThere exists a constant $c_3$ not depending on $n$ such that \n\\[\n0 \\leq \\frac{1}{|N(x)|} \\sum_{y\\sim x} d_y - \\lambda_1 \\mathbf{v}_y \\leq c_3\\sqrt{n}.\n\\]\n\\end{lemma}",
    "plain": "对最大化谱半径与平均度之差的连通图，取特征向量最大分量所在顶点，对邻点的度数减去对应谱项后求平均。该平均值非负，且至多是常数乘以顶点数的平方根。按原证明补全求和括号。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10324,
+     "verdict": "problem",
+     "note": "Lemma 17 is printed as: 'There exists a constant c3 not depending on n such that 0 ≤ (1/|N(x)|) ∑_{y~x} d_y - λ_1 v_y ≤ c3√n.' The printed TeX leaves the final -λ_1 v_y outside the summation and its index y unbound, whereas this Lean formulation silently places the subtraction inside the summed average. It also adds a positive C and replaces the printed n-range by an eventual-at-top quantifier, although finite exceptional n could in principle be absorbed into the constant. Thus it silently regularizes the displayed expression and changes the quantified form.",
+     "readback": "There is a positive real constant C and a threshold such that, for all sufficiently large n, every connected n-vertex graph G maximizing spectral radius minus average degree among connected graphs on the same vertex set, together with every positive principal eigenvector v normalized to have maximum entry 1 at a vertex x, satisfies 0 ≤ (∑ over neighbors y of x of (deg(y) - λ(G)·v_y)) / deg(x) ≤ C√n.",
+     "at": "2027-01-01T17:59:28Z",
+     "pair": {
+      "issue": 10324,
+      "at": "2026-12-30T19:49:10Z",
+      "verdict": "problem",
+      "readback": "There is a real constant c3 such that, for every natural number n and every connected graph G on n vertices maximizing spectral radius minus average degree among connected graphs on the same vertex set, every positive adjacency-eigenvector v for the largest eigenvalue, normalized so that v_x = 1 and all entries are at most 1, satisfies 0 ≤ (1/|N(x)|) ∑ over neighbors y of x of (deg(y) - λ(G)·v_y) ≤ c3√n.",
+      "note": "The paper states: 'There exists a constant c3 not depending on n such that 0 ≤ (1/|N(x)|) ∑_{y~x} d_y - λ_1 v_y ≤ c3√n.' As in the other translation, peer_claim_2 puts deg(y) - λ(G)v_y inside the sum and under the average, silently correcting the printed summation scope. Because it quantifies over all n, the case n = 1 with x having no neighbors enters; Lean's 1/0 = 0 then evaluates the average as 0, although the paper's displayed quotient by |N(x)| is undefined there. The internal name claim_1 was counted only as this single translation of Lemma 17.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "ysuny1172",
@@ -52063,42 +52090,6 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
-   },
-   "ai_pair": {
-    "key": "564007b9628741cd45c1770845e32f19351e6d2a6975565d5319402dce469dc3",
-    "held": {
-     "verdict": "problem",
-     "checklist": {
-      "quantifiers": false,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": false
-     },
-     "pair": {
-      "issue": 10324,
-      "at": "2026-12-30T19:49:10Z",
-      "verdict": "problem",
-      "readback": "There is a real constant c3 such that, for every natural number n and every connected graph G on n vertices maximizing spectral radius minus average degree among connected graphs on the same vertex set, every positive adjacency-eigenvector v for the largest eigenvalue, normalized so that v_x = 1 and all entries are at most 1, satisfies 0 ≤ (1/|N(x)|) ∑ over neighbors y of x of (deg(y) - λ(G)·v_y) ≤ c3√n.",
-      "note": "The paper states: 'There exists a constant c3 not depending on n such that 0 ≤ (1/|N(x)|) ∑_{y~x} d_y - λ_1 v_y ≤ c3√n.' As in the other translation, peer_claim_2 puts deg(y) - λ(G)v_y inside the sum and under the average, silently correcting the printed summation scope. Because it quantifies over all n, the case n = 1 with x having no neighbors enters; Lean's 1/0 = 0 then evaluates the average as 0, although the paper's displayed quotient by |N(x)| is undefined there. The internal name claim_1 was counted only as this single translation of Lemma 17.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": false,
-       "as_printed": false
-      }
-     },
-     "readback": "There is a positive real constant C and a threshold such that, for all sufficiently large n, every connected n-vertex graph G maximizing spectral radius minus average degree among connected graphs on the same vertex set, together with every positive principal eigenvector v normalized to have maximum entry 1 at a vertex x, satisfies 0 ≤ (∑ over neighbors y of x of (deg(y) - λ(G)·v_y)) / deg(x) ≤ C√n.",
-     "note": "Lemma 17 is printed as: 'There exists a constant c3 not depending on n such that 0 ≤ (1/|N(x)|) ∑_{y~x} d_y - λ_1 v_y ≤ c3√n.' The printed TeX leaves the final -λ_1 v_y outside the summation and its index y unbound, whereas this Lean formulation silently places the subtraction inside the summed average. It also adds a positive C and replaces the printed n-range by an eventual-at-top quantifier, although finite exceptional n could in principle be absorbed into the constant. Thus it silently regularizes the displayed expression and changes the quantified form.",
-     "pair_key": "564007b9628741cd45c1770845e32f19351e6d2a6975565d5319402dce469dc3"
-    }
    }
   },
   "A3805s3.claim_1": {

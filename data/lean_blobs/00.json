@@ -53562,6 +53562,47 @@
   "A10219.claim_60": {
    "original": "Set $\\PO$ to be the orthogonal projector onto the indices in\n$\\Omega$ so that the $(i,j)$th component of $\\PO(\\mtx{X})$ is equal\nto $X_{ij}$ if $(i,j) \\in \\Omega$ and zero otherwise.  Our\ncandidate $\\mtx{Y}$ will be the solution to\n\\begin{equation}\n\\label{eq:frob2}\n  \\begin{array}{ll}\n    \\textrm{minimize}   & \\quad \\|\\mtx{X}\\|_F \\\\\n    \\textrm{subject to} & \\quad  ({\\cal P}_T {\\cal P}_\\Omega)(\\mtx{X})  =  \\sum_{k  = 1}^r \\vct{u}_k \\vct{v}_k^*.\n  \\end{array}\n\\end{equation}\nThe matrix $\\mtx{Y}$ vanishes on $\\Omega^c$ as otherwise it would not be an\noptimal solution since $\\PO(\\mtx{Y})$ would obey the constraint and\nhave a smaller Frobenius norm. Hence $\\mtx{Y} = \\PO(\\mtx{Y})$ and\n$\\PT(\\mtx{Y}) = \\sum_{k = 1}^r \\vct{u}_k \\vct{v}_k^*$. Since the",
    "plain": "任意最小能量证书，约束 P_T P_Ω Y=UVᵀ。和所有满足相同约束的矩阵比较。certificateConstraint 用掩码，energy 为 Frobenius 范数平方。最小者只在采样处有支撑且切投影为 UVᵀ。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "The paper says: “The matrix Y vanishes on Ω^c as otherwise it would not be an optimal solution since P_Ω(Y) would obey the constraint and have a smaller Frobenius norm. Hence Y=P_Ω(Y) and P_T(Y)=∑u_kv_k*.” The Lean minimization over all matrices satisfying P_T(P_S X)=E and its two conclusions state precisely this argument.",
+     "readback": "For all dimensions, observed sets S, and orthonormal-column matrices U and V, if a matrix Y satisfies P_T(P_S Y)=∑u_kv_k* and minimizes squared Frobenius energy among all matrices satisfying that constraint, then Y is zero outside S and its tangent projection equals ∑u_kv_k*.",
+     "at": "2027-01-01T17:59:29Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:53:16Z",
+      "verdict": "ok",
+      "readback": "For all positive-dimensional matrix spaces and orthonormal families u and v, if Y satisfies P_T(P_Ω Y)=∑u_kv_k* and its Frobenius norm is no larger than that of every other matrix satisfying the same equality, then Y is equal to its mask on Ω and P_T(Y)=∑u_kv_k*.",
+      "note": "The source states that an optimal solution to min ||X||_F subject to (P_T P_Ω)(X)=∑u_kv_k* must vanish outside Ω and hence satisfy P_T(Y)=∑u_kv_k*. The peer definition calls Y a least-squares solution exactly when it satisfies the constraint and the Frobenius comparison, so its conclusion matches the printed statement.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T17:59:29Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_60",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

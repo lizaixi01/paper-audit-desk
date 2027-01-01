@@ -115313,8 +115313,7 @@
    "package": true,
    "review_first": true,
    "ai_review": {
-    "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "tries": 0
    },
    "coverage": {
     "results": [
@@ -115556,7 +115555,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+    "error": "没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
    },
    "coverage": {
     "results": [
@@ -126985,7 +126984,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A10246s1": {
@@ -859414,6 +859413,9 @@
      "key": "337439a52650a2bc89edb990dd9d027aada43239d1b361bc886e4b903bcf85c3",
      "at": "2027-01-01T14:30:02Z"
     }
+   },
+   "ai_pair": {
+    "key": "6165be097d66154519613f7cbae401c8bfd4f369d82ac971d5d0552c16db58d9"
    }
   },
   "A10219.claim_7": {
@@ -861895,8 +861897,32 @@
    "label": "§3 (3.5) Orthogonal projections onto T and its complement (PDF p. 15)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "at": "2027-01-01T17:59:29Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:17:17Z",
+      "verdict": "ok",
+      "readback": "For all dimensions and a reduced SVD X0 = ∑ σ_k u_k v_k* with orthonormal u and v and positive σ, if PU and PV are orthogonal projections onto the spans of u and v and if PT and PTc are orthogonal projections onto the printed spaces T and T-perp, then for every matrix X, PT(X) is the sum-minus-product projection formula, PTc(X)=(id−PT)(X), and PTc(X)=(I−PU)X(I−PV).",
+      "note": "The source defines T as the span of matrices u_k x* and y v_k*, defines T-perp via vectors orthogonal to U and V, and then states the projection formula and PTc(X)=(id−PT)(X). The peer formalization keeps the reduced-SVD orthonormality and both coherences of the decomposition, and its conclusions are exactly those displayed identities.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10219s59.claim_1",
@@ -861908,7 +861934,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T17:59:29Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_59"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -861921,7 +861954,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "frozen_at": "2027-01-01T17:59:29Z"
   },
   "A10219.claim_60": {
    "id": "A10219.claim_60",
@@ -861931,8 +861965,32 @@
    "label": "§4 (4.1) Support of a least-squares certificate (PDF p. 17)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "at": "2027-01-01T17:59:29Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:53:16Z",
+      "verdict": "ok",
+      "readback": "For all positive-dimensional matrix spaces and orthonormal families u and v, if Y satisfies P_T(P_Ω Y)=∑u_kv_k* and its Frobenius norm is no larger than that of every other matrix satisfying the same equality, then Y is equal to its mask on Ω and P_T(Y)=∑u_kv_k*.",
+      "note": "The source states that an optimal solution to min ||X||_F subject to (P_T P_Ω)(X)=∑u_kv_k* must vanish outside Ω and hence satisfy P_T(Y)=∑u_kv_k*. The peer definition calls Y a least-squares solution exactly when it satisfies the constraint and the Frobenius comparison, so its conclusion matches the printed statement.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10219s60.claim_1",
@@ -861944,7 +862002,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T17:59:29Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_60"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -861957,7 +862022,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "frozen_at": "2027-01-01T17:59:29Z"
   },
   "A10219.claim_61": {
    "id": "A10219.claim_61",
@@ -861967,8 +862033,32 @@
    "label": "§4 (4.2) Closed-form least-squares certificate (PDF p. 17)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "at": "2027-01-01T17:59:29Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:53:16Z",
+      "verdict": "ok",
+      "readback": "For all positive-dimensional m×n matrix spaces and orthonormal-column U and V, if P_T P_Ω P_T has trivial kernel on T, then there is a unique F in T solving P_T(P_Ω F)=∑u_kv_k*, and P_ΩF is the unique Frobenius minimizer among all matrices X satisfying P_T(P_ΩX)=∑u_kv_k*.",
+      "note": "The printed formula is Y=A_{ΩT}(A_{ΩT}*A_{ΩT})^{-1}(E). The peer formalization uses injectivity on the finite-dimensional T-space, which gives existence and uniqueness of F, then takes the mask of T-projected F and proves unique Frobenius minimization, matching the source.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10219s61.claim_1",
@@ -861980,7 +862070,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T17:59:29Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_61"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -861993,7 +862090,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "frozen_at": "2027-01-01T17:59:29Z"
   },
   "A10219.claim_62": {
    "id": "A10219.claim_62",
@@ -875148,8 +875246,32 @@
    "label": "Lemma 17",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10324,
+     "verdict": "problem",
+     "at": "2027-01-01T17:59:28Z",
+     "pair": {
+      "issue": 10324,
+      "at": "2026-12-30T19:49:10Z",
+      "verdict": "problem",
+      "readback": "There is a real constant c3 such that, for every natural number n and every connected graph G on n vertices maximizing spectral radius minus average degree among connected graphs on the same vertex set, every positive adjacency-eigenvector v for the largest eigenvalue, normalized so that v_x = 1 and all entries are at most 1, satisfies 0 ≤ (1/|N(x)|) ∑ over neighbors y of x of (deg(y) - λ(G)·v_y) ≤ c3√n.",
+      "note": "The paper states: 'There exists a constant c3 not depending on n such that 0 ≤ (1/|N(x)|) ∑_{y~x} d_y - λ_1 v_y ≤ c3√n.' As in the other translation, peer_claim_2 puts deg(y) - λ(G)v_y inside the sum and under the average, silently correcting the printed summation scope. Because it quantifies over all n, the case n = 1 with x having no neighbors enters; Lean's 1/0 = 0 then evaluates the average as 0, although the paper's displayed quotient by |N(x)| is undefined there. The internal name claim_1 was counted only as this single translation of Lemma 17.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10324s2.claim_1",
@@ -875175,9 +875297,7 @@
    "ai_equiv": {
     "tries": 1
    },
-   "ai_pair": {
-    "key": "564007b9628741cd45c1770845e32f19351e6d2a6975565d5319402dce469dc3"
-   }
+   "notified": "2027-01-01T17:59:28Z"
   },
   "A10326.claim_1": {
    "id": "A10326.claim_1",
@@ -882255,7 +882375,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -882788,7 +882908,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -882817,7 +882937,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -908291,22 +908411,22 @@
   "version": 1,
   "parts": {
    "lean_archive.json": "02be598ae1e07556691fbdb9452a2f4e4f710b2c8bed7ea027eab22708813000",
-   "lean_blobs/00.json": "ce678f674aee9ff7d2381ad0402c0c5525a1ccb2250c2112bcbab7a86be3013a",
+   "lean_blobs/00.json": "80b747e1732beec695ff4b54a936cc902a7110f3693d2a28b676b837aa1898aa",
    "lean_blobs/01.json": "1d185f6ea6c48f5b9bcc204ae29ee8aeb81f960a53ed0fbb40b894dd2a51b6ba",
    "lean_blobs/02.json": "bf3181596e7839c256de17487fdb77bde525d7c6271849f2c4ab65e7f36b3fb7",
    "lean_blobs/03.json": "17324da51c63d67e6b98f01f46e45857b402b933df80b11b14de9c8bea3d1dd7",
    "lean_blobs/04.json": "c65eebc43062334ecd0f30466395994ffd53e19a2921e8b7b747f31c63bf844a",
-   "lean_blobs/05.json": "4655a2ce6160e01e4f7bdf3c12e6bd951213712e2d20c7538f68e90affff2a69",
+   "lean_blobs/05.json": "ba37a1f9ac8551390da4b1f3821512e5a8b5eb7706d22245f044c2317308413d",
    "lean_blobs/06.json": "ee29ce65dee20ade9c88fcd899595921cff6c431fd29f2269338ff08d86ebe91",
    "lean_blobs/07.json": "57920f9320fca43dfdf8f9495d5986ed9276f9612d2a164fb582df84573b23c3",
    "lean_blobs/08.json": "e3dfec47243a5180c3c14504de32523ab452032c933f9e689c9d448e4d60f6bd",
-   "lean_blobs/09.json": "203487ff96225e8556f7a8967827f1be2d2240f3c0fd031c41eaf362677ad10c",
+   "lean_blobs/09.json": "72ed9098be0cf31163cd947b9d414a5d9d1010b5bac2eae86ca1c76eac2034f8",
    "lean_blobs/0a.json": "cec45ad17e9a4028798e510283ef7106f6940522381a7df41f65c36e069649fa",
    "lean_blobs/0b.json": "5cb8d16afe2199497a799638d29c8af38734c9f9a7e0f68a77ac09628e53301c",
    "lean_blobs/0c.json": "75d314b3f17b9c20638ae815d93cba56012d2119e38fc8d1b451e50b91255042",
    "lean_blobs/0d.json": "eb2fd6a28fd6e4c9991832e79d3ef1129bf3b40a7ffdc20bec2780143c0fe0ca",
    "lean_blobs/0e.json": "1c3bba2a4f7fc06065e68b354259800af48c0f301515a9a22937e8360df492db",
-   "lean_blobs/0f.json": "fb7c858ccda9db98f4e52ab84b87dc8b5cc63ab64ce428637bb779c0035f987a"
+   "lean_blobs/0f.json": "5147a72d0b8a49178e3d8a54dea4d1641e06d267ba5da3b37171064ead72ae70"
   }
  }
 }
