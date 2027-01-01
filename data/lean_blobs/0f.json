@@ -17407,7 +17407,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 19s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "5d8e04f1a4598cbcb9a96af949ebe4fced6fc28fea9fb3c812077747ddea95d0",
@@ -17415,7 +17415,7 @@
     },
     "lsp_stuck": {
      "key": "ca19a25e66985d7d744a0ec79d5ce75ab496ef354978cf767e533e76ae631f2f",
-     "at": "2027-01-01T09:05:29Z"
+     "at": "2027-01-01T13:21:31Z"
     }
    }
   },
@@ -55425,7 +55425,7 @@
      "at": "2027-01-01T09:30:28Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 10s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -55499,7 +55499,7 @@
      "at": "2027-01-01T11:36:36Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -55628,7 +55628,7 @@
      "at": "2027-01-01T12:07:14Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 5s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -55702,7 +55702,7 @@
      "at": "2027-01-01T09:40:34Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 26s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 524 peer: error code: 524"
     ]
    },
    "ai_pair": {
@@ -55762,7 +55762,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 20s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -55934,7 +55934,7 @@
      "at": "2027-01-01T11:21:14Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限"
     ]
    },
    "ai_pair": {
@@ -56778,6 +56778,42 @@
       "model": "deepseek-v4.1-flash-1214"
      }
     }
+   },
+   "ai_pair": {
+    "key": "26dc13929911109d2bb2529c8ab58565d83947001e9258b8c64ecb2bd05edab8",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10949,
+      "at": "2026-12-29T19:54:00Z",
+      "verdict": "problem",
+      "readback": "For n>0, L>0, W>0 and x>0, with κ>1 and ρ(κ) in (0,1/2), Lean only considers sequences μ:Fin n→ℝ that are exactly μ_i=J₀(2π(i+1)W/n); if all their upper factors are positive and their product is below the MRC outage ratio, then the outage integral is below the MRC outage.",
+      "note": "Section III-B, Corollary 5 says 'For given {μ_k}, the FAS outperforms MRC if N satisfies' the displayed product inequality; its proof compares the upper bound directly and does not require the μ_k to satisfy the Bessel spatial formula. This Lean translation adds W>0 and the extra restriction μ_i=J₀(2π(i+1)W/n), so it covers only a subset of the sequences stated in the corollary.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For positive port count n and MRC order L, arbitrary μ:Fin n→ℝ, γ>0, Γ>0, κ>1, and ρ(κ) in (0,1/2), if every μ_i satisfies 0<|μ_i|<1 and has a positive upperFactor, and if the product of those upperFactors is smaller than the MRC outage divided by 1−e^(−γ/Γ), then the exact outage integral is strictly smaller than the MRC outage.",
+     "note": "第二版与原文有出入，需复查两版。Section III-B, Corollary 5 says 'For given {μ_k}, the FAS outperforms MRC if N satisfies' the displayed product inequality; its proof compares the upper bound directly and does not require the μ_k to satisfy the Bessel spatial formula. This Lean translation adds W>0 and the extra restriction μ_i=J₀(2π(i+1)W/n), so it covers only a subset of the sequences stated in the corollary.",
+     "pair_key": "26dc13929911109d2bb2529c8ab58565d83947001e9258b8c64ecb2bd05edab8"
+    }
    }
   },
   "A11188.claim_3": {
@@ -56993,6 +57029,9 @@
      "effort": "unknown"
     }
    }
+  },
+  "A10236s9.claim_1": {
+   "original": "{\\em (Moderate deviation).} For any $C>0$, there exist constants $c_1$ and $c_2$ with $0<c_1<1<c_2$ such that \\begin{equation} \\label{008} P\\left(\\left\\langle\\bS\\be_1,\\be_1\\right\\rangle<c_1\\frac{n}{p } \\text{ or }>c_2\\frac{n}{p }\\right)\\leq 4e^{-Cn}. \\end{equation}"
   }
  }
 }
