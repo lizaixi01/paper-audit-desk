@@ -57193,6 +57193,24 @@
      "effort": "unknown"
     }
    }
+  },
+  "A11436.claim_1": {
+   "original": "\\begin{theorem}\\label{globthm}\nAssume we have an arbitrary data set of input/label pairs $\\vct{x}_i\\in\\R^d$ and $y_i$ for $i=1,2,\\ldots,n$. Consider a neural network of the form\n\\begin{align*}\n\\vct{x}\\mapsto \\vct{v}^T\\phi(\\mtx{W}\\vct{x}),\n\\end{align*}\n with $\\phi(z)=z^2$ a quadratic activation and $\\mtx{W}\\in\\R^{k\\times d}$, $\\vct{v}\\in\\R^k$ denoting the weights connecting input to hidden and hidden to output layers. We assume $k\\ge 2d$ and set the weights of the output layer $\\vct{v}$ so as to have at least $d$ positive entries and at least $d$ negative entries. Then, the training loss as a function of the weights $\\mtx{W}$ of the hidden layer \n \\begin{align*}\n\\mathcal{L}(\\mtx{W})=\\frac{1}{2n}\\sum_{i=1}^n\\left(y_i-\\vct{v}^T\\phi(\\mtx{W}\\vct{x}_i)\\right)^2,\n \\end{align*}\n obeys the following two properties.\n\\begin{itemize}\n\\item There are no spurious local minima, i.e.~all local minima are global.\n\\item All saddle points have a direction of strictly negative curvature. That is, at a saddle point $\\mtx{W}_s$ there is a direction $\\mtx{U}\\in\\R^{k\\times d}$ such that\n\\begin{align*}\n\\emph{vect}(\\mtx{U})^T\\nabla^2\\mathcal{L}(\\mtx{W}_s)\\emph{vect}(\\mtx{U})<0.\n\\end{align*}\n%\\item Gradient\n\\end{itemize} \nFurthermore, \n%if the data inputs $\\vct{x}_i$ are distributed i.i.d.~$\\mathcal{N}(\\vct{0},\\mtx{I}_d)$\nfor almost every data inputs $\\{\\vct{x}_i\\}_{i=1}^n$,\nas long as\n\\begin{align*}\nd\\le n\\le cd^2,\n\\end{align*}\n%with probability at least $1 - ne^{-b_1\\sqrt{n}} - n^{-1} - 2ne^{-b_2 d}$ \nthe global optimum of $\\mathcal{L}(\\mtx{W})$ is zero. %Here, $b_1, b_2, c>0$ are fixed numerical constants.\nHere, $c>0$ is a fixed numerical constant.\n\\end{theorem}",
+   "plain": "设输入维数 d 非负、样本数 n 为正，隐藏层宽度 k≥2d。固定实向量 v，至少 d 项为正、至少 d 项为负。网络输出为各节点内积平方按 v 加权之和，损失为残差平方和除以 2n，只优化实矩阵 W。对任意输入 X 与任意实标签 y，每个局部极小点都是全局极小点。每个非全局驻点（包括每个鞍点）都存在方向 U，使损失沿 W+tU 在 t=0 的二阶导数严格为负。另取固定常数 c=1/4，若 d≤n≤cd²，则对 Lebesgue 几乎处处的输入 X，同时对每组实标签 y 都存在达到零损失的全局最小点。",
+   "attached": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 11436,
+    "at": "2027-01-01T03:41:34Z",
+    "module": "Audit.A11436",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }
