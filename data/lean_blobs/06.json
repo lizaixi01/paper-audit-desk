@@ -55444,6 +55444,47 @@
   "A10219.claim_33": {
    "original": "Clearly, one cannot hope to reconstruct any low-rank matrix\n$\\mtx{M}$---even of rank $1$---if the sampling set avoids any column\nor row of $\\mtx{M}$. Suppose that $\\mtx{M}$ is of rank 1 and of the\nform $\\vct{x} \\vct{y}^*$, $\\vct{x}, \\vct{y} \\in \\R^n$ so that the\n$(i,j)$th entry is given by\n\\[\nM_{ij} = x_i y_j.\n\\]\nThen if we do not have samples from the first row for example, one\ncould never guess the value of the first component $x_1$, by any\nmethod whatsoever; no information about $x_1$ is observed. There is of\ncourse nothing special about the first row and this argument extends\nto any row or column. To have any hope of recovering an unknown\nmatrix, one needs at least one observation per row and one observation\nper column.",
    "plain": "每个非零秩一外积，缺整行或整列。需存在不同的非零秩一补全。ambiguousOne 维持两因子均非零且已知条目相同。遗漏任一行列时不能唯一恢复。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "Section 1.1.2 gives the example M_ij = x_i y_j and says that if a row is unobserved one cannot determine the corresponding component of x, with the same argument applying to columns. The Lean statement expresses the resulting non-uniqueness among rank-one matrices, which is exactly the stated obstruction.",
+     "readback": "For every positive n, nonzero vectors x and y, and sampling set S that omits an entire row or an entire column, there are nonzero vectors z and w such that the rank-one outer product z w* differs from x y* but agrees with it at every sampled position.",
+     "at": "2027-01-01T15:43:27Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:53:15Z",
+      "verdict": "ok",
+      "readback": "Every rank-one square matrix whose sampling set misses a row or column has a different rank-one matrix that agrees with it on all sampled entries.",
+      "note": "The printed argument says: “if we do not have samples from the first row for example, one could never guess the value of the first component x_1,” and extends the argument to any row or column. The joint substitution of an arbitrary sampled set for the specific omitted row is faithful to that extension.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T15:43:27Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_33",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

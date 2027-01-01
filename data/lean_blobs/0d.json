@@ -51992,6 +51992,47 @@
   "A10219.claim_32": {
    "original": "In general, one cannot hope to be able to recover a low-rank matrix\nfrom a sample of its entries. Consider the rank-1 matrix $\\mtx{M}$\nequal to\n\\begin{equation}\n  \\label{eq:problem1}\n  \\mtx{M} = \\vct{e}_1 \\vct{e}_n^* = \\begin{bmatrix}\n  0 & 0 & \\cdots & 0 & 1 \\\\\n 0 & 0 & \\cdots & 0 & 0 \\\\\n \\vdots & \\vdots &  \\vdots & \\vdots & \\vdots \\\\\n 0 & 0 & \\cdots & 0 & 0\n\\end{bmatrix},\n\\end{equation}\nwhere here and throughout, $\\vct{e}_i$ is the $i$th canonical basis\nvector in Euclidean space (the vector with all entries equal to 0\nbut the $i$th equal to 1). This matrix has a 1 in the top-right\ncorner and all the other entries are 0. Clearly this matrix cannot\nbe recovered from a sampling of its entries unless we pretty much\nsee all the entries. The reason is that for most sampling sets, we\nwould only get to see zeros so that we would have no way of guessing\nthat the matrix is not zero. For instance, if we were to see 90\\% of\nthe entries selected at random, then 10\\% of the time we would only\nget to see zeroes.",
    "plain": "任一单位坐标和均匀抽取的 m 个不同位置。0≤m≤n²，抽样九成用 10m=9n²。零观测等价于未抽到唯一非零元。精确概率 1−m/n²，九成时为 1/10。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "Section 1.1.1 says: “if we were to see 90% of the entries selected at random, then 10% of the time we would only get to see zeroes.” The Lean statement includes this special case and also gives the valid general avoidance probability for any m; uniform sampling makes the arbitrary chosen corner equivalent to the paper’s top-right corner.",
+     "readback": "For every n×n matrix with a single unit entry at an arbitrary location (i,j), for every m ≤ n², the fraction of m-entry sample sets that avoid (i,j) is 1 − m/n²; in particular, when 10m = 9n², that fraction is 1/10.",
+     "at": "2027-01-01T15:43:27Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:53:15Z",
+      "verdict": "ok",
+      "readback": "For every positive n, the matrix having its unique 1 in the first row and last column and zeros everywhere else has that value at (first,last) and zero at every other entry; if m entries are chosen uniformly among n² entries and 10m = 9n², the probability that all sampled entries are zero is 1/10.",
+      "note": "This directly matches the paper sentence in §1.1.1 about a matrix with a single nonzero corner entry and observing 90% of its entries. The subtraction n² − 1 for the number of zero locations is safe because n is explicitly positive, and the 90% condition is satisfiable, for example at n = 10.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T15:43:27Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_32",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",

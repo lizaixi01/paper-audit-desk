@@ -111469,7 +111469,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 9s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A9818": {
@@ -115423,8 +115423,7 @@
    "package": true,
    "review_first": true,
    "ai_review": {
-    "tries": 1,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 9s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "tries": 0
    },
    "coverage": {
     "results": [
@@ -115666,7 +115665,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 1s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 16s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -127094,7 +127093,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Rate limit exceeded (45 requests/min). Retry in 2s.\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A10246s1": {
@@ -860737,8 +860736,32 @@
    "label": "§1.1.1 (1.1) Isolated corner and 90% sampling (PDF p. 3)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "at": "2027-01-01T15:43:27Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:53:15Z",
+      "verdict": "ok",
+      "readback": "For every positive n, the matrix having its unique 1 in the first row and last column and zeros everywhere else has that value at (first,last) and zero at every other entry; if m entries are chosen uniformly among n² entries and 10m = 9n², the probability that all sampled entries are zero is 1/10.",
+      "note": "This directly matches the paper sentence in §1.1.1 about a matrix with a single nonzero corner entry and observing 90% of its entries. The subtraction n² − 1 for the number of zero locations is safe because n is explicitly positive, and the 90% condition is satisfiable, for example at n = 10.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10219s32.claim_1",
@@ -860750,7 +860773,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T15:43:27Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_32"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -860763,7 +860793,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "frozen_at": "2027-01-01T15:43:27Z"
   },
   "A10219.claim_33": {
    "id": "A10219.claim_33",
@@ -860773,8 +860804,32 @@
    "label": "§1.1.2 Missing row or column precludes unique rank-one recovery (PDF p. 3)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "at": "2027-01-01T15:43:27Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:53:15Z",
+      "verdict": "ok",
+      "readback": "Every rank-one square matrix whose sampling set misses a row or column has a different rank-one matrix that agrees with it on all sampled entries.",
+      "note": "The printed argument says: “if we do not have samples from the first row for example, one could never guess the value of the first component x_1,” and extends the argument to any row or column. The joint substitution of an arbitrary sampled set for the specific omitted row is faithful to that extension.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10219s33.claim_1",
@@ -860786,7 +860841,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-01T15:43:27Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_33"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -860799,7 +860861,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "frozen_at": "2027-01-01T15:43:27Z"
   },
   "A10219.claim_34": {
    "id": "A10219.claim_34",
@@ -882374,7 +882437,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -882403,7 +882466,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -907475,14 +907538,14 @@
    "lean_blobs/03.json": "a58599d69c66ff577d8da2c53ee28598faf02d4124c7c7cdddd2f820c13c0ad2",
    "lean_blobs/04.json": "1452cc8be31f439c13825950a91ae11923d03d377033a17d8b75564552f5227e",
    "lean_blobs/05.json": "91a9aaf36c363b32abdf889125b8d42e2ca536749219c5c20b1f25914fe4f723",
-   "lean_blobs/06.json": "54ae27e63c1eab3a93a32abfcb046d57ce7b2946278102b4e1df41e518f92d0c",
+   "lean_blobs/06.json": "859bf173e4f22d7a94692ea6fe2c462f6709568a811360def5a1a8b90823f28e",
    "lean_blobs/07.json": "d693fb9c59b14ba338d512f4c6d95a438b0e15db7ae0bb7568eb4c8d5759ec5d",
    "lean_blobs/08.json": "7a2fdf7d3c7fc2bd4706622b02f21f2f4937211c46b831e8b175cd25d2d231ba",
    "lean_blobs/09.json": "7e5b4c14e5ae2f83ba69a2bd289611cb0f3b5ab85d131248c5bdef2a8585d033",
    "lean_blobs/0a.json": "c00c187231f3e24245fadd1d04471fe4192283ddb5cb312d4220cc478034a767",
    "lean_blobs/0b.json": "d5af9d17a7c50f427f80f5db2d1016c9b267b7467249475d7aea099cc48fab07",
    "lean_blobs/0c.json": "3351e765cf34bbf46152bdd3b3548f3b837837de4176e60be8a1b048fda87a66",
-   "lean_blobs/0d.json": "e05a93350669dc7a6693c8551b281a75634ab6fb9061218a11ae5a7b117bc3a3",
+   "lean_blobs/0d.json": "9ba478e70bb469814f81506496b09240a099dc214c5411d85570a4a80623a69e",
    "lean_blobs/0e.json": "c6992852c0fca4257867aae981cd1b6f5aa6ba5eb9ba49699fcad82a95ca54b0",
    "lean_blobs/0f.json": "d748772c46595e9e9de1bb89d8e4c9161761e60b4fefff73100fcfc6468e805e"
   }
