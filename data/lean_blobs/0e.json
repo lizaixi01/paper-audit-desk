@@ -51191,7 +51191,7 @@
      "at": "2027-01-01T23:32:33Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "38d4667f839950398b558da8bff1df31971bf6e9ed60858b5987ec3df4d91715",
@@ -51421,6 +51421,47 @@
   "A10234.claim_38": {
    "original": "… if p = q = 1, then … R^(2)_n = |ρ̂| and V^(2)_n = 2|σ̂_xy|, where σ̂_xy is the maximum likelihood estimator of Cov(X,Y).",
    "plain": "每个正样本量、任意两列实数观测。指数等于 2，相关等式要求普通样本方差乘积正，协方差式允许常数列。alphaTab 用原距离平方，covN 是除以 n 的样本中心乘积和。Rₙ^(2) 等于样本 Pearson 绝对值，Vₙ^(2) 等于两倍极大似然协方差绝对值。未改为 n−1 校正，零方差时第二式仍成立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "ok",
+     "note": "PDF p. 17 states that for p=q=1, “R_n^(2)=|ρ̂| and V_n^(2)=2|σ̂_xy|, where σ̂_xy is the maximum likelihood estimator of Cov(X,Y).” Here covN is the 1/n maximum-likelihood covariance, and the double-centered squared-distance calculation yields 4 times its square, whose square root is 2|covN|.",
+     "readback": "For every positive sample size and all one-dimensional real samples X,Y, whenever both sample variances are positive the empirical exponent-two distance correlation equals the absolute sample correlation, and always the exponent-two empirical distance covariance equals twice the absolute value of the maximum-likelihood sample covariance.",
+     "at": "2027-01-02T04:39:13Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-31T15:09:08Z",
+      "verdict": "ok",
+      "readback": "For square-integrable one-dimensional random variables the population exponent-two distance correlation equals the absolute population correlation; and for every positive finite sample of real pairs, the empirical exponent-two distance correlation equals the absolute sample correlation and the empirical exponent-two distance covariance equals twice the absolute MLE sample covariance.",
+      "note": "The sample and population identities are both explicitly stated in the sentence on PDF p. 17: “R_(2)=|ρ|, R_n^(2)=|ρ̂| and V_n^(2)=2|σ̂_xy|.” The Lean definitions use 4 times covariance squared for exponent two, which gives exactly these ratios and the factor 2, while the zero-variance fallbacks match the definitions of distance correlation.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2027-01-02T04:39:13Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_38",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51443,54 +51484,8 @@
     "source_recovered": true
    },
    "ai_equiv": {
-    "tries": 0,
-    "mcp_stuck": {
-     "key": "22086a44f797fd18872f1531af08532636e16c90149083d0b177e08989f6dcd4",
-     "at": "2027-01-01T22:59:33Z"
-    },
-    "lsp_stuck": {
-     "key": "488def108a383bf565d1ccb3ed878bbe9281ca55b214dc8f37eda2d832dcf4ea",
-     "at": "2027-01-02T00:31:53Z"
-    },
-    "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
-    ]
-   },
-   "ai_pair": {
-    "key": "89b808b374f6696eedc48a1bd6017e3de334224938f67fec61970ea842ac73b8",
-    "held": {
-     "verdict": "ok",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
-     "pair": {
-      "issue": 10234,
-      "at": "2026-12-31T15:09:08Z",
-      "verdict": "ok",
-      "readback": "For square-integrable one-dimensional random variables the population exponent-two distance correlation equals the absolute population correlation; and for every positive finite sample of real pairs, the empirical exponent-two distance correlation equals the absolute sample correlation and the empirical exponent-two distance covariance equals twice the absolute MLE sample covariance.",
-      "note": "The sample and population identities are both explicitly stated in the sentence on PDF p. 17: “R_(2)=|ρ|, R_n^(2)=|ρ̂| and V_n^(2)=2|σ̂_xy|.” The Lean definitions use 4 times covariance squared for exponent two, which gives exactly these ratios and the factor 2, while the zero-variance fallbacks match the definitions of distance correlation.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": true
-      }
-     },
-     "readback": "For every positive sample size and all one-dimensional real samples X,Y, whenever both sample variances are positive the empirical exponent-two distance correlation equals the absolute sample correlation, and always the exponent-two empirical distance covariance equals twice the absolute value of the maximum-likelihood sample covariance.",
-     "note": "PDF p. 17 states that for p=q=1, “R_n^(2)=|ρ̂| and V_n^(2)=2|σ̂_xy|, where σ̂_xy is the maximum likelihood estimator of Cov(X,Y).” Here covN is the 1/n maximum-likelihood covariance, and the double-centered squared-distance calculation yields 4 times its square, whose square root is 2|covN|.",
-     "pair_key": "89b808b374f6696eedc48a1bd6017e3de334224938f67fec61970ea842ac73b8"
-    }
+    "tries": 1,
+    "errors": []
    }
   },
   "A10236.claim_27": {

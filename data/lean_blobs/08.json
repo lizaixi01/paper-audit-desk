@@ -52488,7 +52488,7 @@
      "at": "2027-01-01T22:45:57Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ],
     "lsp_stuck": {
      "key": "70ba559f880fc55682e77ae1f3e2e06b8aba8b7d7b6a977894651bb4ddb7aadb",
@@ -52838,6 +52838,47 @@
   "A10232.claim_33": {
    "original": "Hence, h obeys the cone constraint (3.2) ‖h_{T₀ᶜ}‖_{ℓ₁} ≤ ‖h_{T₀}‖_{ℓ₁}. 2. Second, since ⟨z−r,X^j⟩=⟨Xβ̂−Xβ,X^j⟩=⟨Xh,X^j⟩, it follows from the triangle inequality that (3.3) ‖X*Xh‖_{ℓ∞}≤2λ_p.",
    "plain": "所有单位列设计、真信号与解，T₀ 恰为真支撑，σ 按第 15 页为 1。给定正阈值并满足 (3.1)，不要求噪声每个坐标都小。用 w−b 表示 h，cap 表示全体坐标绝对值约束。真向量可行、估计一范数不大于真值，同时成立锥约束和 2λₚ 的相关界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "ok",
+     "note": "The paper derives (3.2), ||h_(T₀ᶜ)||₁ ≤ ||h_(T₀)||₁, and (3.3), ||X*Xh||_∞ ≤ 2λ_p, for T₀ = {i : β_i ≠ 0} and β̂ = β+h. The Lean proposition encodes the support condition by T and preserves both non-strict inequalities and the factor 2.",
+     "readback": "Suppose X has unit columns, β is supported on T, |Xᵀz| ≤ λ coordinatewise, and w is any Dantzig minimizer for y = Xβ+z under the same radius λ > 0. Then β is feasible, ||w||₁ ≤ ||β||₁, and h = w−β satisfies ||h on Tᶜ||₁ ≤ ||h on T||₁ and ||XᵀXh||_∞ ≤ 2λ.",
+     "at": "2027-01-02T04:39:13Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2027-01-01T10:35:21Z",
+      "verdict": "ok",
+      "readback": "Given unit columns, y = Xβ+z with |Xᵀz| ≤ λ, and a Dantzig minimizer β̂ among all vectors whose residual satisfies the same λ-bound, h = β̂−β obeys the cone inequality ||h outside {i : β_i ≠ 0}||₁ ≤ ||h inside that support||₁ and the coordinatewise slab bound |XᵀXh|_∞ ≤ 2λ.",
+      "note": "The displayed conditions directly reproduce (3.2) and (3.3) from PDF p. 16 using the support of β defined by β_i = 0. It also includes the model y = Xβ+z and the same λ-feasibility bound that makes the true β feasible.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2027-01-02T04:39:13Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_33",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -52860,54 +52901,8 @@
     "source_recovered": true
    },
    "ai_equiv": {
-    "tries": 0,
-    "mcp_stuck": {
-     "key": "b68c9be9928110251dad9082d07afd2958d8948abcbe971646c9f987e3b3b1a1",
-     "at": "2027-01-01T21:02:41Z"
-    },
-    "lsp_stuck": {
-     "key": "f3804fab04269cf538fd1d1d254d2bfd35d5055af6f42e00c3e552db94fcb2b0",
-     "at": "2027-01-02T02:49:24Z"
-    },
-    "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
-    ]
-   },
-   "ai_pair": {
-    "key": "add55b4b3601389e8564bf3e1ac90b02606c6b560b053a8e8adbd8c80f7f85c9",
-    "held": {
-     "verdict": "ok",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
-     "pair": {
-      "issue": 10232,
-      "at": "2027-01-01T10:35:21Z",
-      "verdict": "ok",
-      "readback": "Given unit columns, y = Xβ+z with |Xᵀz| ≤ λ, and a Dantzig minimizer β̂ among all vectors whose residual satisfies the same λ-bound, h = β̂−β obeys the cone inequality ||h outside {i : β_i ≠ 0}||₁ ≤ ||h inside that support||₁ and the coordinatewise slab bound |XᵀXh|_∞ ≤ 2λ.",
-      "note": "The displayed conditions directly reproduce (3.2) and (3.3) from PDF p. 16 using the support of β defined by β_i = 0. It also includes the model y = Xβ+z and the same λ-feasibility bound that makes the true β feasible.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": true
-      }
-     },
-     "readback": "Suppose X has unit columns, β is supported on T, |Xᵀz| ≤ λ coordinatewise, and w is any Dantzig minimizer for y = Xβ+z under the same radius λ > 0. Then β is feasible, ||w||₁ ≤ ||β||₁, and h = w−β satisfies ||h on Tᶜ||₁ ≤ ||h on T||₁ and ||XᵀXh||_∞ ≤ 2λ.",
-     "note": "The paper derives (3.2), ||h_(T₀ᶜ)||₁ ≤ ||h_(T₀)||₁, and (3.3), ||X*Xh||_∞ ≤ 2λ_p, for T₀ = {i : β_i ≠ 0} and β̂ = β+h. The Lean proposition encodes the support condition by T and preserves both non-strict inequalities and the factor 2.",
-     "pair_key": "add55b4b3601389e8564bf3e1ac90b02606c6b560b053a8e8adbd8c80f7f85c9"
-    }
+    "tries": 1,
+    "errors": []
    }
   },
   "A10232.claim_54": {
@@ -52989,6 +52984,47 @@
   "A10234.claim_15": {
    "original": "V²(X,Y; w) = ‖f_{X,Y}(t,s) − f_X(t)f_Y(s)‖²_w … such that V²(X,Y; w) = 0 if and only if X and Y are independent.",
    "plain": "所有正维随机向量和正可测权 w。特征函数差模平方乘 w 可积，w 处处正。gap 为联合特征函数减两个边际特征函数的积。加权积分为零当且仅当 X 和 Y 独立。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "ok",
+     "note": "PDF p. 3 following (2.2) says the measure is defined “such that V²(X,Y;w)=0 if and only if X and Y are independent.” The Lean keeps strict positivity of w and the existence of the weighted integral, while its characteristic-function gap is exactly f_X,Y−f_Xf_Y.",
+     "readback": "For positive dimensions p,q, every probability space and measurable X,Y, and every measurable strictly positive weight w for which the weighted squared characteristic-function gap is integrable over R^(p+q), the Lean asserts that the weighted integral is zero if and only if X and Y are probabilistically independent.",
+     "at": "2027-01-02T04:39:13Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2027-01-01T02:25:39Z",
+      "verdict": "ok",
+      "readback": "In its own module, claim_1 quantifies over a probability law ξ on R^p×R^q, defines its marginals and characteristic functions, and says that the volume integral of the squared characteristic gap weighted by any strictly positive w is zero exactly when ξ equals the product of its marginal laws.",
+      "note": "The source sentence on PDF p. 3 following (2.2) characterizes independence through V²(X,Y;w)=0. Using a joint law and equality with its marginal product is equivalent to the main translation’s IndepFun formulation, and the positivity and integrability assumptions are retained.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2027-01-02T04:39:13Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_15",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -53011,54 +53047,8 @@
     "source_recovered": true
    },
    "ai_equiv": {
-    "tries": 0,
-    "lsp_stuck": {
-     "key": "97ad7e74b32ff23077879b4d0790ff00572d48eb8402ec573ec45a263d28da06",
-     "at": "2027-01-01T21:26:36Z"
-    },
-    "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
-    ],
-    "mcp_stuck": {
-     "key": "6fe1aa7960c2ccd80136bca0fc9aa68abc051c7154eb41487d2c19dac380c19e",
-     "at": "2027-01-01T21:26:38Z"
-    }
-   },
-   "ai_pair": {
-    "key": "f88e7b42681f941874ad012d3533bb989a8b002daa878fe0989b9b5645797517",
-    "held": {
-     "verdict": "ok",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
-     "pair": {
-      "issue": 10234,
-      "at": "2027-01-01T02:25:39Z",
-      "verdict": "ok",
-      "readback": "In its own module, claim_1 quantifies over a probability law ξ on R^p×R^q, defines its marginals and characteristic functions, and says that the volume integral of the squared characteristic gap weighted by any strictly positive w is zero exactly when ξ equals the product of its marginal laws.",
-      "note": "The source sentence on PDF p. 3 following (2.2) characterizes independence through V²(X,Y;w)=0. Using a joint law and equality with its marginal product is equivalent to the main translation’s IndepFun formulation, and the positivity and integrability assumptions are retained.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": true
-      }
-     },
-     "readback": "For positive dimensions p,q, every probability space and measurable X,Y, and every measurable strictly positive weight w for which the weighted squared characteristic-function gap is integrable over R^(p+q), the Lean asserts that the weighted integral is zero if and only if X and Y are probabilistically independent.",
-     "note": "PDF p. 3 following (2.2) says the measure is defined “such that V²(X,Y;w)=0 if and only if X and Y are independent.” The Lean keeps strict positivity of w and the existence of the weighted integral, while its characteristic-function gap is exactly f_X,Y−f_Xf_Y.",
-     "pair_key": "f88e7b42681f941874ad012d3533bb989a8b002daa878fe0989b9b5645797517"
-    }
+    "tries": 1,
+    "errors": []
    }
   },
   "A10236.claim_10": {

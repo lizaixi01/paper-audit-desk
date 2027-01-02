@@ -51462,7 +51462,7 @@
      "at": "2027-01-02T01:45:03Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
    }
   },
@@ -51552,6 +51552,47 @@
   "A10219.claim_57": {
    "original": "Let ${\\cal R}_\\Omega:\\R^{n_1\\times n_2}\\rightarrow \\R^{|\\Omega|}$ be\nthe sampling operator which extracts the observed entries, ${\\cal\nR}_\\Omega(\\mtx{X}) = (X_{ij})_{ij \\in\n  \\Omega}$, so that the constraint in \\eqref{eq:sdp} becomes ${\\cal\n  R}_\\Omega(\\mtx{X}) = {\\cal R}_\\Omega(\\mtx{M})$. Standard convex\noptimization theory asserts that $\\mtx{X}$ is solution to\n\\eqref{eq:sdp} if there exists a dual vector (or Lagrange multiplier)\n$\\lambda\\in\\R^{|\\Omega|}$ such that ${\\cal R}_\\Omega^* \\, \\lambda$ is\na {\\em subgradient} of the nuclear norm at the point $\\mtx{X}$, which\nwe denote by\n\\begin{equation}\n  \\label{eq:kkt}\n  {\\cal R}_\\Omega^* \\, \\lambda \\in \\partial \\|\\mtx{X}\\|_*\n\\end{equation}\n(see, e.g.~\\cite{BertsekasConvexBook}). Recall the definition of a\nsubgradient of a convex function $f : \\R^{n_1\n  \\times n_2} \\goto \\R$. We say that $\\mtx{Y}$ is a subgradient of $f$ at\n$\\mtx{X}_0$, denoted $\\mtx{Y} \\in \\partial f(\\mtx{X}_0)$, if\n\\begin{equation}\n  \\label{eq:subgradient}\n  f(\\mtx{X}) \\ge f(\\mtx{X}_0) + \\<\\mtx{Y}, \\mtx{X} - \\mtx{X}_0\\>\n\\end{equation}\nfor all $\\mtx{X}$.",
    "plain": "任意满足观测约束的 X、有支撑的次梯度 W。对所有同一观测下可行的 Y。nucSubgrad 是完整支撑不等式，supported 等同采样伴随的像。X 为核范数极小点，此处未要求唯一。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "Section 3, just before the subgradient formula, says: 'Standard convex optimization theory asserts that X is solution to (1.5) if there exists a dual vector (or Lagrange multiplier) such that RΩ*λ is a subgradient of the nuclear norm at the point X'. Support inside S is exactly the condition that the multiplier comes from the sampling adjoint, and the Lean conclusion is global nuclear-norm minimization over the feasible affine set.",
+     "readback": "For every finite real matrix size and observed-entry set S, if X and M agree on S, W is supported inside S, and W satisfies the subgradient inequality for the nuclear norm at X against every matrix Y, then X has nuclear norm at most that of every matrix agreeing with M on S.",
+     "at": "2027-01-02T04:36:15Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2027-01-01T17:32:30Z",
+      "verdict": "ok",
+      "readback": "For every pair of positive or possibly degenerate finite dimensions, every M and X and every observed set Ω, if X and M have equal sampled entries and there exists a dual function on Ω whose sampling adjoint is a nuclear-norm subgradient of X, then X is feasible and minimizes the nuclear norm among all matrices agreeing with M on Ω.",
+      "note": "The same sentence in Section 3 establishes the stated sufficient condition. `samplingAdjoint` produces a matrix supported on Ω, `IsSubgradient` is the printed inequality in (3.2), and `IsSolution` states feasibility together with minimality of the nuclear norm.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-02T04:36:15Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_57",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51573,54 +51614,8 @@
     ]
    },
    "ai_equiv": {
-    "tries": 0,
-    "mcp_stuck": {
-     "key": "f7bf72bd846504ade85bab87bb9c2a222fea9191d4c375b25749bf305c58fe7e",
-     "at": "2027-01-02T02:08:44Z"
-    },
-    "lsp_stuck": {
-     "key": "ceb976eb3f37f6d03ef87f5f636b9c7972042fb332948f67023f5283e3902e20",
-     "at": "2027-01-02T02:08:38Z"
-    },
-    "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
-    ]
-   },
-   "ai_pair": {
-    "key": "186fc57de5949cba56ca51f5fe9f01d2818df63d2bafcec4e6090d85c344f416",
-    "held": {
-     "verdict": "ok",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
-     "pair": {
-      "issue": 10219,
-      "at": "2027-01-01T17:32:30Z",
-      "verdict": "ok",
-      "readback": "For every pair of positive or possibly degenerate finite dimensions, every M and X and every observed set Ω, if X and M have equal sampled entries and there exists a dual function on Ω whose sampling adjoint is a nuclear-norm subgradient of X, then X is feasible and minimizes the nuclear norm among all matrices agreeing with M on Ω.",
-      "note": "The same sentence in Section 3 establishes the stated sufficient condition. `samplingAdjoint` produces a matrix supported on Ω, `IsSubgradient` is the printed inequality in (3.2), and `IsSolution` states feasibility together with minimality of the nuclear norm.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": true
-      }
-     },
-     "readback": "For every finite real matrix size and observed-entry set S, if X and M agree on S, W is supported inside S, and W satisfies the subgradient inequality for the nuclear norm at X against every matrix Y, then X has nuclear norm at most that of every matrix agreeing with M on S.",
-     "note": "Section 3, just before the subgradient formula, says: 'Standard convex optimization theory asserts that X is solution to (1.5) if there exists a dual vector (or Lagrange multiplier) such that RΩ*λ is a subgradient of the nuclear norm at the point X'. Support inside S is exactly the condition that the multiplier comes from the sampling adjoint, and the Lean conclusion is global nuclear-norm minimization over the feasible affine set.",
-     "pair_key": "186fc57de5949cba56ca51f5fe9f01d2818df63d2bafcec4e6090d85c344f416"
-    }
+    "tries": 1,
+    "errors": []
    }
   },
   "A10219.claim_62": {
@@ -51695,7 +51690,7 @@
      "at": "2027-01-02T02:46:18Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
    }
   },
@@ -51727,6 +51722,33 @@
   "A10232.claim_41": {
    "original": "We now consider the case where the design matrix has i.i.d. entries taking on values ±1, each with probability 1/2 (the entries are then divided by √n so that the columns have unit norm). This simply amounts to measuring differences among randomly selected subsets of coordinates.",
    "plain": "对任意符号数组实现及任意信号逐次验证。n>0，每项除以 √n。binaryArray 使每个 Xᵢⱼ 是对应正负号除以 √n。所有列长为一，每次测量是正负两组坐标和之差再除以 √n。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "problem",
+     "note": "At PDF p. 25, §4.2, the paper says: “the design matrix has i.i.d. entries taking on values ±1, each with probability 1/2 (the entries are then divided by √n so that the columns have unit norm).” The Lean claim instead quantifies over every arbitrary ±1 matrix and therefore drops the i.i.d. and equiprobability assertions. It also omits the stated 0/1-entry pooling alternative, although its difference-of-sums formula correctly expresses the ±1 measurement operation.",
+     "readback": "For every positive number of rows n, every p, every pair of real n-by-p matrices X and ε, and every vector b ∈ R^p, if each ε_ij is either 1 or -1 and every X_ij equals ε_ij/√n, then every column of X has squared Euclidean norm 1, and every row product (Xb)_i equals the sum of the b_j with ε_ij = 1 minus the sum of the b_j with ε_ij = -1, all divided by √n.",
+     "at": "2027-01-02T04:39:13Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2027-01-01T05:32:10Z",
+      "verdict": "problem",
+      "readback": "For every positive n and p, a sign matrix is drawn uniformly from all Boolean n-by-p sign matrices; thus every coordinate is +1 or -1 with probability 1/2, every complete sign matrix has probability 2^{-np}, the normalized design entry is the sign divided by √n, and every column in every realization has squared Euclidean norm 1.",
+      "note": "At PDF p. 25, §4.2, the paper states that the entries are “i.i.d. entries taking on values ±1, each with probability 1/2” and are divided by √n so columns have unit norm; the uniform distribution over sign matrices here captures those facts correctly. However, the paper continues “This simply amounts to measuring differences among randomly selected subsets of coordinates,” and adds the 0/1-entry aggregate pooling interpretation. The Lean proposition contains neither the measurement-as-differences assertion nor the 0/1 pooling alternative.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51749,54 +51771,8 @@
     "source_recovered": true
    },
    "ai_equiv": {
-    "tries": 0,
-    "mcp_stuck": {
-     "key": "323e8a97e008847dd4ae4e94bf59ccd8dbdadbc5f4eb187597195d54981ce2db",
-     "at": "2027-01-01T21:26:31Z"
-    },
-    "lsp_stuck": {
-     "key": "598491cefcbdb85e3b9c62c0b15ab8338e605db7eef0eb699b895991928634fb",
-     "at": "2027-01-02T03:11:04Z"
-    },
-    "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
-    ]
-   },
-   "ai_pair": {
-    "key": "f56e4eae2045a7c4b5f5e05788664fbfdbcff9f53838f35936dcd6d89fd6586a",
-    "held": {
-     "verdict": "problem",
-     "checklist": {
-      "quantifiers": false,
-      "bounds": true,
-      "hypotheses": false,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": false
-     },
-     "pair": {
-      "issue": 10232,
-      "at": "2027-01-01T05:32:10Z",
-      "verdict": "problem",
-      "readback": "For every positive n and p, a sign matrix is drawn uniformly from all Boolean n-by-p sign matrices; thus every coordinate is +1 or -1 with probability 1/2, every complete sign matrix has probability 2^{-np}, the normalized design entry is the sign divided by √n, and every column in every realization has squared Euclidean norm 1.",
-      "note": "At PDF p. 25, §4.2, the paper states that the entries are “i.i.d. entries taking on values ±1, each with probability 1/2” and are divided by √n so columns have unit norm; the uniform distribution over sign matrices here captures those facts correctly. However, the paper continues “This simply amounts to measuring differences among randomly selected subsets of coordinates,” and adds the 0/1-entry aggregate pooling interpretation. The Lean proposition contains neither the measurement-as-differences assertion nor the 0/1 pooling alternative.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": false
-      }
-     },
-     "readback": "For every positive number of rows n, every p, every pair of real n-by-p matrices X and ε, and every vector b ∈ R^p, if each ε_ij is either 1 or -1 and every X_ij equals ε_ij/√n, then every column of X has squared Euclidean norm 1, and every row product (Xb)_i equals the sum of the b_j with ε_ij = 1 minus the sum of the b_j with ε_ij = -1, all divided by √n.",
-     "note": "At PDF p. 25, §4.2, the paper says: “the design matrix has i.i.d. entries taking on values ±1, each with probability 1/2 (the entries are then divided by √n so that the columns have unit norm).” The Lean claim instead quantifies over every arbitrary ±1 matrix and therefore drops the i.i.d. and equiprobability assertions. It also omits the stated 0/1-entry pooling alternative, although its difference-of-sums formula correctly expresses the ±1 measurement operation.",
-     "pair_key": "f56e4eae2045a7c4b5f5e05788664fbfdbcff9f53838f35936dcd6d89fd6586a"
-    }
+    "tries": 1,
+    "errors": []
    }
   },
   "A10232.claim_52": {
@@ -51827,6 +51803,33 @@
   "A10232.claim_55": {
    "original": "Indeed, write U*(D₃+D₄)U=X*B, where B=X(D₃+D₄)X*X and put D₁₂=4(D₁+D₂)⁻¹D₁D₂. Then (D₁₂+X^T B)⁻¹=D₁₂⁻¹−D₁₂⁻¹X*(I+BD₁₂⁻¹X*)⁻¹BD₁₂⁻¹.",
    "plain": "每个 0<n<p 的设计和对角权，在印刷式出现的逆均存在时。D₁+D₂ 各项非零，要求 D₁₂、原系统和小系统非奇异。D、B、U 分别按第 32 页 D₁₂、X(D₃+D₄)XᵀX、XᵀX 解释。核对 Uᵀ(D₃+D₄)U=XᵀB 及小系统求逆恒等式。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "problem",
+     "note": "Section 4.4 gives 'U^*(D3+D4)U = X^* B' and the inverse formula, under the paper-wide convention stated on p. 4 that 'in this paper we will always assume they are unit-normed'. The Lean statement reproduces both algebraic identities and the needed invertibility, but it never assumes that the columns of X have unit norm. Thus it quantifies over strictly more matrices than the printed setup does.",
+     "readback": "For n>0 and n<p, arbitrary X and four vectors of diagonal entries d0,d1,d2,d3, assuming d0+d1 is nonzero wherever needed and the indicated determinants are nonzero, the proposition defines U=X^T X, C=diag(d2+d3), B=X C X^T X, and D=diag(4 d0 d1/(d0+d1)); it asserts both U^T C U = X^T B and the stated Woodbury inverse identity for D+X^T B.",
+     "at": "2027-01-02T04:39:13Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-31T11:15:30Z",
+      "verdict": "problem",
+      "readback": "For n<p, a unit-column matrix X, arbitrary y, delta, beta-tilde and u, and four vectors of dual variables, the proposition defines f1,...,f4 and diagonal matrices D1,...,D4 with entries dual_i/f_i, assumes all f_i are nonzero and all four displayed determinants are nonzero, defines D12=4(D1+D2)^{-1}D1D2 and B=X(D3+D4)X^T X, and asserts the Woodbury inverse formula for D12+X^T B.",
+      "note": "The printed passage first asserts 'write U^*(D3+D4)U = X^* B, where B = X(D3+D4)X^* X', and then gives the inverse identity. This Lean proposition defines B and states the inverse identity, but omits the equality U^*(D3+D4)U = X^* B itself. The other algebra, including f1,...,f4 and the unit-column convention, matches the source.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51849,54 +51852,8 @@
     "source_recovered": true
    },
    "ai_equiv": {
-    "tries": 0,
-    "mcp_stuck": {
-     "key": "467583e5f640b4b2404c8d01eb1099b3e80368ae8b4c7f9737d7ad9160f6b414",
-     "at": "2027-01-01T22:59:33Z"
-    },
-    "lsp_stuck": {
-     "key": "d262ff69deb95fd3e24804290e5539dbd009470279e5dc57ef0c8391d14669e1",
-     "at": "2027-01-01T21:26:34Z"
-    },
-    "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
-    ]
-   },
-   "ai_pair": {
-    "key": "0929d57c41d51755080b536509df45875e49c669917ecbcc232708f91255e29a",
-    "held": {
-     "verdict": "problem",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": false,
-      "conventions": false,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": false
-     },
-     "pair": {
-      "issue": 10232,
-      "at": "2026-12-31T11:15:30Z",
-      "verdict": "problem",
-      "readback": "For n<p, a unit-column matrix X, arbitrary y, delta, beta-tilde and u, and four vectors of dual variables, the proposition defines f1,...,f4 and diagonal matrices D1,...,D4 with entries dual_i/f_i, assumes all f_i are nonzero and all four displayed determinants are nonzero, defines D12=4(D1+D2)^{-1}D1D2 and B=X(D3+D4)X^T X, and asserts the Woodbury inverse formula for D12+X^T B.",
-      "note": "The printed passage first asserts 'write U^*(D3+D4)U = X^* B, where B = X(D3+D4)X^* X', and then gives the inverse identity. This Lean proposition defines B and states the inverse identity, but omits the equality U^*(D3+D4)U = X^* B itself. The other algebra, including f1,...,f4 and the unit-column convention, matches the source.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": false
-      }
-     },
-     "readback": "For n>0 and n<p, arbitrary X and four vectors of diagonal entries d0,d1,d2,d3, assuming d0+d1 is nonzero wherever needed and the indicated determinants are nonzero, the proposition defines U=X^T X, C=diag(d2+d3), B=X C X^T X, and D=diag(4 d0 d1/(d0+d1)); it asserts both U^T C U = X^T B and the stated Woodbury inverse identity for D+X^T B.",
-     "note": "Section 4.4 gives 'U^*(D3+D4)U = X^* B' and the inverse formula, under the paper-wide convention stated on p. 4 that 'in this paper we will always assume they are unit-normed'. The Lean statement reproduces both algebraic identities and the needed invertibility, but it never assumes that the columns of X have unit norm. Thus it quantifies over strictly more matrices than the printed setup does.",
-     "pair_key": "0929d57c41d51755080b536509df45875e49c669917ecbcc232708f91255e29a"
-    }
+    "tries": 1,
+    "errors": []
    }
   },
   "A10234.claim_46": {
