@@ -114689,7 +114689,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+    "error": "没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
    }
   },
   "A10056s2": {
@@ -115323,7 +115323,8 @@
    "package": true,
    "review_first": true,
    "ai_review": {
-    "tries": 0
+    "tries": 0,
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -115566,7 +115567,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "已到本轮时长上限（TimeoutError）"
+    "error": "没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
    },
    "coverage": {
     "results": [
@@ -126995,7 +126996,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -132925,6 +132926,46 @@
    "version": "v1",
    "skipped": [],
    "second_of": "A10246.claim_16"
+  },
+  "A10219s2": {
+   "id": "A10219s2",
+   "paper": "0805.4471",
+   "user": "desk-ai",
+   "issue": 10219,
+   "at": "2027-01-02T06:44:21Z",
+   "version": "v1",
+   "skipped": [],
+   "second_of": "A10219.claim_2"
+  },
+  "A10219s36": {
+   "id": "A10219s36",
+   "paper": "0805.4471",
+   "user": "desk-ai",
+   "issue": 10219,
+   "at": "2027-01-02T06:44:21Z",
+   "version": "v1",
+   "skipped": [],
+   "second_of": "A10219.claim_36"
+  },
+  "A10219s41": {
+   "id": "A10219s41",
+   "paper": "0805.4471",
+   "user": "desk-ai",
+   "issue": 10219,
+   "at": "2027-01-02T06:44:22Z",
+   "version": "v1",
+   "skipped": [],
+   "second_of": "A10219.claim_41"
+  },
+  "A10219s43": {
+   "id": "A10219s43",
+   "paper": "0805.4471",
+   "user": "desk-ai",
+   "issue": 10219,
+   "at": "2027-01-02T06:44:22Z",
+   "version": "v1",
+   "skipped": [],
+   "second_of": "A10219.claim_43"
   }
  },
  "claims": {
@@ -435524,7 +435565,15 @@
      "confidence": "HIGH"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3722s4.claim_1",
+     "user": "desk-ai",
+     "issue": 3722,
+     "module": "Sub.S3722s4",
+     "at": "2027-01-02T06:44:21Z"
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -435536,10 +435585,10 @@
    },
    "frozen_at": "2026-12-14T13:55:16Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
    "severity": "实质性",
    "ai_second": {
@@ -435550,15 +435599,7 @@
     "again": true
    },
    "ai_equiv": {
-    "tries": 0,
-    "mcp_stuck": {
-     "key": "4a8425642e51c69685e5da0695b95bec2f542a4ac096987e78667e253ea00750",
-     "at": "2027-01-02T06:15:16Z"
-    },
-    "lsp_stuck": {
-     "key": "5b2de136c73bf1a32844f6f5878211346db864657a6c3e8c57a2e9dfcaaf3ee2",
-     "at": "2027-01-02T02:31:44Z"
-    }
+    "tries": 1
    }
   },
   "A3722.claim_5": {
@@ -435684,7 +435725,15 @@
      "at": "2026-12-14T13:55:16Z"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3722s7.claim_1",
+     "user": "desk-ai",
+     "issue": 3722,
+     "module": "Sub.S3722s7",
+     "at": "2027-01-02T06:44:21Z"
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "prove",
@@ -435696,7 +435745,7 @@
    },
    "frozen_at": "2026-12-14T13:55:16Z",
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -435705,15 +435754,7 @@
     "tries": 2
    },
    "ai_equiv": {
-    "tries": 0,
-    "mcp_stuck": {
-     "key": "8ae48268aec0401bdf406f23b1a6f717ed676b34c47266f98cc51e92618f488e",
-     "at": "2027-01-02T06:15:16Z"
-    },
-    "lsp_stuck": {
-     "key": "cf80c889b97b2263cd25e311477d65adfb1a8429ea9f1f4af0d84f5042d66a08",
-     "at": "2027-01-02T06:15:15Z"
-    }
+    "tries": 1
    }
   },
   "A3722.claim_8": {
@@ -436448,7 +436489,15 @@
      "confidence": "HIGH"
     }
    ],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3722s24.claim_1",
+     "user": "desk-ai",
+     "issue": 3722,
+     "module": "Sub.S3722s24",
+     "at": "2027-01-02T06:44:21Z"
+    }
+   ],
    "reports": [],
    "result": {
     "kind": "refute",
@@ -436460,10 +436509,10 @@
    },
    "frozen_at": "2026-12-14T13:55:16Z",
    "view": {
-    "equiv": false,
-    "confirmed": false,
+    "equiv": true,
+    "confirmed": true,
     "public": false,
-    "step": ""
+    "step": "gate_wait"
    },
    "severity": "实质性",
    "ai_second": {
@@ -436474,15 +436523,7 @@
     "again": true
    },
    "ai_equiv": {
-    "tries": 0,
-    "mcp_stuck": {
-     "key": "517bd6713a4802d4ac3bd12670ffc67210cc997d4851fc5ed1a9339ff1097e90",
-     "at": "2027-01-02T06:15:18Z"
-    },
-    "lsp_stuck": {
-     "key": "2add5280ae58a51f22f7f639c4661cc6f768cc9141c6fad5993036247a91f652",
-     "at": "2027-01-02T02:31:44Z"
-    }
+    "tries": 1
    }
   },
   "A3722.claim_25": {
@@ -859664,7 +859705,7 @@
     "step": ""
    },
    "ai_second": {
-    "tries": 0
+    "tries": 1
    }
   },
   "A10219.claim_3": {
@@ -859850,12 +859891,20 @@
    "plain": "",
    "status": "pending",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A10219s6.claim_1",
+     "user": "desk-ai",
+     "issue": 10219,
+     "module": "Sub.S10219s6",
+     "at": "2027-01-02T06:44:22Z"
+    }
+   ],
    "reports": [],
    "result": null,
    "attached": true,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -859864,15 +859913,7 @@
     "tries": 1
    },
    "ai_equiv": {
-    "tries": 0,
-    "mcp_stuck": {
-     "key": "27c791471bf6f4e02925722b70eb565b7d3cc76870141a8f7246e4646c1e59a6",
-     "at": "2027-01-02T04:54:31Z"
-    },
-    "lsp_stuck": {
-     "key": "337439a52650a2bc89edb990dd9d027aada43239d1b361bc886e4b903bcf85c3",
-     "at": "2027-01-02T03:18:02Z"
-    }
+    "tries": 1
    },
    "ai_pair": {
     "key": "6165be097d66154519613f7cbae401c8bfd4f369d82ac971d5d0552c16db58d9"
@@ -861158,12 +861199,20 @@
    "plain": "",
    "status": "pending",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A10219s31.claim_1",
+     "user": "desk-ai",
+     "issue": 10219,
+     "module": "Sub.S10219s31",
+     "at": "2027-01-02T06:44:22Z"
+    }
+   ],
    "reports": [],
    "result": null,
    "attached": true,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -861172,15 +861221,7 @@
     "tries": 1
    },
    "ai_equiv": {
-    "tries": 0,
-    "mcp_stuck": {
-     "key": "e3fc241002da1d8d6deb3ddd3f41074bb668c7d7f8e35126d3358dfae4583a96",
-     "at": "2027-01-02T06:15:17Z"
-    },
-    "lsp_stuck": {
-     "key": "bcb1a06e60fa5d23533452738065323c1eff37fae50076ee286919f9970f1ff4",
-     "at": "2027-01-02T06:15:08Z"
-    }
+    "tries": 1
    }
   },
   "A10219.claim_32": {
@@ -861420,7 +861461,7 @@
     "step": ""
    },
    "ai_second": {
-    "tries": 0
+    "tries": 1
    }
   },
   "A10219.claim_37": {
@@ -861638,7 +861679,7 @@
     "step": ""
    },
    "ai_second": {
-    "tries": 0
+    "tries": 1
    }
   },
   "A10219.claim_42": {
@@ -861723,7 +861764,7 @@
     "step": ""
    },
    "ai_second": {
-    "tries": 0
+    "tries": 1
    }
   },
   "A10219.claim_44": {
@@ -861818,7 +861859,7 @@
     },
     "lsp_stuck": {
      "key": "70ba559f880fc55682e77ae1f3e2e06b8aba8b7d7b6a977894651bb4ddb7aadb",
-     "at": "2027-01-02T02:31:44Z"
+     "at": "2027-01-02T06:38:43Z"
     }
    },
    "ai_pair": {
@@ -861907,12 +861948,20 @@
    "plain": "",
    "status": "pending",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A10219s48.claim_1",
+     "user": "desk-ai",
+     "issue": 10219,
+     "module": "Sub.S10219s48",
+     "at": "2027-01-02T06:44:22Z"
+    }
+   ],
    "reports": [],
    "result": null,
    "attached": true,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -861921,15 +861970,7 @@
     "tries": 1
    },
    "ai_equiv": {
-    "tries": 0,
-    "lsp_stuck": {
-     "key": "7aa3d08c00663f3e5a7a7ac7e48cc1accbb2cb26327de05140f421bc0edb1eee",
-     "at": "2027-01-02T05:27:53Z"
-    },
-    "mcp_stuck": {
-     "key": "f5ac7326a65c2a7eee3665ea6506c336f884291a18f89fd12f04c96e6ea88281",
-     "at": "2027-01-02T06:15:10Z"
-    }
+    "tries": 1
    }
   },
   "A10219.claim_49": {
@@ -862469,12 +862510,20 @@
    "plain": "",
    "status": "pending",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A10219s58.claim_1",
+     "user": "desk-ai",
+     "issue": 10219,
+     "module": "Sub.S10219s58",
+     "at": "2027-01-02T06:44:22Z"
+    }
+   ],
    "reports": [],
    "result": null,
    "attached": true,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -862483,15 +862532,7 @@
     "tries": 1
    },
    "ai_equiv": {
-    "tries": 0,
-    "mcp_stuck": {
-     "key": "30d1825a8f29b3ea54dc553621aad3216b74ad7c3ffa8082599aaf8f8ca3efde",
-     "at": "2027-01-02T02:08:45Z"
-    },
-    "lsp_stuck": {
-     "key": "547bb9f01d9d81fd747a000d52b342cc9bd85f02c652cf4f95941149664d85b4",
-     "at": "2027-01-02T06:15:09Z"
-    }
+    "tries": 1
    }
   },
   "A10219.claim_59": {
@@ -902829,7 +902870,7 @@
    },
    "ai_differ": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试"
    }
   },
   "A11319.claim_41": {
@@ -902973,7 +903014,7 @@
    },
    "ai_differ": {
     "tries": 0,
-    "error": "HTTP 524 strong: error code: 524"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A11319.claim_47": {
@@ -905286,11 +905327,19 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3722.claim_7",
+     "user": "desk-ai",
+     "issue": 3722,
+     "module": "Sub.S3722s7",
+     "at": "2027-01-02T06:44:21Z"
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -906620,7 +906669,15 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A10219.claim_6",
+     "user": "desk-ai",
+     "issue": 10219,
+     "module": "Sub.S10219s6",
+     "at": "2027-01-02T06:44:22Z"
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
@@ -908195,7 +908252,15 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A10219.claim_48",
+     "user": "desk-ai",
+     "issue": 10219,
+     "module": "Sub.S10219s48",
+     "at": "2027-01-02T06:44:22Z"
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
@@ -909854,7 +909919,15 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A10219.claim_31",
+     "user": "desk-ai",
+     "issue": 10219,
+     "module": "Sub.S10219s31",
+     "at": "2027-01-02T06:44:22Z"
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
@@ -909874,11 +909947,19 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3722.claim_24",
+     "user": "desk-ai",
+     "issue": 3722,
+     "module": "Sub.S3722s24",
+     "at": "2027-01-02T06:44:21Z"
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -909894,11 +909975,19 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A3722.claim_4",
+     "user": "desk-ai",
+     "issue": 3722,
+     "module": "Sub.S3722s4",
+     "at": "2027-01-02T06:44:21Z"
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -909963,7 +910052,15 @@
    "plain": "",
    "status": "second",
    "reviews": [],
-   "equiv": [],
+   "equiv": [
+    {
+     "other": "A10219.claim_58",
+     "user": "desk-ai",
+     "issue": 10219,
+     "module": "Sub.S10219s58",
+     "at": "2027-01-02T06:44:22Z"
+    }
+   ],
    "reports": [],
    "result": null,
    "view": {
@@ -910116,6 +910213,86 @@
     "public": false,
     "step": ""
    }
+  },
+  "A10219s2.claim_1": {
+   "id": "A10219s2.claim_1",
+   "form": "A10219s2",
+   "paper": "0805.4471",
+   "user": "desk-ai",
+   "label": "Theorem 1.3 (PDF p. 6)",
+   "original": "",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A10219s36.claim_1": {
+   "id": "A10219s36.claim_1",
+   "form": "A10219s36",
+   "paper": "0805.4471",
+   "user": "desk-ai",
+   "label": "§1.1.4 After (1.7) Uniqueness among low-rank completions (PDF p. 5)",
+   "original": "",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A10219s41.claim_1": {
+   "id": "A10219s41.claim_1",
+   "form": "A10219s41",
+   "paper": "0805.4471",
+   "user": "desk-ai",
+   "label": "§1.2 Example 1 · orthogonal model above log n (PDF p. 7)",
+   "original": "",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
+  },
+  "A10219s43.claim_1": {
+   "id": "A10219s43.claim_1",
+   "form": "A10219s43",
+   "paper": "0805.4471",
+   "user": "desk-ai",
+   "label": "§1.2 Example 2 · recovery for bounded vectors (PDF p. 7)",
+   "original": "",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
   }
  },
  "models": {
@@ -910150,22 +910327,22 @@
  "_storage": {
   "version": 1,
   "parts": {
-   "lean_archive.json": "76a3c87e909aa21e5cb36a3c7931a8b088e71260eeed147fcccc3e5f8d2d4983",
-   "lean_blobs/00.json": "270e42c86506449bca4d6adfe8cf5224111c80c575fd20a19cf982a6e7ae4f31",
-   "lean_blobs/01.json": "5471041f081351c5ef20ce41f16c87640bfecefb75ede3b7b651c9fe7ca873e7",
+   "lean_archive.json": "49c27447c10df170ee769de27c67cb6f8bbce88eeb28bf42e54ea2ea33e10697",
+   "lean_blobs/00.json": "efed53e2a86a4b68c9448386274f9c51a8141f8a7dbb29dc3c121213dbef54fe",
+   "lean_blobs/01.json": "bd35535f3c1f9d49e2a72ad983909d4e6232b14c4d524f7db21c4c7e8537f900",
    "lean_blobs/02.json": "cb0913b1dcb74e2fa44835ba4278f17456ec3ca64db2e2d1e6e70f4446e0ecfb",
-   "lean_blobs/03.json": "c78914f373b711c9a93e0ee8e6f5b580e76ad3c5e9ec89b3e6166b07548a013e",
+   "lean_blobs/03.json": "764799bbea4be4a348dc2cc9edee1783059cbbf18e277d8085fa09beecabd760",
    "lean_blobs/04.json": "f10f2012968d4346e983e33659a9a23184f6aff6e9acb07489308c2feb43829f",
-   "lean_blobs/05.json": "2c2a42789612660db7a83d159d8dae3171d9bcf296c879115e153042fbfbb6c4",
+   "lean_blobs/05.json": "041489903ae5d7b5bd63c37756b1387ad7c04291b89d0080ce7742a705e15c41",
    "lean_blobs/06.json": "2d383e8737325ec1149d4d62ebc32834786f044618fb5a78160964c6d27478b5",
-   "lean_blobs/07.json": "ec5806b1269c568cf6bdd26649a19d62645291b3da52c139574c6cf74438c99d",
-   "lean_blobs/08.json": "2b7bb373ddca0cc5d930f03b2b27b7392f11501decf188b9d84c927f7105e0e4",
-   "lean_blobs/09.json": "8d0e4520dc23d2856d1550e01bf8543e979d4c8fe397ef232806687508e11bc9",
-   "lean_blobs/0a.json": "8310348805c9268c7275d0f2cbd077d8c6aad184e70a05d545958fbfd6294169",
+   "lean_blobs/07.json": "26a30080a38cd0527ace310e00f26c75b15b82abe0b333bd6e48a6680a5833ce",
+   "lean_blobs/08.json": "e8fbd3423b09264de72c116bb70c9065c7d86b9aa6b1cdf4e022ccf412eaae2d",
+   "lean_blobs/09.json": "1456a4e45a1973872c1acd9540faae49efa76538d7fce49a0bb686b685176d5f",
+   "lean_blobs/0a.json": "57f3355ffe2d01f6e0dc658927158eb4ecebfea85e5002447751b11b5d2bcef3",
    "lean_blobs/0b.json": "b8f54ba8dbb9511809c8937d1e3fd4b2c487f9885d2c1a976836735d2c527923",
-   "lean_blobs/0c.json": "1e78eb6691cb634877c2c176eb78d8ed64955e7c197e4932e3e910061e9c995d",
-   "lean_blobs/0d.json": "79d097be16ef17f1b39a86b204a4e954c74b09ee288d6730369d57fc70598f8e",
-   "lean_blobs/0e.json": "f3488e284a19bf967b414f4caccf2fcb0f1a64a2d54f3301fb21570e2e89e0b1",
+   "lean_blobs/0c.json": "366e9474ff5c159849c50dc918d0126e2e94a135ac3a5d66b954ac630ffdf06c",
+   "lean_blobs/0d.json": "fbefba6b8fcefbbaf47cead9548e83dc48b4e25bef4c083d38c947aed163d7fc",
+   "lean_blobs/0e.json": "25b4222dd12d4c610642715e7b7733779c866ae16b4baf07fa01b696f1d4ccb5",
    "lean_blobs/0f.json": "ed3cf05770220fde51d621a7ef3cc4c914a0ed0edbfcb79d2fe322db930fed93"
   }
  }
