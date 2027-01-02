@@ -54031,10 +54031,10 @@
     },
     "lsp_stuck": {
      "key": "94306df7f98e27fff2fd54365bda89ab53feeb6944ab7104d6f8844176f07ba2",
-     "at": "2027-01-02T05:10:26Z"
+     "at": "2027-01-02T10:13:57Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ]
    },
    "ai_pair": {
@@ -55862,6 +55862,21 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "3117c0936059c33316550763d9334abefa433ab3847b8304efcf4f2261dff604",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "Audit.A11319 omits the standing bound present in Audit.A11319s42: its `def Params.localRange ... := p.rangeOK ∧ 8 ≤ p.w ∧ 3 ≤ p.d` together with `def Params.d10 ...` and `def Params.d11 ...` contains only the `2 ^ (2*p.w+10)` and `2^8 * ((p.w : ℝ)+1) * K` bounds, whereas the second file has `((ω : ℝ) + 1) * 2 ^ (2 * ω + 45) ≤ Real.sqrt ((d : ℝ) - 1)` in `def parameters`. Audit.A11319 also omits the second hypothesis `‖green D ... - localized ...‖ ≤ 2 ^ 10 * ‖m‖ * q ^ r`, imposing only the corresponding bound with `K`.",
+      "why": "The printed standing assumption is `sqrt(d-1) >= (omega+1) 2^(2 omega+45)` in the section Parameters, and Proposition 15.1 uses `F'` for a graph in `Omega_1^+`, i.e. with bound `2^{10}|m_sc| q^r`; the second Lean statement keeps both, while the first drops them.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A10246s1.claim_1": {
