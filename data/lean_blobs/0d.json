@@ -52239,7 +52239,7 @@
      "at": "2027-01-02T13:47:21Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "b7decccad3615d9131e3aff87738c77b70233c66b52ba91662466e0276de942a",
@@ -52343,14 +52343,14 @@
     "tries": 0,
     "lsp_stuck": {
      "key": "4d66031f7b8dc90b4fb2ae58982339f8fca8a5309b3ea78ee9ff61b953d4e30b",
-     "at": "2027-01-02T11:10:11Z"
+     "at": "2027-01-02T15:24:48Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "be27b028797f50055c523df6bee8974e1ffd75434ea43a2999eb54c9721fa970",
-     "at": "2027-01-02T11:28:14Z"
+     "at": "2027-01-02T15:48:24Z"
     }
    }
   },
@@ -52367,14 +52367,14 @@
     "tries": 0,
     "lsp_stuck": {
      "key": "d9ad2c7b9bfdffcf3200bee301127341c19f57e2e7ddb10e8a128401a3fa2442",
-     "at": "2027-01-02T11:10:09Z"
+     "at": "2027-01-02T15:24:44Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ],
     "mcp_stuck": {
      "key": "00c2a5fd0012acea24f6a5287de4c8db1e09ab35336fef974c1257050778f584",
-     "at": "2027-01-02T11:28:15Z"
+     "at": "2027-01-02T15:48:24Z"
     }
    }
   },
@@ -52464,10 +52464,10 @@
     },
     "lsp_stuck": {
      "key": "e00ae3e01b7fae20a4723f83555c8d4fd811ca3e2838dbd00156d900c3ff64f6",
-     "at": "2027-01-02T11:12:47Z"
+     "at": "2027-01-02T15:25:07Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
    }
   },
@@ -52682,11 +52682,11 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "d9788a79e8099d4b75fb6fe66d18e77cac219c8830504d94682a0b5d8fe2fdac",
-     "at": "2027-01-02T10:13:59Z"
+     "at": "2027-01-02T16:01:16Z"
     },
     "lsp_stuck": {
      "key": "0799d8bc4bc2f5f0766925d9b53039e3630cc9b84903384713e22d8c5b0f889e",
-     "at": "2027-01-02T10:59:40Z"
+     "at": "2027-01-02T16:01:15Z"
     },
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
@@ -54426,6 +54426,21 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "6aa3da12c1cab80e6531f92378e42403a29c372c1c60411f9d8b5b81381ce116",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "The first statement requires the improvement probability bound only eventually in N for each fixed κ, while the second requires the first conclusion uniformly in κ with a fixed threshold but allows the quantitative error threshold n to depend on κ. Concretely, Audit.A11319.claim_45 puts `∀ κ` inside `largeN`, so `∃ n₀` for the `ε`-bound may depend only on `a,w,d,δ,ε`, whereas Audit.A11319s45.claim_1 has `∃ n₀` before `∀ κ` for its first conjunct and a separate `∃ n` after `κ` and `ε` for its quantitative conjunct: `∀ κ, ... (∀ N ℓ, n₀ ≤ N → ...) ∧ (∀ ε, ... ∃ n, ...)` versus `largeN d (fun N => ∀ κ, ...)`.",
+      "why": "The paper fixes all parameters first and then states the switched-graph conclusions for `N ≥ N(α,ω,d,δ)` large enough, with the failure estimate `o(N^{-ω+δ})`; it does not let the eventual vertex-improvement bound depend on κ. The second statement follows that printed quantifier order, while the first makes the κ-independent conclusion depend on ε as well.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A11319.claim_46": {
