@@ -51034,10 +51034,10 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "f4603bceecc514a8bec74e375d1ad8142c601f9d1b82353637abd2008687d7d0",
-     "at": "2027-01-02T00:18:54Z"
+     "at": "2027-01-02T04:54:36Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ],
     "lsp_stuck": {
      "key": "3117475b51645b8b2889228c5d344000a972460f5e58c3638f6d3f676e922d1c",
@@ -51304,7 +51304,7 @@
      "at": "2027-01-02T03:11:01Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
    }
   },
@@ -51336,14 +51336,14 @@
     "tries": 2,
     "lsp_stuck": {
      "key": "cb4300b394056369a11cd85a9b86ae8d751637687bd25f68cceed73b3bbc7569",
-     "at": "2027-01-01T23:45:42Z"
+     "at": "2027-01-02T05:10:29Z"
     },
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ],
     "mcp_stuck": {
      "key": "3cf3cd7f44be0c653dc8f2a13f17df0d3e1e162b886a35cdfb4319e7b5bc8c1e",
-     "at": "2027-01-01T21:26:26Z"
+     "at": "2027-01-02T05:10:30Z"
     }
    }
   },
@@ -51452,7 +51452,7 @@
     ],
     "mcp_stuck": {
      "key": "820f737b4dcc6caf2705572efdec30028c06c869d26fd64b0e95250e050c2d39",
-     "at": "2027-01-01T21:26:35Z"
+     "at": "2027-01-02T05:10:37Z"
     }
    },
    "ai_pair": {
@@ -51553,18 +51553,8 @@
     }
    },
    "ai_equiv": {
-    "tries": 0,
-    "mcp_stuck": {
-     "key": "58e6c2251f36f8174a90b8134f78f1a28b6e88dc72809cf7b2fb96597d865153",
-     "at": "2027-01-01T21:26:36Z"
-    },
-    "lsp_stuck": {
-     "key": "7291d1809b16676a7639742f300b00804dd1eca9d4ee05e1bb8bb1d787604a64",
-     "at": "2027-01-01T15:21:06Z"
-    },
-    "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
-    ]
+    "tries": 1,
+    "errors": []
    }
   },
   "A10234.claim_45": {
@@ -51602,7 +51592,7 @@
     ],
     "mcp_stuck": {
      "key": "6898fc4200494a884c9a4034f4d1633805960527dde91e432b9a5ae1d9965bbe",
-     "at": "2027-01-01T21:26:36Z"
+     "at": "2027-01-02T05:10:31Z"
     }
    },
    "ai_pair": {
@@ -51836,7 +51826,7 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
@@ -53026,6 +53016,21 @@
      "readback": "For every natural number d at least 3, every pair of (possibly infinite) simple graphs G and H whose vertex degrees are bounded by d, every surjective local-bijection covering π from H to G, every complex number z in the open upper half-plane, all vertices i,j of G and every vertex x of H with π(x)=i, the family of resolvent entries G̃_{x y} indexed by all y in the fiber π^{-1}(j) has an unordered sum in ℂ, and that sum equals G_{i j}.",
      "note": "Appendix B states: “Given a covering π: G̃ → G of graphs ... for all vertices i,j in G, the Green's functions obey G_{ij} = ∑_{y:π(y)=j} G̃_{xy}.” The Lean statement preserves the simple-graph, degree-at-most-d, covering, upper-half-plane and arbitrary-lift hypotheses, and HasSum expresses the asserted infinite-sum equality. The bound d ≥ 3 also avoids the zero normalization at d=1 and agrees with the paper's standing d ≥ 3 convention.",
      "pair_key": "e68feea2477c9a03139bc191d7a7788209916ec36d565725c4757dfa466f1949"
+    }
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "c302132161f77f066760de098b650e9b3ce0cd8728c48d2bacc127f856bcc25d",
+     "vote": {
+      "equivalent": false,
+      "matches": "neither",
+      "difference": "First, claim_51 requires `3 ≤ d`, whereas claim_1 requires only `1 < d` (so claim_1 also covers d=2). Second, claim_51 concludes `HasSum (fun y : {y : W // π y = j} => green H d z x y.val) (green G d z i j)` unconditionally, whereas claim_1 has the hypothesis `(∀ j : V, Summable (fun y : {y : W // π y = j} => T x y.val))` before the conclusion `∀ j : V, G i j = ∑' y : {y : W // π y = j}, T x y.val`. Thus claim_51 asserts summability for each fibre, while claim_1 requires summability of all fibres simultaneously and gives no equality for an individual fibre when another fibre is non-summable. Claim_51 also uses `Classical.epsilon (resolventRow ...)` for `green`, while claim_1 explicitly assumes `graphGreenRows` for both matrices.",
+      "why": "The printed lemma says, for all `$i,j$`, that the Green's functions obey the displayed identity `if the right-hand side is summable`; it therefore states a pointwise conditional equality and does not assert summability. claim_51 silently asserts summability via unconditional `HasSum` and adds `3 ≤ d` beyond the printed normalization `$H=A/\\sqrt{d-1}$`, while claim_1 groups the proviso as `(∀ j, Summable ...) → ∀ j, ...` instead of applying it separately to each `$j$`.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
     }
    }
   },
