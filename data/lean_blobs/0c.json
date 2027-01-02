@@ -53917,7 +53917,7 @@
      "at": "2027-01-02T09:38:05Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
    },
    "ai_pair": {
@@ -54292,7 +54292,7 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "f6358c310e7c24e29fbc3430efa5c0e7472c16db1aabe105f2d0ce92354599ed",
-     "at": "2027-01-02T07:52:57Z"
+     "at": "2027-01-02T13:41:56Z"
     },
     "lsp_stuck": {
      "key": "f9e49910119d52ac08966b20bb8cfe99a455b7d75444288e6fd2e0d56886a067",
@@ -54352,14 +54352,14 @@
     "tries": 0,
     "lsp_stuck": {
      "key": "333a415c2422147027eff38fbed4c582b0497e9be753bfd15918f57baffa28e5",
-     "at": "2027-01-01T15:26:03Z"
+     "at": "2027-01-02T13:42:01Z"
     },
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ],
     "mcp_stuck": {
      "key": "a3556a9b7b17570e1c42fd8641018e7210d7bd071fc4b7aeac5815fe44642f0f",
-     "at": "2027-01-02T07:53:01Z"
+     "at": "2027-01-02T13:42:05Z"
     }
    },
    "ai_pair": {
@@ -54481,7 +54481,7 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "73619d15519cfd24abde59aebc499f1784df313db587d6ecf19c36379fab756a",
-     "at": "2027-01-01T22:59:35Z"
+     "at": "2027-01-02T13:42:03Z"
     },
     "lsp_stuck": {
      "key": "ff5d846231c7e79a2de902435f3c831797629faefc86be3228b5b39b1881e9f2",
@@ -54661,6 +54661,12 @@
     },
     "provider": "peer",
     "model": "deepseek-v4.1-flash-1214"
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "errors": [
+     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+    ]
    }
   },
   "A10265.claim_3": {
@@ -55576,6 +55582,9 @@
   },
   "A10246s32.claim_1": {
    "original": "\\begin{remark}\nIt is reasonable to ask if there is a choice of $f$ which maximizes the lower bound here. This turns out to trivially be $f = V^{\\pi'}$. Observe that $\\E_{s' \\sim P} \\left[\\delta_{V^{\\pi'}}(s,a,s') | s,a\\right] = A^{\\pi'} (s,a)$. For all states, $\\E_{a \\sim \\pi'} [A^{\\pi'} (s,a)] = 0$ (by the definition of $A^{\\pi'}$), thus $\\bar{\\delta}^{\\pi'}_{V^{\\pi'}} = 0$ and $\\epsilon_{V^{\\pi'}}^{\\pi'} = 0$. Also, $L_{\\pi, V^{\\pi'}} (\\pi') = -\\E_{s \\sim d^{\\pi}, a \\sim \\pi} \\left[A^{\\pi'}(s,a)\\right]$; from (\\ref{jpif}) with $f = V^{\\pi'}$, we can see that this exactly equals $J(\\pi') - J(\\pi)$. Thus, for $f = V^{\\pi'}$, we recover an exact equality. While this is not practically useful to us (because, when we want to optimize a lower bound with respect to $\\pi'$, it is too expensive to evaluate $V^{\\pi'}$ for each candidate to be practical), it provides insight: the penalty coefficient on the divergence captures information about the mismatch between $f$ and $V^{\\pi'}$. \n\\end{remark}"
+  },
+  "A10265s42.claim_1": {
+   "original": "Consider the nonlinear feedforward dynamics \n\\begin{equation}\nx^{l+1}_i = \\sum_j \\, g \\, W^{(l+1,l)}_{ij} \\, \\phi (x^l_j),\n\\label{eq:ffnldyn}\n\\end{equation}\nwhere $x^l_i$ denotes the activity of neuron $i$ in layer $l$, $W^{(l+1,l)}_{ij}$ is a random orthogonal connectivity matrix from layer $l$ to $l+1$, $g$ is a scalar gain factor, and $\\phi(x)$ is any nonlinearity that saturates as $x \\rightarrow \\pm \\infty$.  We show in Supplementary appendix \\ref{nonlin_orth_dyn} that there exists a critical value $g_c$ of the gain $g$ such that if $g < g_c$, activity will decay away to zero as it propagates through the layers, while if $g > g_c$, the strong linear positive gain will combat the damping due to the saturating nonlinearity, and activity will propagate indefinitely without decay, no matter how deep the network is.  When the nonlinearity is odd ($\\phi(x) = -\\phi(-x)$), so that the mean activity in each layer is approximately $0$, these dynamical properties can be quantitatively captured by the neural population variance in layer $l$,\n\\begin{equation}\nq^{l} \\equiv \\frac{1}{N} \\sum_{i=1}^N (x^l_i)^2.\n\\label{eq:ql}\n\\end{equation}\nThus $\\lim_{l\\rightarrow\\infty} q^l \\rightarrow 0$ for $g < g_c$ and  $\\lim_{l\\rightarrow\\infty} q^l \\rightarrow q^{\\infty}(g) > 0$ for $g > g_c$."
   }
  }
 }
