@@ -32,6 +32,15 @@ def plan(raw, run, *, now=None, trial=None, recovery=False):
     except (ValueError, RecursionError):
         return _stop('判卷记录格式不对')
     expected = FIELDS if trial is None else FIELDS | {'trial'}
+    # 所有者核对平台判卷后，在本次单篇回执里注明同账号上一条合格任务的运行号。
+    confirmed = trial is not None and isinstance(q, dict) and 'last_passed_run' in q
+    if confirmed:
+        expected = expected | {'last_passed_run', 'last_passed_channel'}
+        if q.get('last_passed_channel') != ('recovery' if recovery else 'coding'):
+            return _stop('上一条合格任务与所选通道不符')
+        last = q['last_passed_run']
+        if type(last) is not int or type(q.get('run')) is not int or not 0 < last < q['run']:
+            return _stop('上一条合格任务的运行号无效')
     if (not isinstance(q, dict) or q.keys() != expected
             or any(type(q[k]) is not int or not 0 <= q[k] < 2**53 for k in FIELDS - {'clean'})):
         return _stop('判卷记录字段不对')
@@ -46,11 +55,13 @@ def plan(raw, run, *, now=None, trial=None, recovery=False):
     if (not 0 < p <= j or window not in (0, 50) or (window and j > window)
             or previous not in (0, *STAGES) or previous > p or not q['cap']):
         return _stop('判卷数、统计范围或并发档位不对')
+    if confirmed and (previous != 1 or window != 0 or q['cap'] > 32 or 10 * p >= 9 * j):
+        return _stop('低于 90% 的恢复观察只接受累计判卷和上次单路的合格记录')
     if recovery:
         # 平台已明确恢复单路的独立账号。固定单篇，不能用作主账号的替补或升档依据。
         if (not isinstance(trial, str) or trial != q.get('trial')
                 or not re.fullmatch(rf'observe-recovery:{run}:[0-9a-f]{{40}}:{PROJECT}', trial)
-                or q['cap'] != 1 or previous != 1 or window != 0 or 10 * p >= 9 * j):
+                or not confirmed or previous != 1 or window != 0 or 10 * p >= 9 * j):
             return _stop('恢复观察需要单路账号、累计判卷和独立的单篇授权')
         return dict(ok=True, limit=1, trial=True, recovery=True, reason='独立账号单篇恢复观察',
                     next='核对恢复账号的独立掩码，遇到异常停止。不可切换账号续跑。')
@@ -58,6 +69,9 @@ def plan(raw, run, *, now=None, trial=None, recovery=False):
         if (not isinstance(trial, str) or trial != q['trial']
                 or not re.fullmatch(rf'observe-coding:{run}:[0-9a-f]{{40}}:{PROJECT}', trial)):
             return _stop('单篇授权与本次运行、提交或论文不匹配')
+        if confirmed:
+            return dict(ok=True, limit=1, trial=True, reason='单篇恢复，上一条已核对合格',
+                        next='遇异常立即停止，等待本次判卷后再核对。')
         if previous != 1 or 10 * p < 9 * j:
             return _stop('仅限上次单路合格且当前通过率至少 90% 时试跑')
         lost = int(window != 0 and j == window)

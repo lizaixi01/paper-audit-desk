@@ -122,7 +122,8 @@ class ObserveQueue(unittest.TestCase):
 
     def test_recovery_only_for_own_one_time_observation(self):
         approval = os.environ['PIRTEN_ENABLED'].replace('observe-coding:', 'observe-recovery:')
-        q = dict(json.loads(os.environ['PIRTEN_QUALITY']), passed=1, judged=57, cap=1, trial=approval)
+        q = dict(json.loads(os.environ['PIRTEN_QUALITY']), passed=2, judged=61, cap=2, trial=approval, last_passed_run=121,
+                 last_passed_channel='recovery')
         os.environ.update(PIRTEN_ENABLED=approval, PIRTEN_QUALITY=json.dumps(q),
                           PIRTEN_TRIAL='1', PIRTEN_RECOVERY='1')
         self.assertEqual(pirten.dispatch_mode(), 'observe')
@@ -134,7 +135,7 @@ class ObserveQueue(unittest.TestCase):
                        dict(PIRTEN_PROJECT=os.environ['PIRTEN_PROJECT'] + ',equiv:2401.00003:v1')]:
             with self.subTest(change=change), patch.dict(os.environ, change):
                 self.assertEqual(pirten.dispatch_mode(), '')
-        for change in [dict(clean=False), dict(previous=0), dict(cap=2), dict(window=50),
+        for change in [dict(clean=False), dict(previous=0), dict(cap=0), dict(window=50),
                        dict(checked=0), dict(pending=1), dict(run=125), dict(passed=0),
                        dict(passed=21, judged=23), dict(trial=approval+'1')]:
             with self.subTest(change=change), patch.dict(os.environ, PIRTEN_QUALITY=json.dumps(dict(q, **change))):
@@ -144,6 +145,25 @@ class ObserveQueue(unittest.TestCase):
             with patch.dict(os.environ, PIRTEN_ENABLED=normal, PIRTEN_RECOVERY=flag,
                             PIRTEN_QUALITY=json.dumps(dict(q, trial=normal))):
                 self.assertEqual(pirten.dispatch_mode(), '')
+
+    def test_recovery_requires_a_prior_pass_for_the_selected_channel(self):
+        for channel, passed, judged, cap in [('coding', 21, 24, 8), ('recovery', 2, 61, 2)]:
+            auth = os.environ['PIRTEN_ENABLED'].replace('observe-coding:', f'observe-{channel}:')
+            q = dict(json.loads(os.environ['PIRTEN_QUALITY']), passed=passed, judged=judged,
+                     cap=cap, trial=auth)
+            with patch.dict(os.environ, PIRTEN_ENABLED=auth, PIRTEN_TRIAL='1',
+                            PIRTEN_RECOVERY=str(int(channel == 'recovery'))):
+                os.environ['PIRTEN_QUALITY'] = json.dumps(q)
+                self.assertEqual(pirten.dispatch_mode(), '')
+                q.update(last_passed_run=119, last_passed_channel=channel)
+                os.environ['PIRTEN_QUALITY'] = json.dumps(q)
+                self.assertEqual(pirten.dispatch_mode(), 'observe')
+                for change in [dict(last_passed_run=x) for x in (True, '119', 0, 123, 124)] + [
+                        dict(window=50), dict(pending=1), dict(cap=33), dict(clean=False),
+                        dict(previous=2), dict(checked=0), dict(passed=21, judged=23)]:
+                    with self.subTest(channel=channel, change=change):
+                        os.environ['PIRTEN_QUALITY'] = json.dumps(dict(q, **change))
+                        self.assertEqual(pirten.dispatch_mode(), '')
 
     def test_workflow_verifies_the_same_coding_key_before_observing(self):
         raw = (Path(__file__).resolve().parents[1] / '.github/workflows/desk-ai-slow.yml').read_text()
