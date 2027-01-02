@@ -55033,6 +55033,42 @@
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
+   },
+   "ai_pair": {
+    "key": "6c0d3f399bd1f159dffb7d37bf0caeb109268422f24dd1ecce75a541ef0a4107",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10322,
+      "at": "2027-01-02T13:42:39Z",
+      "verdict": "ok",
+      "readback": "The second Lean translation says that for every piecewise syndetic subset E of the positive naturals, every arbitrary subset S of the positive naturals, and every finite set F of positive naturals, there exists positive n such that S intersected with all S-shifts by mn for m in F is piecewise syndetic.",
+      "note": "This translation preserves the printed use of S in both 'S' and 'S-mn' by quantifying an unrestricted S rather than replacing it by E. That follows the source verbatim, where Theorem 5.1 says 'Let E subset N be piecewise syndetic' and then writes the intersection using S. The shiftSub definition is exactly {x : x+mn∈S}, and PNat keeps all elements and shifts positive; the resulting statement is strong but this reflects the paper's typo instead of silently correcting it.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "The Lean proposition says that for every subset E of the positive integers, encoded in Z and piecewise syndetic via finite syndetic and thick definitions, and every finite set F of positive naturals, there exists a positive n such that the set of x in E with x+mn in E for every m in F is piecewise syndetic; it silently binds the printed symbol S to E.",
+     "note": "Theorem 5.1 in Section 5 starts 'Let E subset N be piecewise syndetic' but its displayed formula is 'S ∩ ⋂_{m∈F}(S-mn)'. The Lean defines 'let S := E' and therefore silently repairs the evident E/S misprint. The shift condition x+mn∈E and the positive bounds otherwise match the definition of S-mn.",
+     "pair_key": "6c0d3f399bd1f159dffb7d37bf0caeb109268422f24dd1ecce75a541ef0a4107"
+    }
    }
   },
   "A10323.claim_3": {
@@ -56181,7 +56217,43 @@
   },
   "A11488.claim_13": {
    "original": "\\begin{lemma} \\label{ms-lemma} Fix $\\tau \\in (0,1)$ and let $I_k \\in \\{0,1\\}$ be an i.i.d. sequence of random variables obeying $\\P(I_k = 1) = \\tau$.  Let $a \\in \\ell_2(\\Z_N)$ be arbitrary, and set $\\sigma^2 := \\tau (1-\\tau) \\|a \\|_{\\ell_2}^2$.  Then $$ \\P( |\\sum_{k \\in \\Z_N} (I_k - \\tau) a(k)| > \\lambda) \\leq 4 \\exp\\left(-\\frac{\\lambda^2}{4 (\\sigma^2 + \\lambda \\|a\\|_{\\infty}/3\\sqrt{2})}\\right).$$ \\end{lemma}",
-   "plain": "中心化独立同分布伯努利复线性组合的 Bernstein 集中不等式。"
+   "plain": "中心化独立同分布伯努利复线性组合的 Bernstein 集中不等式。",
+   "ai_pair": {
+    "key": "dd85c86f4b616b4d2122d1f993abaac486cc01470bbf43bd8634112bd846e1cd",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 11577,
+      "at": "2027-01-02T13:54:43Z",
+      "verdict": "ok",
+      "readback": "For every N ≥ 1, every τ in (0,1), every probability space carrying a sequence I of independent {0,1}-valued variables with P(Iₖ=1)=τ, every complex vector a on Fin N (the zero vector included), and every λ > 0, the probability that |∑ₖ(Iₖ−τ)aₖ| > λ is at most 4 exp(−λ²/[4(τ(1−τ)∑|aₖ|² + λ maxₖ|aₖ|/(3√2))]).",
+      "note": "This follows the printed Lemma 6.6 in Section 6.3, including its wording “Let a ∈ ℓ₂(Z_N) be arbitrary,” the iid Bernoulli condition and the strict tail inequality. It uses an arbitrary probability-space model of the same iid Bernoulli sequence and keeps the zero vector. At a = 0 Lean's totalized division gives a trivial bound, and the tail event is empty for every λ > 0, so no erroneous truth value results.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every N, every τ in (0,1), every nonzero complex vector a on Fin N and every real λ ≥ 0, if the coordinates are independent Bernoulli indicators of parameter τ, then the probability that the complex modulus of ∑ₖ(Iₖ − τ)aₖ strictly exceeds λ is at most 4 exp(−λ²/[4(τ(1−τ)∑|aₖ|² + λ maxₖ|aₖ|/(3√2))]).",
+     "note": "Lemma 6.6 (Section 6.3) says “Let a ∈ ℓ₂(Z_N) be arbitrary” and gives the tail bound for P(|∑(I_k−τ)a(k)| > λ). The Lean version adds a ≠ 0, so it silently excludes the zero vector that the printed statement includes; it also admits λ = 0 whereas λ is naturally the positive threshold. The added nonzero restriction avoids a zero denominator when a = 0 and λ > 0, but on the paper’s literal quantifier range that case is present.",
+     "pair_key": "dd85c86f4b616b4d2122d1f993abaac486cc01470bbf43bd8634112bd846e1cd"
+    }
+   }
   },
   "A11488.claim_15": {
    "original": "\\begin{proposition}\\label{entropy-prop}  We have \\begin{equation}\\label{entropy-universal} {\\cal E}( U_m, B_X, r ) \\leq C \\cdot m \\log N \\cdot \\min(r^{-2} \\log N, 1) \\end{equation} for all $r > N^{-2}$. \\end{proposition}",
@@ -56210,6 +56282,43 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
+   },
+   "ai_first": {
+    "key": "fbbeb1086554a442833c2022d728fee3cdf2af0434d203b57c6ef8ad6b49787f",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 11584,
+      "at": "2027-01-02T14:03:41Z",
+      "verdict": "ok",
+      "readback": "For every positive dimension n, real p with 0 ≤ p ≤ 1, integer q ≥ 1, and real n×n matrix E satisfying q ≤ np and 2 log n ≤ np, and for every probability space carrying jointly independent measurable 0/1 random variables δ_{ab} with P(δ_{ab}=1)=p and P(δ_{ab}=0)=1-p, the q-th power of the largest row sum Σ_b δ_{ab}E_{ab}² is integrable and has integral at most 2(2np(max_{a,b}|E_{ab}|²))^q.",
+      "note": "The source sentence is that of Lemma 6.2 in Section 6.1: it requires integer 1 ≤ q ≤ np, np ≥ 2 log n, and bounds the Bernoulli expectation of (max_a Σ_b δ_ab E²_ab)^q by 2(2np‖E‖_∞²)^q. This translation represents the i.i.d. Bernoulli family directly as measurable independent pointwise 0/1 variables and states the integral inequality; boundedness makes the explicitly required integrability automatic. It neither alters the maximum entry convention nor weakens any bound.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every positive dimension n, integer m with 1 ≤ m ≤ n² and integer q ≥ 1, and every real n×n matrix E, setting p = m/n², if q ≤ np and 2 log n ≤ np, then under independent Bernoulli(p) observation of the cells, the expectation of the q-th power of the maximum over rows a of the sum of E_{ab}² over observed columns b in that row is at most 2(2np(max_{a,b}|E_{ab}|²))^q.",
+     "note": "Section 6.1, Lemma 6.2 (`teo:E-max-indep2`) states: “Suppose that q is an integer obeying 1 ≤ q ≤ np and assume np ≥ 2 log n” and bounds E_δ(max_a Σ_b δ_ab E²_ab)^q by 2(2np‖E‖_∞²)^q. The Lean expression encodes the Bernoulli expectation by summing over all row masks with p = m/n², uses n > 0 to make both maxima nonempty, and retains all strict and non-strict restrictions. No correction of the printed constants or inequalities is made."
+    },
+    "provider": "strong",
+    "model": "deepseek-v4.1-flash-1214"
    }
   },
   "A10236s51.claim_1": {
