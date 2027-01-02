@@ -66927,22 +66927,6 @@
     "effort": "persistent"
    }
   },
-  "A4877s14": {
-   "id": "A4877s14",
-   "paper": "1511.03171",
-   "user": "tianhao2316-beep",
-   "issue": 4987,
-   "at": "2026-12-16T12:48:49Z",
-   "version": "v3",
-   "skipped": [],
-   "second_of": "A4877.claim_14",
-   "agent": {
-    "model": "gpt-6.3-astra",
-    "harness": "codex",
-    "harness_version": "unknown",
-    "effort": "persistent"
-   }
-  },
   "A4985": {
    "id": "A4985",
    "paper": "2407.02051",
@@ -111601,7 +111585,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A9827": {
@@ -114689,7 +114673,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A10056s2": {
@@ -115324,7 +115308,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
    },
    "coverage": {
     "results": [
@@ -115567,7 +115551,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -126996,7 +126980,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
    },
    "coverage": {
     "results": [
@@ -132905,7 +132889,18 @@
     "effort": "unknown"
    },
    "package": true,
-   "review_first": true
+   "review_first": true,
+   "ai_review": {
+    "tries": 0
+   },
+   "coverage": {
+    "results": [
+     "Lemma 1"
+    ],
+    "missing": [],
+    "main": "",
+    "at": "2027-01-02T08:49:38Z"
+   }
   },
   "A10246s10": {
    "id": "A10246s10",
@@ -435798,10 +435793,10 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
-   "severity": "实质性",
+   "severity": "笔误",
    "ai_second": {
     "tries": 1
    },
@@ -435812,8 +435807,31 @@
    "ai_equiv": {
     "tries": 1
    },
-   "judge_tries": 0,
-   "judge_error": "已到本轮时长上限，共享渠道仍在冷却"
+   "judge_tries": 1,
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ffa.2018.09.005",
+      "venue": "Finite Fields and Their Applications",
+      "year": 2019,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true
+    },
+    "fact": "按论文第 2 节的引理 2.4(1)，在 q=2、m=4、δ=3、n=17 时，C(n,q,δ+1,0)（即 C(17,2,4,0)）的维数应为 0，实际是 8。",
+    "at": "2027-01-02T08:49:38Z",
+    "passed": true,
+    "publish_at": "2027-01-02T08:49:38Z"
+   }
   },
   "A3722.claim_5": {
    "id": "A3722.claim_5",
@@ -641662,12 +641680,17 @@
      "user": "elowen336",
      "issue": 11533,
      "at": "2027-01-02T08:03:55Z",
-     "status": "open",
+     "status": "rejected",
      "agent": {
       "model": "unknown",
       "harness": "unknown",
       "harness_version": "unknown",
       "effort": "unknown"
+     },
+     "decided": {
+      "by": "desk-ai",
+      "at": "2027-01-02T08:49:38Z",
+      "note": "The paper states: “Let A be a group. There exists a bijective correspondence between skew left brace structures over A and regular subgroups of Hol(A). Moreover, isomorphic skew braces structures over A correspond to conjugate subgroups of Hol(A) by elements of Aut(A).” The Lean proposition uses the"
      }
     }
    ],
@@ -641685,31 +641708,6 @@
     "public": false,
     "step": ""
    },
-   "ai_equiv": {
-    "tries": 3
-   },
-   "ai_differ": {
-    "tries": 1
-   },
-   "differ": {
-    "outcome": "original",
-    "verdicts": [
-     {
-      "equivalent": false,
-      "matches": "second",
-      "provider": "antigravity-flash",
-      "model": "gemini-4-flash"
-     },
-     {
-      "equivalent": false,
-      "matches": "second",
-      "provider": "antigravity-flash-lite",
-      "model": "gemini-4-flash-lite"
-     }
-    ],
-    "at": "2026-12-16T16:43:19Z",
-    "rule": 2
-   },
    "notified": "2026-12-16T16:43:19Z",
    "appeal": {
     "user": "elowen336",
@@ -641718,7 +641716,19 @@
     "status": "upheld",
     "tries": 1
    },
-   "frozen_at": "2026-12-17T13:14:57Z"
+   "frozen_at": "2026-12-17T13:14:57Z",
+   "ai_misformal": {
+    "tries": 1
+   },
+   "second_authors": [
+    "tianhao2316-beep"
+   ],
+   "ai_second": {
+    "tries": 0,
+    "escalate": true
+   },
+   "second_redos": 1,
+   "second_redone": "2027-01-02T08:49:38Z"
   },
   "A4877.claim_15": {
    "id": "A4877.claim_15",
@@ -644710,26 +644720,6 @@
    "paper": "1511.03171",
    "user": "tianhao2316-beep",
    "label": "Corollary 3.10",
-   "original": "",
-   "plain": "",
-   "status": "second",
-   "reviews": [],
-   "equiv": [],
-   "reports": [],
-   "result": null,
-   "view": {
-    "equiv": false,
-    "confirmed": false,
-    "public": false,
-    "step": ""
-   }
-  },
-  "A4877s14.claim_1": {
-   "id": "A4877s14.claim_1",
-   "form": "A4877s14",
-   "paper": "1511.03171",
-   "user": "tianhao2316-beep",
-   "label": "Proposition 4.3",
    "original": "",
    "plain": "",
    "status": "second",
@@ -865331,7 +865321,7 @@
     },
     "lsp_stuck": {
      "key": "71468df8c670e6a3a49f275ba14164802c9836a57c6381df22e205089eecc708",
-     "at": "2027-01-02T04:12:54Z"
+     "at": "2027-01-02T08:30:05Z"
     }
    },
    "ai_pair": {
@@ -903328,7 +903318,7 @@
    },
    "ai_differ": {
     "tries": 0,
-    "error": "HTTP 524 strong: error code: 524"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A11319.claim_46": {
@@ -903356,7 +903346,7 @@
    },
    "ai_differ": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 524 strong: error code: 524"
    }
   },
   "A11319.claim_47": {
@@ -910521,6 +910511,9 @@
     "confirmed": false,
     "public": false,
     "step": ""
+   },
+   "ai_pair": {
+    "key": "d0e5bb1654d1dc6910f71b82d1e538255f4be9a2094464ae57cb9307e3e6550d"
    }
   },
   "A10246s10.claim_1": {
@@ -911077,23 +911070,23 @@
  "_storage": {
   "version": 1,
   "parts": {
-   "lean_archive.json": "6306816229348637825a29832f05df48dd0c3621840d99145245ac5a7da53c97",
-   "lean_blobs/00.json": "4ab7104131a40a6b0593f0ce06106040baf5ae41e3c532368394ba8bae065749",
-   "lean_blobs/01.json": "6bbcff218e1d6e2092027e8406aebc43bda6c9147f698e1787939a139955659f",
+   "lean_archive.json": "5c4e5758abfa425e7e9e4aba38d823f6cfa85bb20868d43a75298704c90fb7b0",
+   "lean_blobs/00.json": "a498a79dd2bee6684779196edb7ba922004c69d64297fbae0cb416a7b6b15b70",
+   "lean_blobs/01.json": "b3320d1772ce1b9f7e626c075d53986b1a28e8e500b9f2685e8c1066039b45b3",
    "lean_blobs/02.json": "fff1896df5853f6ede69142bf947f1413ea776b1f9cc95faa378219491362888",
-   "lean_blobs/03.json": "7ef854a1164e201f8198111d462601bb75cfc57b6b4a0b426e08c77e4063d999",
-   "lean_blobs/04.json": "18c856744a5a657636dbf3b4889e35eb19c3a411fc20aaeaa64e4e602207c071",
-   "lean_blobs/05.json": "8856ba2edc2f84c80c239f81b556b04790d57003051da0c178839d34cc8b7fc1",
+   "lean_blobs/03.json": "e097e7ffe873456630f3e91924cbf1774a08ec156693bc1bbc5f8e9663ac4ad0",
+   "lean_blobs/04.json": "555d8c7ed90631f616c28465ad6c60f803c7f34c34c9fa4f2d45a816bdf362dd",
+   "lean_blobs/05.json": "19308ec55914ba06262b199981ca9b9fb8e3b9393f9c7835cc9b8a19594568a9",
    "lean_blobs/06.json": "8a61cc742beb5180f1d13090592f00c7ec67b1ff06a90ceb3b59423f87fc47f8",
-   "lean_blobs/07.json": "3dba222c5d81c05de8db05031dca69e4d2267b0a5fc6bcd732502e2464a21d8b",
-   "lean_blobs/08.json": "68de8412bb08b449f1a9cd4a8a6ec23bb14b6eb5f6f4f54252a900205466c3bb",
+   "lean_blobs/07.json": "134a1e67f448a28be930135bec4d839211a8cd61bfa565d22b00c8fe825ce7ec",
+   "lean_blobs/08.json": "0e7ba79594499445554a01a79a99a79952679966699d8d36bac37f9ece964234",
    "lean_blobs/09.json": "3f37cc6515655553b24eb9d51d04f0786ae1136ec93b6bf4d797d86fb2491d90",
-   "lean_blobs/0a.json": "d44fd1eef8d8932518f6200d8003a1e45e5d1d2d6b366da9db581e5bb0cffd8a",
+   "lean_blobs/0a.json": "1159aa09fd16082ced060109abfd6021a1fafa15e1a46010a1aacfdaf27b531c",
    "lean_blobs/0b.json": "31c6bed755fee08ae2878570830f91bf2822cfde153b6e05a3ae4901db2e3bb5",
-   "lean_blobs/0c.json": "323e1439552bf887fa31a24bb468d1cde6d56426e892e84ac2fd287c12e2274a",
-   "lean_blobs/0d.json": "61a510845a771971c58bc0c4bbbbe17e7cd8b7bb42ed13bb2aed822de94741e1",
-   "lean_blobs/0e.json": "3bf1da1e0c8e61ed6e7542dede7a9c4dff2e56aae0bee41351acfe54b4faef21",
-   "lean_blobs/0f.json": "71cd810f4482e767d3b1be4a315a39055fa369033091f72f8ddb21b222ffa7ec"
+   "lean_blobs/0c.json": "ce7fce05539586edb1cf21a6769eb3e5d05a291232fed2d228b64465a85b1b30",
+   "lean_blobs/0d.json": "1f917526cf7c320d299a2e057ec16588b3ac346fffacee2021b4124adb67a79e",
+   "lean_blobs/0e.json": "5017a36d3f28405199726619771e099d080cf512ec70f4cf71fbccbcebd9f161",
+   "lean_blobs/0f.json": "c2d8a5c333e5aa6d77b3f3861cd518a69ce53af34a29dcf306a1e8473ea0d0f3"
   }
  }
 }
