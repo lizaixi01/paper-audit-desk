@@ -54159,6 +54159,47 @@
   "A10236.claim_45": {
    "original": "\\begin{equation} \\label{002} \\min_{\\bzeta\\in\\mathbf{R}^{d }}\\left\\|\\bzeta\\right\\|_1\\quad\\text{subject to }\\left\\|(\\bX_\\mathcal{M})\\t\\br\\right\\|_\\infty\\leq\\lambda_{d }\\sigma, \\end{equation} where $\\lambda_{d }>0$ is a tuning parameter, $\\br=\\by-\\bX_\\mathcal{M}\\bzeta$ is an $n$-vector of the residuals, and $\\|\\cdot\\|_1$ and $\\|\\cdot\\|_\\infty$ denote the $\\ell_1$ and $\\ell_\\infty$ norms, respectively. They pointed out that the above convex optimization problem can easily be recast as a linear program: \\[ \\min\\sum_{i=1}^{d }u_i\\quad\\text{subject to }-\\bu\\leq\\bzeta\\leq\\bu\\text{ and }-\\lambda_{d }\\sigma\\bone\\leq (\\bX_\\mathcal{M})\\t\\left(\\by-\\bX_\\mathcal{M}\\bzeta\\right)\\leq\\lambda_{d }\\sigma\\bone, \\] where the optimization variables are $\\bu=\\left(u_1,\\cdots,u_{d }\\right)\\t$ and $\\bzeta\\in\\mathbf{R}^{d }$, and $\\bone$ is a $d $-vector of ones.",
    "plain": "任意设计、响应、候选系数和目标上限 t。λ、σ 为正，约束逐坐标含等号。对每个固定系数引入绝对值上界 u，残差相关改为双侧线性不等式。原始可行且 ℓ₁ 目标≤t 等价于存在可行 u 且其和≤t。正向取 u 为绝对值，反向由逐项支配求和，兼顾不可行点。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "ok",
+     "note": "The paper states that the convex Dantzig optimization \"can easily be recast as a linear program\" with objective ∑u_i and constraints −u ≤ ζ ≤ u and the two-sided coordinatewise residual bound. The universal threshold t gives an exact sublevel-set characterization of that LP: u_i must be at least |ζ_i|, and taking u_i=|ζ_i| attains the ℓ1 objective. All inequalities are non-strict as printed, and no sign or constant has been altered.",
+     "readback": "For every real design matrix X with n rows and d columns, response vector y, strictly positive numbers l and s, coefficient vector z, and real t, the Dantzig constraint |Xᵀ(y−Xz)|_i ≤ l·s for every coordinate together with ∑|z_i| ≤ t holds if and only if there exists a vector u such that −u_i ≤ z_i ≤ u_i, the same coordinatewise residual constraints hold, and ∑u_i ≤ t.",
+     "at": "2027-01-02T05:32:23Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2026-12-31T13:35:09Z",
+      "verdict": "ok",
+      "readback": "For every finite screened column set M, design matrix, response vector, and strictly positive l and s, every coefficient vector ζ satisfying the Dantzig coordinate constraints is feasible for the linear program with u_j=|ζ_j|, and conversely every linear-program-feasible pair (u,ζ) satisfies the Dantzig constraints and has ∑|ζ_j| ≤ ∑u_j.",
+      "note": "This is the same paper assertion that the Dantzig program \"can easily be recast as a linear program.\" The screened-column and residual definitions reproduce X_M and y−X_Mζ, and the two implications show exactly that minimizing ∑u_j subject to −u≤ζ≤u is equivalent to minimizing ‖ζ‖_1 under the common residual constraint. As in the printed LP, positivity of each u_j is not stated separately but follows from −u_j≤ζ_j≤u_j.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2027-01-02T05:32:23Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_45",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -54182,42 +54223,6 @@
    "ai_equiv": {
     "tries": 2,
     "errors": []
-   },
-   "ai_pair": {
-    "key": "b2eb17553a71c15f061cb2e906b8637d436c90566a74d2c9a268278ef92613e4",
-    "held": {
-     "verdict": "ok",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
-     "pair": {
-      "issue": 10236,
-      "at": "2026-12-31T13:35:09Z",
-      "verdict": "ok",
-      "readback": "For every finite screened column set M, design matrix, response vector, and strictly positive l and s, every coefficient vector ζ satisfying the Dantzig coordinate constraints is feasible for the linear program with u_j=|ζ_j|, and conversely every linear-program-feasible pair (u,ζ) satisfies the Dantzig constraints and has ∑|ζ_j| ≤ ∑u_j.",
-      "note": "This is the same paper assertion that the Dantzig program \"can easily be recast as a linear program.\" The screened-column and residual definitions reproduce X_M and y−X_Mζ, and the two implications show exactly that minimizing ∑u_j subject to −u≤ζ≤u is equivalent to minimizing ‖ζ‖_1 under the common residual constraint. As in the printed LP, positivity of each u_j is not stated separately but follows from −u_j≤ζ_j≤u_j.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": true
-      }
-     },
-     "readback": "For every real design matrix X with n rows and d columns, response vector y, strictly positive numbers l and s, coefficient vector z, and real t, the Dantzig constraint |Xᵀ(y−Xz)|_i ≤ l·s for every coordinate together with ∑|z_i| ≤ t holds if and only if there exists a vector u such that −u_i ≤ z_i ≤ u_i, the same coordinatewise residual constraints hold, and ∑u_i ≤ t.",
-     "note": "The paper states that the convex Dantzig optimization \"can easily be recast as a linear program\" with objective ∑u_i and constraints −u ≤ ζ ≤ u and the two-sided coordinatewise residual bound. The universal threshold t gives an exact sublevel-set characterization of that LP: u_i must be at least |ζ_i|, and taking u_i=|ζ_i| attains the ℓ1 objective. All inequalities are non-strict as printed, and no sign or constant has been altered.",
-     "pair_key": "b2eb17553a71c15f061cb2e906b8637d436c90566a74d2c9a268278ef92613e4"
-    }
    }
   },
   "A10236.claim_46": {
