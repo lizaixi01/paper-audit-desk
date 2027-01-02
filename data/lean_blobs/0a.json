@@ -52432,6 +52432,42 @@
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
+   },
+   "ai_pair": {
+    "key": "55a8c0a9824a0558e238c0387403ab5952d0aa820e506ac187e6580d88e17ba8",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": false,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10246,
+      "at": "2027-01-02T11:46:25Z",
+      "verdict": "problem",
+      "readback": "For every finite nonempty MDP and every pair of policies pi' and pi, the Corollary 3 bounds hold with sqrt((1/2) E_{s~d^pi} D_KL(pi'||pi)[s]): every state function f gives D-plus >= J(pi')-J(pi) >= D-minus, the value-function advantage gives the reward lower bound, and every auxiliary cost gives the corresponding upper bound.",
+      "note": "Corollary 3 on PDF p. 4 replaces expected TV divergence by 'sqrt(1/2 E_{s~d^pi}[D_KL(pi'||pi)[s]])' in bounds (1), (2), and (3). The Lean `dKLPolicy` uses real division and `Real.log`, so when pi(a|s)=0 but pi'(a|s)>0, x/0=0 and Real.log 0=0 make the KL term contribute 0 rather than the mathematically correct +infinity. Thus the estimated KL square root can be too small and the universally quantified inequalities need not hold on policies with differing support.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": true
+      }
+     },
+     "readback": "For every finite MDP and pair of policies P and Q whose actions have Q-support contained in P-support at every P-reachable state, the three bounds of the paper remain valid after replacing expected policy TV divergence by sqrt((1/2) E D_KL): D-plus and D-minus bracket J(Q)-J(P) for every state function f with its maximal residual e; using V^P gives the reward lower bound under the Q action distribution; and arbitrary auxiliary costs satisfy the corresponding upper bound; the first bracket is also forced to be exact when the two policies coincide.",
+     "note": "Corollary 3 on PDF p. 4 says 'In bounds (1), (2), and (3), make the substitution ... The resulting bounds hold.' The Lean proposition imposes the extra `covered P Q` support-containment condition on P-reachable states, which is absent from the printed Corollary and excludes policies for which the printed KL divergence is infinite. The remaining constants and inequalities are faithful, but the added domain restriction prevents this from stating the printed universal corollary.",
+     "pair_key": "55a8c0a9824a0558e238c0387403ab5952d0aa820e506ac187e6580d88e17ba8"
+    }
    }
   },
   "A10246.claim_35": {

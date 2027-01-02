@@ -114690,7 +114690,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+    "error": "没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
    }
   },
   "A10056s2": {
@@ -115324,7 +115324,8 @@
    "package": true,
    "review_first": true,
    "ai_review": {
-    "tries": 0
+    "tries": 0,
+    "error": "没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
    },
    "coverage": {
     "results": [
@@ -115630,6 +115631,8 @@
      "claims": [
       "A10246.claim_1",
       "A10246.claim_28",
+      "A10246.claim_32",
+      "A10246.claim_33",
       "A10246.claim_8"
      ],
      "why": "缺少第二家独立模型渠道，附反例的命题等双审，留到下一轮重试"
@@ -132888,7 +132891,11 @@
     "effort": "unknown"
    },
    "package": true,
-   "review_first": true
+   "review_first": true,
+   "ai_review": {
+    "tries": 0,
+    "error": "没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+   }
   },
   "A11509": {
    "id": "A11509",
@@ -132907,7 +132914,7 @@
    "package": true,
    "review_first": true,
    "ai_review": {
-    "tries": 0
+    "tries": 1
    },
    "coverage": {
     "results": [
@@ -871696,6 +871703,9 @@
    },
    "ai_second": {
     "tries": 1
+   },
+   "ai_pair": {
+    "key": "55a8c0a9824a0558e238c0387403ab5952d0aa820e506ac187e6580d88e17ba8"
    }
   },
   "A10246.claim_5": {
@@ -872743,6 +872753,11 @@
    },
    "ai_second": {
     "tries": 1
+   },
+   "ai_first": {
+    "key": "b9ac1bc872db3cfde3e2d269eb745e17a4bbdd64d4173294a06a976fbaa6d014",
+    "provider": "peer",
+    "model": "deepseek-v4.1-flash-1214"
    }
   },
   "A10246.claim_33": {
@@ -872767,6 +872782,11 @@
    },
    "ai_second": {
     "tries": 1
+   },
+   "ai_first": {
+    "key": "cfb9ed83a94a3f216d1d1e57683bc7cbdcf322ba06f3aba1be65323b261af51c",
+    "provider": "peer",
+    "model": "deepseek-v4.1-flash-1214"
    }
   },
   "A10246.claim_34": {
@@ -910987,8 +911007,32 @@
    "label": "Lemma 1",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 11509,
+     "verdict": "problem",
+     "at": "2027-01-02T13:00:44Z",
+     "pair": {
+      "issue": 11535,
+      "at": "2027-01-02T08:12:36Z",
+      "verdict": "problem",
+      "readback": "For arbitrary finite dimensions n,m,r,s and arbitrary real matrices Xtilde, D, L, vectors y,w, if φhat is feasible for Dφ ≥ 0 and Lφ = 0 and minimizes 1/2||y−Xtilde φ||²+wᵀφ over that set, then, for every symmetric idempotent matrix P projecting onto K = ker(L) intersected with {v : Dv vanishes on every row not strictly positive at φhat}, and every Moore–Penrose inverse of Xtilde P and of P Xtildeᵀ, there exists b in ker(Xtilde) intersected with K such that φhat equals (Xtilde P)⁺(y−(P Xtildeᵀ)⁺w)+b, with all active rows still strictly positive.",
+      "note": "The paper's sentence in Appendix Lemma 1 is specifically: “Suppose \\hphi is a solution to the strong hierarchical lasso problem \\eqref{eq:hiernet} [taking q to be the quadratic loss]”. This translation instead states a strictly stronger theorem for an arbitrary quadratic program and arbitrary matrices Xtilde, D, L, w, so it omits the printed requirement that these arise from the strong hierarchical lasso with its symmetry, zero-diagonal and row-ℓ1 hierarchy structure and nonnegative λ weights. Its projection and Moore–Penrose algebra otherwise faithfully matches the printed formula.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A11509s1.claim_1",
@@ -911008,9 +911052,7 @@
     "public": false,
     "step": ""
    },
-   "ai_pair": {
-    "key": "d0e5bb1654d1dc6910f71b82d1e538255f4be9a2094464ae57cb9307e3e6550d"
-   }
+   "notified": "2027-01-02T13:00:44Z"
   },
   "A10246s10.claim_1": {
    "id": "A10246s10.claim_1",
@@ -912098,17 +912140,17 @@
    "lean_blobs/02.json": "6dc60bd0c9649a27f128ff063f3fb110fbbba1a218b63f5cf70cdd89ca374b25",
    "lean_blobs/03.json": "311c24a133e474c7d6e08b3acc6aed7217c4a77fc83f5ccf00a526f6300381c7",
    "lean_blobs/04.json": "4f7fa4fbde54e0f48f7aa4049d2e24c6f0c51deee2077be0f7b7913cdbbb9f6f",
-   "lean_blobs/05.json": "04f8db1d4970249251fb722a85fa4d0c090e0c222977c89737e192f0d5452cce",
+   "lean_blobs/05.json": "1cb6f1c6bdf77e402cdf507656a61236f7ef7e221ed1c4916e738cea5394ddf1",
    "lean_blobs/06.json": "3feb61a8bff8bd4c8c838f81187d8b698f10f9acc6367448619fc6a4af563d2c",
    "lean_blobs/07.json": "5d79f1dc0c3919b826f76470d3a820a57b515593e172330d09a7b8c4b5920848",
    "lean_blobs/08.json": "017090db564bf6d0dc7e9b362a3bb19767b7f4ad1cd1572339284eb406b96a1d",
    "lean_blobs/09.json": "441df44c74284cc323a3499844e193ba85a66a2d05589adee487e6a72d6b7fe0",
-   "lean_blobs/0a.json": "1d790fba57968a9f395b386cdf1eb6791c332b47cd9e170c750e31f864cccd81",
+   "lean_blobs/0a.json": "8579453e1c98e84569f0c2dd5c9e70c07216622a4124349b3fc4472daa6e2b89",
    "lean_blobs/0b.json": "74b4f02c94347fd47ca10243b79d7c8b06fbabe6949b4aef880e6590c0537d43",
-   "lean_blobs/0c.json": "a04cd89f7932fa2ab7aaf119d862a394ac8c075cf931c0fd8af904a62e1a414a",
+   "lean_blobs/0c.json": "aad21ce5ebe48a0fa74aaa8b3bad5a27b1cc13b7c880b17d6b722964d5a0e7a0",
    "lean_blobs/0d.json": "6552a37b677688391930acd90e07cb38ef31fd5b8d61ccf1f1b3fc90203fac80",
    "lean_blobs/0e.json": "8316ac221dd1eec025417019bc0de264b5c214a1b4350fef4896462eb52f5a37",
-   "lean_blobs/0f.json": "a2db8dba2612feb419326596921c3f9cc39dc9d1230bd6809b17a224f6fc45ea"
+   "lean_blobs/0f.json": "b991eedfb4b4ec8106a2032f397afad23087e0dcec2ba9240ae52623ab0f9c54"
   }
  }
 }
