@@ -5114,13 +5114,13 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
         staged_equivs = desk_draft.rows(desk_equiv.VARIABLE) if ask is None else {}
 
         def make_second_jobs(sec_chunks):
-            jobs = []
+            staged_jobs, rest_jobs = [], []
             for grp in sec_chunks:
                 # 新补证独立核验，不能和普通等价批次一起重试。
                 supplements = [c['id'] for c in grp if c['id'] in released
                                and lean_desk.second_id(c['id']) in s['forms'] and not lean_desk.equiv_retryable(s, c)]
                 if supplements:
-                    jobs.extend((_supplement_equiv, s, cid, check_sol, released) for cid in supplements)
+                    staged_jobs.extend((_supplement_equiv, s, cid, check_sol, released) for cid in supplements)
                     grp = [c for c in grp if c['id'] not in supplements]
                     if not grp:
                         continue
@@ -5128,19 +5128,19 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
                     staged_ids = [c['id'] for c in grp if 'repair' in staged_drafts.get(c['id'], {})
                                   or c['id'] in (staged_equivs if lean_desk.second_id(c['id']) in s['forms']
                                                  else staged_drafts)]
-                    jobs.extend((second, s, cid, fetch, ask, check, check_sol) for cid in staged_ids)
+                    staged_jobs.extend((second, s, cid, fetch, ask, check, check_sol) for cid in staged_ids)
                     grp = [c for c in grp if c['id'] not in staged_ids]
                     if not grp:
                         continue
                 existing = all(lean_desk.second_id(c['id']) in s['forms'] for c in grp)
                 if len(grp) > 1 and existing and use_batch_equiv:
-                    jobs.append((equiv_batch, s, [c['id'] for c in grp], ask, check_sol))
+                    rest_jobs.append((equiv_batch, s, [c['id'] for c in grp], ask, check_sol))
                 elif len(grp) > 1 and not existing and use_batch_second:
-                    jobs.append((second_batch, s, [c['id'] for c in grp], fetch, ask, check, check_sol))
+                    rest_jobs.append((second_batch, s, [c['id'] for c in grp], fetch, ask, check, check_sol))
                 else:
                     for c in grp:
-                        jobs.append((second, s, c['id'], fetch, ask, check, check_sol))
-            return jobs
+                        rest_jobs.append((second, s, c['id'], fetch, ask, check, check_sol))
+            return staged_jobs, rest_jobs
 
         # 日常两类任务都派完后再用剩余预算接回历史批次。分片和编译预热仍按同一份清单。
         released = lean_desk.legacy_claims(limits)
@@ -5159,8 +5159,12 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
             early_differs.update(c['id'] for c in ready)
 
         def run_seconds(chunks):
-            later_seconds.extend(g for g in chunks if g[0]['id'] in released)
-            batch(make_second_jobs([g for g in chunks if g[0]['id'] not in released]), 'second')
+            daily = [g for g in chunks if g[0]['id'] not in released]
+            later = [g for g in chunks if g[0]['id'] in released]
+            later_seconds.extend(later)
+            daily_staged, daily_rest = make_second_jobs(daily)
+            later_staged, _ = make_second_jobs(later)
+            batch(daily_staged + later_staged + daily_rest, 'second')
 
         def run_differs(items):
             items = [c for c in items if c['id'] not in early_differs]
@@ -5225,7 +5229,8 @@ def sweep(out, fetch=None, ask=None, check=None, check_sol=None, run=None, lates
                 _, seconds, *_ = todo(s, limits)
                 run_seconds(second_groups(s, seconds, limits))
                 run_differs([c for c in todo(s, limits)[5] if c['id'] not in early_differs][:differ_limit])
-        batch(make_second_jobs(later_seconds), 'second')
+        _, later_rest = make_second_jobs(later_seconds)
+        batch(later_rest, 'second')
         batch([(differ, s, c['id'], fetch, ask) for c in later_differs], 'differ')
     if slow and audit_thread:
         audit_thread.join(max(0, started + EQUIV_AUDIT_SECONDS + 60 - time.time()))

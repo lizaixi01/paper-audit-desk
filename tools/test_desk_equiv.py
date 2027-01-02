@@ -650,3 +650,97 @@ class EquivDrafts(unittest.TestCase):
             self.assertEqual(drafts.main(['check', *args]), 1)
         self.assertEqual(json.loads(out.read_text()), self.row)
         self.assertIs(json.loads(stdout.getvalue().splitlines()[1])['compiled'], False)
+
+    def test_staged_second_and_equiv_jobs_run_before_llm_jobs_without_duplication(self):
+        import desk_draft
+
+        def add_pair(cid, sid, paper, *, handed_off=False, with_second=True):
+            fid = cid.split('.')[0]
+            self.s['forms'][fid] = dict(
+                id=fid, paper=paper, issue=int(fid[1:]), version='v1', user='first',
+                at='2026-12-14T00:00:00Z' if handed_off else '2026-12-20T00:00:00Z',
+            )
+            c = dict(id=cid, form=fid, paper=paper, status='refuted', label='T1',
+                     user='first', result=dict(kind='refute', issue=int(fid[1:])),
+                     equiv=[], reports=[], reviews=[])
+            if handed_off:
+                c.update(ai_equiv=dict(tries=3, errors=['unsolved goals']), differ=dict(outcome='unclear'))
+            self.s['claims'][cid] = c
+            lean_check.module_path('Audit.' + fid).write_text('def claim_1 : Prop := ∀ n : Nat, n = n')
+            if with_second:
+                self.s['forms'][sid] = dict(
+                    id=sid, paper=paper, issue=int(fid[1:]) + 1, version='v1',
+                    user=ld.AI_USER, second_of=cid,
+                )
+                other = sid + '.claim_1'
+                self.s['claims'][other] = dict(
+                    id=other, form=sid, paper=paper, status='second', label='T1',
+                    user=ld.AI_USER, equiv=[], reports=[], reviews=[],
+                )
+                lean_check.module_path('Audit.' + sid).write_text('def claim_1 : Prop := ∀ n : Nat, n = n')
+            return c
+
+        c_daily_llm = add_pair('A20.claim_1', 'A20s1', '1234.00020', handed_off=False, with_second=True)
+        c_daily_staged = add_pair('A21.claim_1', 'A21s1', '1234.00021', handed_off=False, with_second=True)
+        c_rel_llm = add_pair('A22.claim_1', 'A22s1', '1234.00022', handed_off=True, with_second=True)
+        c_rel_staged = add_pair('A23.claim_1', 'A23s1', '1234.00023', handed_off=True, with_second=True)
+        c_rel_supp = add_pair('A24.claim_1', 'A24s1', '1234.00024', handed_off=True, with_second=True)
+        c_daily_draft = add_pair('A25.claim_1', 'A25s1', '1234.00025', handed_off=False, with_second=False)
+
+        eq_rows = [
+            drafts.encode(self.s, c_daily_staged,
+                          'import Audit.A21\nimport Audit.A21s1\ntheorem solution : Audit.A21.claim_1 ↔ Audit.A21s1.claim_1 := Iff.rfl\n'),
+            drafts.encode(self.s, c_rel_staged,
+                          'import Audit.A23\nimport Audit.A23s1\ntheorem solution : Audit.A23.claim_1 ↔ Audit.A23s1.claim_1 := Iff.rfl\n'),
+            drafts.encode(self.s, c_rel_supp,
+                          'import Audit.A24\nimport Audit.A24s1\ntheorem solution : Audit.A24.claim_1 ↔ Audit.A24s1.claim_1 := Iff.rfl\n'),
+        ]
+        # Give c_rel_llm a retryable handed-off state (no exhausted differ)
+        c_rel_llm.pop('differ', None)
+        c_rel_llm['ai_equiv'] = dict(tries=0)
+        c_rel_staged.pop('differ', None)
+        c_rel_staged['ai_equiv'] = dict(tries=0)
+
+        sec_rows = [dict(claim=c_daily_draft['id'], kind='second', text='draft')]
+        order = []
+
+        def fake_second(s, cid, *args):
+            order.append(('second', cid))
+            return dict(kind='second', claim=cid, ok=True)
+
+        def fake_supp(s, cid, *args):
+            order.append(('supp', cid))
+            return dict(kind='second', claim=cid, supplement=True, ok=True, existing=True, equiv=dict(ok=True))
+
+        queued = [c_daily_llm, c_daily_draft, c_daily_staged, c_rel_llm, c_rel_supp, c_rel_staged]
+        env = {
+            drafts.VARIABLE: json.dumps(eq_rows),
+            desk_draft.VARIABLE: '[]',
+            'DESK_AI_LIMITS': 'legacy=0,second=10,legacy_claims=A22.claim_1+A23.claim_1+A24.claim_1',
+        }
+        with (patch.dict(os.environ, env),
+              patch.object(ld, 'state', return_value=self.s),
+              patch.object(ld, 'apply_ai'),
+              patch.object(desk, 'usage', return_value=None),
+              patch.object(desk, '_writers_paused', return_value=True),
+              patch.object(desk, 'todo', return_value=([], queued, [], [], [], [])),
+              patch.object(desk, 'main_todo', return_value=[]),
+              patch.object(desk.ci, 'load', return_value=[]),
+              patch.object(desk_draft, 'rows', side_effect=lambda var=desk_draft.VARIABLE:
+                           {r['claim']: r for r in eq_rows} if var == drafts.VARIABLE else {r['claim']: r for r in sec_rows}),
+              patch.object(desk, 'second', side_effect=fake_second),
+              patch.object(desk, '_supplement_equiv', side_effect=fake_supp)):
+            desk.sweep(None, lane='slow', workers=1, check_sol=Mock(return_value=dict(ok=True)),
+                       limits=dict(cover=0, main=0, hunt=0, differ=0, equiv_audit=0, second=10, proved=0, legacy=0,
+                                   legacy_claims='A22.claim_1+A23.claim_1+A24.claim_1'))
+
+        self.assertEqual(order, [
+            ('second', 'A25.claim_1'),   # daily staged draft first
+            ('second', 'A21.claim_1'),   # daily staged equiv first
+            ('supp', 'A24.claim_1'),     # released supplement second (once)
+            ('second', 'A23.claim_1'),   # released staged equiv second (once)
+            ('second', 'A20.claim_1'),   # non-staged daily LLM job third
+            ('second', 'A22.claim_1'),   # non-staged released LLM job last
+        ])
+        self.assertEqual(len(order), len(set(order)))
+
