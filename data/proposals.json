@@ -1576,7 +1576,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4681,
   "at": "2026-12-16T08:58:27Z",
-  "last_checked": "2027-01-01T22:38:29Z",
+  "last_checked": "2027-01-01T23:47:38Z",
   "pdf_failures": [
    404,
    202
@@ -1598,7 +1598,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4682,
   "at": "2026-12-16T08:58:39Z",
-  "last_checked": "2027-01-01T22:38:29Z",
+  "last_checked": "2027-01-01T23:47:39Z",
   "pdf_failures": [
    403,
    202
@@ -1620,7 +1620,7 @@
   "user": "wanghaoyu-hue",
   "issue": 4683,
   "at": "2026-12-16T08:58:44Z",
-  "last_checked": "2027-01-01T22:38:30Z",
+  "last_checked": "2027-01-01T23:47:40Z",
   "pdf_failures": [
    403
   ]
@@ -7946,17 +7946,29 @@
   "title": "High-dimensional graphs and variable selection with the Lasso",
   "year": 2006,
   "field": "math.ST",
-  "status": "pending",
-  "topic": "other",
-  "abstract": "The pattern of zero entries in the inverse covariance matrix of a multivariate normal distribution corresponds to conditional independence restrictions between variables. Covariance selection aims at estimating those structural zeros from data. We show that neighborhood selection with the Lasso is a computationally attractive alternative to standard covariance selection for sparse high-dimensional graphs. Neighborhood selection estimates the conditional independence restrictions separately for each node in the graph and is hence equivalent to variable selection for Gaussian linear models. We show that the proposed neighborhood selection scheme is consistent for sparse high-dimensional graphs. Consistency hinges on the choice of the penalty parameter. The oracle value for optimal prediction does not lead to a consistent neighborhood estimate. Controlling instead the probability of falsely joining some distinct connectivity components of the graph, consistent estimation for sparse graphs is achieved (with exponential rates), even when the number of variables grows as the number of observations raised to an arbitrary power.",
+  "status": "accepted",
+  "topic": "ai",
   "note": "建议审计主要定理：在稀疏高斯图模型中，对每个节点用 Lasso 做邻域选择，适当选择惩罚参数后可一致估计条件独立图（恢复精度矩阵零模式），即使 p 随 n 按任意幂增长也有指数收敛速率；并说明 oracle 惩罚不保证一致性。只涉及有限高斯向量、协方差/精度矩阵、Lasso 凸优化与概率界，Mathlib 的 Matrix/Real/Finset 和概率论可自包含表达。",
   "user": "wzhyhxn",
   "issue": 9521,
   "at": "2026-12-23T21:12:15Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2027-01-01T16:31:22Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "结论是有限维高斯样本、Lasso 凸优化与高概率估计之间的严格渐近关系，核心对象可由 Mathlib 的有限矩阵、测度、滤波和极值谓词在少量代码内自包含定义，不依赖缺失的大块前置理论。",
+  "claim": "当 p_n=O(n^α) 且论文的稀疏性、相容性及信号/惩罚条件成立时，逐节点 Lasso 邻域选择的错误概率至多按 C exp(-c n^β) 衰减，从而图或连通结构估计一致；而采用预测最优的 oracle 惩罚不保证邻域一致性。",
+  "mathlib": [
+   "Matrix.det",
+   "Matrix.PosDef",
+   "Finset.sum",
+   "Real.exp",
+   "Real.pi",
+   "MeasureTheory.Measure",
+   "MeasureTheory.volume",
+   "ProbabilityTheory.gaussianReal",
+   "Filter.Tendsto",
+   "Filter.atTop",
+   "IsMinOn"
+  ],
+  "decided_at": "2027-01-01T23:11:47Z"
  },
  {
   "id": "0809.2932",
@@ -8666,17 +8678,28 @@
   "title": "Nonbinary stabilizer codes over finite fields",
   "year": 2005,
   "field": "quant-ph",
-  "status": "pending",
+  "status": "accepted",
   "topic": "code",
-  "abstract": "One formidable difficulty in quantum communication and computation is to protect information-carrying quantum states against undesired interactions with the environment. In past years, many good quantum error-correcting codes had been derived as binary stabilizer codes. Fault-tolerant quantum computation prompted the study of nonbinary quantum codes, but the theory of such codes is not as advanced as that of binary quantum codes. This paper describes the basic theory of stabilizer codes over finite fields. The relation between stabilizer codes and general quantum codes is clarified by introducing a Galois theory for these objects. A characterization of nonbinary stabilizer codes over GF(q) in terms of classical codes over GF(q^2) is provided that generalizes the well-known notion of additive codes over GF(4) of the binary case. This paper derives lower and upper bounds on the minimum distance of stabilizer codes, gives several code constructions, and derives numerous families of stabilizer codes, including quantum Hamming codes, quadratic residue codes, quantum Melas codes, quantum BCH codes, and quantum character codes. The puncturing theory by Rains is generalized to additive codes that are not necessarily pure. Bounds on the maximal length of maximum distance separable stabilizer codes are given. A discussion of open problems concludes this paper.",
   "note": "建议审计核心定理（非二元稳定子码刻画）：在有限域 F_q（q 为素数幂）上，稳定子码由 F_q^{2n} 中的自正交加性经典码（相应辛自正交子空间）刻画；论文证明稳定子码与 F_{q²} 上自正交加性码的对应，并给出最小距离的上下界及若干构造族。只涉及有限域、有限维向量空间、辛/内积形式与线性码，Mathlib 的 ZMod/GaloisField/VectorSpace/LinearMap/Finset 可自包含定义。",
   "user": "wzhyhxn",
   "issue": 9551,
   "at": "2026-12-23T21:31:16Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2027-01-01T16:31:22Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "核心结论是严格证明的有限域线性代数刻画及最小重量关系，只需有限域、加性子空间、内积或辛形式等可自包含定义的对象，不依赖缺失的大块前置理论，且论文包含实质性定理而非仅综述。",
+  "claim": "对任意素数幂 q，非二元稳定子码与 F_{q^2} 上关于相应迹 Hermite（等价辛）形式自正交的加性码 C 对应，且稳定子码的最小距离等于 C⊥ 中不属于 C 的码字的最小重量。",
+  "mathlib": [
+   "Nat.Prime",
+   "ZMod",
+   "Field",
+   "Fintype",
+   "Fintype.card",
+   "Module",
+   "Submodule",
+   "FiniteDimensional",
+   "LinearMap",
+   "Finset"
+  ],
+  "decided_at": "2027-01-01T23:11:47Z"
  },
  {
   "id": "math/0612682",
@@ -10092,17 +10115,17 @@
   "title": "Tensor Robust Principal Component Analysis: Exact Recovery of Corrupted Low-Rank Tensors via Convex Optimization",
   "year": 2017,
   "field": "cs.CV",
-  "status": "pending",
+  "status": "rejected",
   "topic": "other",
-  "abstract": "This paper studies the Tensor Robust Principal Component (TRPCA) problem which extends the known Robust PCA (Candes et al. 2011) to the tensor case. Our model is based on a new tensor Singular Value Decomposition (t-SVD) (Kilmer and Martin 2011) and its induced tensor tubal rank and tensor nuclear norm. Consider that we have a 3-way tensor ${\\mathcal{X}}\\in\\mathbb{R}^{n_1\\times n_2\\times n_3}$ such that ${\\mathcal{X}}={\\mathcal{L}}_0+{\\mathcal{E}}_0$, where ${\\mathcal{L}}_0$ has low tubal rank and ${\\mathcal{E}}_0$ is sparse. Is that possible to recover both components? In this work, we prove that under certain suitable assumptions, we can recover both the low-rank and the sparse components exactly by simply solving a convex program whose objective is a weighted combination of the tensor nuclear norm and the $\\ell_1$-norm, i.e., $\\min_{\\mathcal{L},\\ {\\mathcal{E}}} \\ \\|{\\mathcal{L}}\\|_*+λ\\|{\\mathcal{E}}\\|_1, \\ \\text{s.t.} \\ {\\mathcal{X}}={\\mathcal{L}}+{\\mathcal{E}}$, where $λ= {1}/{\\sqrt{\\max(n_1,n_2)n_3}}$. Interestingly, TRPCA involves RPCA as a special case when $n_3=1$ and thus it is a simple and elegant tensor extension of RPCA. Also numerical experiments verify our theory and the application for the image denoising demonstrates the effectiveness of our method.",
   "note": "建议审计主定理：对三维张量 X=L0+E0（L0 低 tubal rank、E0 稀疏），在适当非相干性与稀疏支撑假设下，求解张量核范数 + ℓ1 的凸规划可以高概率精确恢复 L0 与 E0；核心对象为有限三维张量、t-SVD 定义的 tubal rank/张量核范数与 ℓ1 范数，Mathlib 的 Matrix/Finset/Real 可自包含表达。",
   "user": "wzhyhxn",
   "issue": 9612,
   "at": "2026-12-23T21:59:22Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2027-01-01T16:31:22Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "该结论依赖 t-product、t-SVD、tubal rank、张量核范数以及随机稀疏支撑下的概率集中界；Mathlib 缺少这些成块定义与矩阵概率论前置，自包含表达远超 5–30 行。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T23:11:47Z"
  },
  {
   "id": "1306.2454",
@@ -19243,17 +19266,17 @@
   "title": "The pseudo-effective cone of a compact Kähler manifold and varieties of negative Kodaira dimension",
   "year": 2004,
   "field": "math.AG",
-  "status": "pending",
+  "status": "rejected",
   "topic": "nt",
-  "abstract": "We prove that a holomorphic line bundle on a projective manifold is pseudo-effective if and only if its degree on any member of a covering family of curves is non-negative. This is a consequence of a duality statement between the cone of pseudo-effective divisors and the cone of ``movable curves'', which is obtained from a general theory of movable intersections and approximate Zariski decomposition for closed positive (1,1)-currents. As a corollary, a projective manifold has a pseudo-effective canonical bundle if and only if it is is not uniruled. We also prove that a 4-fold with a canonical bundle which is pseudo-effective and of numerical class zero in restriction to curves of a covering family, has non negative Kodaira dimension.",
   "note": "数论与代数方向，被引 636 次（2012）。主结论：We prove that a holomorphic line bundle on a projective manifold is pseudo-effective if and only if its degree on any member of a covering family of curves is non-negative. 建议把主结论形式化为 Lean 定理来审计。",
   "user": "lizaixi01",
   "issue": 11471,
   "at": "2027-01-01T10:44:29Z",
-  "tries": 0,
-  "outages": 5,
-  "retry_at": "2027-01-01T15:59:09Z",
-  "error": "HTTP 429"
+  "tries": 1,
+  "why": "核心前置理论在 Mathlib 中缺失：射影复流形与 Kähler 流形、全纯线丛及陈类、除子类、覆盖曲线族、闭正 (1,1)-流、可动交与伪有效锥均需大量自建理论，远超 5–30 行。",
+  "claim": "",
+  "mathlib": [],
+  "decided_at": "2027-01-01T23:11:47Z"
  },
  {
   "id": "1703.03021",
