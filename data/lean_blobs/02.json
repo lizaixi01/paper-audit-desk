@@ -57662,6 +57662,24 @@
   },
   "A10232s19.claim_1": {
    "original": "let I be a fixed subset of indices and consider regressing y onto this subset (we again denote by β_I the restriction of β to the set I). The error of this estimator is given by\n‖β̂_I − β‖²_{ℓ2} = ‖β̂_I − β_I‖²_{ℓ2} + ‖β_I − β‖²_{ℓ2}.\nThe first term is equal to\nβ̂_I − β_I = (X_I^T X_I)⁻¹ X_I^T Xβ_{Iᶜ} + (X_I^T X_I)⁻¹ X_I^T z,\nand its expected mean squared error is given by the formula\nE‖β̂_I − β_I‖²_{ℓ2} = ‖(X_I^T X_I)⁻¹ X_I^T Xβ_{Iᶜ}‖²_{ℓ2} + σ² Tr((X_I^T X_I)⁻¹)."
+  },
+  "A11507.claim_1": {
+   "original": "\\begin{theorem}\n  \\label{theorem:lower-estimation}\n  Let $\\tol > 0$ be arbitrary but fixed. Define\n  $c_k(\\tol) \\defeq (1 + k(k - 1) \\tol)^{1/k}$,\n  $p_k \\defeq (1 + k(k-1) \\tol)^{-1/(k-1)}$, and\n  $\\beta_k = \\frac{k (k - 1) \\tol}{2 (1 + k(k-1) \\tol)}$.\n  % Define $p_k \\defeq (1 + k(k - 1) \\tol)^{-1 / (k - 1)}$.\n  Then\n  \\ifdefined\\useaosstyle\n    \\begin{align*}\n    % & \\inf_{\\what{R}} \\sup_{P_0 \\in \\mc{P}} \n    %   ~\\E_{P_0^n} \\left| \\what{R}(Z_1^n) - \\risk_k(Z) \\right| \\\\\n    %  & \\ge\n         \\minimax_n(\\mc{P}, f_k)\n       & \\ge \\zbound \\max \\Bigg\\{ \\frac{1}{8k_*p_k} \\left( \n      \\sqrt{\\frac{p_k(1-p_k)}{8n}} \\wedge \\half(1-p_k) \n      % \\wedge (1 - 2p_k) \n    \\wedge p_k \\right), \\\\\n     & \\hspace{65pt} \\frac{1}{8} \\beta_k^{\\frac{1}{k}}\n       c_k(\\tol) \\left( \\frac{1}{4n} \\wedge\n      p_k \\wedge (1 - (1-\\beta_k)^{1-k_*} p_k)\n      \\right)^{\\frac{1}{k_*}} \\Bigg\\}.\n  \\end{align*}\n  \\else\n  \\begin{align*}\n    \\minimax_n(\\mc{P}, f_k)\n    % \\inf_{\\what{R}} \\sup_{P_0 \\in \\mc{P}} \n    %   ~\\E_{P_0} \\left| \\what{R}(Z_1^n) - \\risk_k(Z) \\right|\n     & \\ge \\zbound \\max \\Bigg\\{ \\frac{1}{8k_*p_k} \\left( \n      \\sqrt{\\frac{p_k(1-p_k)}{8n}} \\wedge \\half(1-p_k) \n      % \\wedge (1 - 2p_k) \n    \\wedge p_k \\right), \\\\\n     & \\hspace{65pt} \\frac{1}{8} \\beta_k^{\\frac{1}{k}}\n       c_k(\\tol) \\left( \\frac{1}{4n} \\wedge\n      p_k \\wedge (1 - (1-\\beta_k)^{1-k_*} p_k)\n      \\right)^{\\frac{1}{k_*}} \\Bigg\\}.\n  \\end{align*}\n  \\fi\n\\end{theorem}",
+   "plain": "取任意正整数 n、实数 k>1、ρ>0、M>0。n>0 是两处分母隐含的条件，k 的范围见 L5177。固定 θ，Z 只取 M 和 0，概率为 u 和 1−u，含 u=0,1。令 fₖ(t)=(t^k−kt+k−1)/(k(k−1))，t≥0。取所有 x,y≥0，使 ux+(1−u)y=1 且 u fₖ(x)+(1−u)fₖ(y)≤ρ。它们是 Q 相对原分布的密度，缺失点的 Q 质量仍为零。鲁棒值 R(u)=M sup ux。观察 n 个独立同分布样本，用任意函数 g 从有序样本估计 R(u)。设 A=1+k(k−1)ρ，s=k/(k−1)，c=A^(1/k)，p=A^(−1/(k−1))，β=k(k−1)ρ/(2A)，d=min(√(p(1−p)/(8n)),(1−p)/2,p)，δ=min(1/(4n),p,1−(1−β)^(1−s)p)。则 inf_g sup_{0≤u≤1} Eᵤ|g−R(u)| ≥ M max(d/(8sp),β^(1/k)cδ^(1/s)/8)。原文两套排版均注释掉 1−2p。本结论只涉及风险值估计。",
+   "attached": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 11507,
+    "at": "2027-01-02T02:50:47Z",
+    "module": "Audit.A11507",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   }
   }
  }
 }
