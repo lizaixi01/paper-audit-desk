@@ -53525,7 +53525,7 @@
      "at": "2027-01-01T22:46:00Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限（TimeoutError）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ]
    },
    "ai_pair": {
@@ -53768,10 +53768,10 @@
     "tries": 0,
     "lsp_stuck": {
      "key": "7aa3d08c00663f3e5a7a7ac7e48cc1accbb2cb26327de05140f421bc0edb1eee",
-     "at": "2027-01-01T21:13:22Z"
+     "at": "2027-01-02T01:23:07Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "f5ac7326a65c2a7eee3665ea6506c336f884291a18f89fd12f04c96e6ea88281",
@@ -55779,6 +55779,21 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "19cc97ab968935103e530862a375df32722e3da1216ac9ace41efaef5fae8075",
+     "vote": {
+      "equivalent": false,
+      "matches": "first",
+      "difference": "The third displayed estimate is quantified differently: Audit.A11319.claim_22 uses `∀ C ∈ u.merged p z, u.b i ∈ C → ...` (a universal condition on every S'‑cell containing b_i), while Audit.A11319s22.claim_1 uses `∃ Y ∈ S', b_i ∈ Y ∧ ...` (existence of one S'‑cell containing b_i). Thus negating the first says some S'‑cell containing b_i is exceptional, whereas negating the second only says no clean S'‑cell exists; when two S'‑cells both contain b_i and one is exceptional, the versions can disagree.",
+      "why": "The printed text says `b_i\\in \\bS_j'` and then counts i when `j=1 or dist(...)\\le R/4`, i.e. b_i being in any qualifying S'‑cell; the paper's use of `the S'‑cell containing b_i` and the displayed indexed condition supports the universal reading in the first statement. The second's existential `∃ Y` weakens the condition and can discard an exceptional S'‑cell merely because another one containing b_i is clean.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    },
    "ai_pair": {
     "key": "703ba5038d554601c85149d5c9f1f1ae0f5a1fbf43517573f3770cc4ad7ab611",
