@@ -50850,6 +50850,47 @@
   "A10219.claim_68": {
    "original": "In this section, we prove the five lemmas of Section\n\\ref{sec:size}. Before we begin, however, we develop a simple\nestimate which we will use throughout. For each pair $(a,b)$ and\n$(a',b')$, it follows from the expression of $\\PT(\\eab)$\n\\eqref{eq:PTeab} that\n\\begin{equation}\n  \\label{eq:PTeabp}\n  \\<\\PT(\\eabp), \\eab\\> = \\<\\vct{e}_a, \\mtx{P}_U \\vct{e}_{a'}\\> \\, 1_{\\{b = b'\\}} +\n  \\<\\vct{e}_b, \\mtx{P}_V \\vct{e}_{b'}\\> \\, 1_{\\{a = a'\\}} - \\<\\vct{e}_a, \\mtx{P}_U \\vct{e}_{a'}\\> \\<\\vct{e}_b, \\mtx{P}_V \\vct{e}_{b'}\\>.\n\\end{equation}\nFix $\\mu_0$ obeying $\\mu(U) \\le \\mu_0$ and $\\mu(V) \\le \\mu_0$ and\nnote that\n\\[\n|\\<\\vct{e}_a, \\mtx{P}_U \\vct{e}_{a'}\\>| = |\\<\\mtx{P}_U \\vct{e}_a,\n\\mtx{P}_U \\vct{e}_{a'}\\>| \\le \\|\\mtx{P}_U \\vct{e}_a\\| \\, \\|\\mtx{P}_U\n\\vct{e}_{a'}\\| \\le \\mu_0 r/n_1\n\\]\nand similarly for $\\<\\vct{e}_b, \\mtx{P}_V \\vct{e}_{b'}\\>$.  Suppose\nthat $b = b'$ and $a \\neq a'$, then\n\\[\n|\\<\\PT(\\eabp), \\eab\\>| = |\\<\\vct{e}_a, \\mtx{P}_U \\vct{e}_{a'}\\>| (1\n- \\|\\mtx{P}_V \\vct{e}_b\\|^2) \\le \\mu_0 r/n_1.\n\\]\nWe have a similar bound when $a = a'$ and $b \\neq b'$ whereas when $a\n\\neq a'$ and $b \\neq b'$,\n\\[\n|\\<\\PT(\\eabp), \\eab\\>| \\le (\\mu_0 r)^2/(n_1 n_2).\n\\]\nIn short, it follows from this analysis (and from \\eqref{eq:PTeabF} for\nthe case where $(a,b) = (a',b')$) that\n\\begin{equation}\n  \\label{eq:useful}\n  \\max_{ab, a'b'} |\\<\\PT(\\eabp), \\eab\\>| \\le 2\\mu_0 r/\\min(n_1, n_2).\n\\end{equation}",
    "plain": "任意矩形标架和两对坐标。所有下标均可相同或不同，分母 min(m,n)。三项坐标展开用两个 Kronecker 指示子和投影矩阵元素。单个切投影系数绝对值至多 2μ₀r/min(m,n)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "Section 6 gives the displayed identity ⟨P_T(e_{a'}e_{b'}^*), e_ae_b^*⟩ = ⟨e_a,P_Ue_{a'}⟩ 1_{b=b'} + ⟨e_b,P_Ve_{b'}⟩ 1_{a=a'} − ⟨e_a,P_Ue_{a'}⟩⟨e_b,P_Ve_{b'}⟩ and then the bound max_{ab,a'b'} |...| ≤ 2 μ0 r/min(n1,n2). The Lean statement reproduces both with the same non-strict bound, indicator positions, transposed row/column projections, and row restrictions equivalent to the paper's coherence condition. The positivity and r ≤ m,n assumptions are inherent context and leave satisfiable instances; no misprint is altered.",
+     "readback": "For all positive naturals m, n, r with r ≤ m and r ≤ n, all real m-by-r and n-by-r matrices U and V with orthonormal columns, and every positive real u such that each squared row norm of U is at most u*r/m and each squared row norm of V is at most u*r/n, for every pair of row-column indices (i,j) and (a,b), the (a,b) entry of the tangent projection applied to the matrix unit at (i,j) equals (P_U)_{a,i} δ_{b,j} + (P_V)_{b,j} δ_{a,i} − (P_U)_{a,i}(P_V)_{b,j}, and its absolute value is at most 2*u*r/min(m,n).",
+     "at": "2027-01-02T02:23:58Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:53:17Z",
+      "verdict": "ok",
+      "readback": "For all positive naturals n1, n2, r and all real families of vectors u and v that are respectively orthonormal, every tangent-projection coefficient for a matrix unit is equal to the stated three-term projection-and-indicator formula; moreover, whenever a positive μ0 bounds both coherences (equivalently, n/r times every squared projected standard-basis norm is at most μ0), every such coefficient has absolute value at most 2*μ0*r/min(n1,n2).",
+      "note": "This version uses orthonormal singular-vector families and defines coherence via n/r times ||P_U e_i||², matching Definition of coherence and the Section 6 sentence fixing μ0 with μ(U), μ(V) ≤ μ0. It then asserts the same identity and the paper's max-bound as a universal pointwise bound with the same ≤ sign and denominator min(n1,n2). When r exceeds a dimension no orthonormal family exists, so those universal cases are vacuous rather than spurious; no printed misprint is silently corrected.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-02T02:23:58Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_68",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
