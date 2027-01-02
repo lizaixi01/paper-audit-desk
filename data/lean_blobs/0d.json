@@ -28269,14 +28269,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "8ae48268aec0401bdf406f23b1a6f717ed676b34c47266f98cc51e92618f488e",
-     "at": "2027-01-02T02:08:46Z"
+     "at": "2027-01-02T06:15:16Z"
     },
     "lsp_stuck": {
      "key": "cf80c889b97b2263cd25e311477d65adfb1a8429ea9f1f4af0d84f5042d66a08",
-     "at": "2027-01-02T02:08:44Z"
+     "at": "2027-01-02T06:15:15Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -52104,6 +52104,33 @@
   "A10219.claim_25": {
    "original": "\\begin{lemma}\n  \\label{teo:HE}\n  There are numerical constants $C$ and $c$ so that for each\n  $\\beta > 2$, $\\mathcal{H}^3(\\mtx{E})$ obeys\n\\begin{equation}\n  \\label{eq:HE} \\nu(\\mathcal{H}^3(\\mtx{E})) \\le C \\mu_0 r/n\n\\end{equation}\nwith probability at least $1-O(n^{-\\beta})$ provided that $m \\ge c\n\\, \\mu_0^{4/3} \\, nr^{5/3} (\\beta \\log n)$.\n\\end{lemma}",
    "plain": "任意 A0 方阵标架，S=H³(E)。β>2，门槛 c μ₀^(4/3) n r^(5/3) β log n。cubicBudget 统一样本界，fNorm 对所有乘积分解取下确界。ν(S)≤C μ₀r/n，失败率为常数乘 n^(-β) 以内。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "Lemma 6.10 states that for β>2, 'ν(H^3(E)) ≤ C μ_0 r/n' with probability at least 1-O(n^(-β)) provided m ≥ c μ_0^(4/3) n r^(5/3)(β log n) (PDF p. 36). The Lean factorization norm `sInf` over B=X Yᵀ with `rowSize X * rowSize Y` is exactly ν(B), and the sampling probability, threshold, and conclusion agree.",
+     "readback": "The Lean proposition says there exist positive C and c such that for every β>2, with some positive constant A for that β, on square n-by-n frames satisfying A0 and with m at least c·u^(4/3)·n·r^(5/3)·(β log n), the factorization norm of H^3(E) is at most C u r/n with Bernoulli-sampling probability at least 1 - A n^(-β).",
+     "at": "2027-01-02T06:37:11Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T16:25:42Z",
+      "verdict": "ok",
+      "readback": "The alternative Lean proposition gives the same factorization-norm bound and failure probability for square orthonormal frames satisfying A0 and additionally an A1-type maximum-entry bound with some μ1≥1, under the same m threshold.",
+      "note": "The conclusion and cubic sampling condition match the printed Lemma 6.10, 'ν(H^3(E)) ≤ C μ_0 r/n' (PDF p. 36). The extra A1/μ1 hypothesis is logically harmless: A0 already implies A1 with μ1=μ0√r by Cauchy-Schwarz, as the paper notes before A1, and r≥1 makes that μ1≥1. Thus the added condition does not exclude any V satisfying the lemma's assumptions.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [
@@ -52131,7 +52158,7 @@
      "at": "2027-01-02T04:54:30Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
     ],
     "lsp_stuck": {
      "key": "b7decccad3615d9131e3aff87738c77b70233c66b52ba91662466e0276de942a",
@@ -52331,7 +52358,7 @@
      "at": "2027-01-02T02:49:25Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ]
    }
   },

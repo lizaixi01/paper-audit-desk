@@ -111601,7 +111601,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "已到本轮时长上限，共享渠道仍在冷却"
+    "error": "没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
    }
   },
   "A9827": {
@@ -114689,7 +114689,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
    }
   },
   "A10056s2": {
@@ -115323,8 +115323,7 @@
    "package": true,
    "review_first": true,
    "ai_review": {
-    "tries": 0,
-    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "tries": 0
    },
    "coverage": {
     "results": [
@@ -115566,7 +115565,8 @@
    "package": true,
    "review_first": true,
    "ai_review": {
-    "tries": 0
+    "tries": 0,
+    "error": "已到本轮时长上限（TimeoutError）"
    },
    "coverage": {
     "results": [
@@ -126995,7 +126995,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -300225,7 +300225,7 @@
     },
     "lsp_stuck": {
      "key": "ca19a25e66985d7d744a0ec79d5ce75ab496ef354978cf767e533e76ae631f2f",
-     "at": "2027-01-02T02:08:41Z"
+     "at": "2027-01-02T06:15:13Z"
     }
    }
   },
@@ -435553,7 +435553,7 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "4a8425642e51c69685e5da0695b95bec2f542a4ac096987e78667e253ea00750",
-     "at": "2027-01-02T02:08:46Z"
+     "at": "2027-01-02T06:15:16Z"
     },
     "lsp_stuck": {
      "key": "5b2de136c73bf1a32844f6f5878211346db864657a6c3e8c57a2e9dfcaaf3ee2",
@@ -435708,11 +435708,11 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "8ae48268aec0401bdf406f23b1a6f717ed676b34c47266f98cc51e92618f488e",
-     "at": "2027-01-02T02:08:46Z"
+     "at": "2027-01-02T06:15:16Z"
     },
     "lsp_stuck": {
      "key": "cf80c889b97b2263cd25e311477d65adfb1a8429ea9f1f4af0d84f5042d66a08",
-     "at": "2027-01-02T02:08:44Z"
+     "at": "2027-01-02T06:15:15Z"
     }
    }
   },
@@ -436477,7 +436477,7 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "517bd6713a4802d4ac3bd12670ffc67210cc997d4851fc5ed1a9339ff1097e90",
-     "at": "2027-01-02T02:08:46Z"
+     "at": "2027-01-02T06:15:18Z"
     },
     "lsp_stuck": {
      "key": "2add5280ae58a51f22f7f639c4661cc6f768cc9141c6fad5993036247a91f652",
@@ -859635,11 +859635,11 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "545be3e67f70d9e3ebb45997c8e0e57f6a5b5cad7ef041e54cdc4e7d756af163",
-     "at": "2027-01-02T02:08:42Z"
+     "at": "2027-01-02T06:15:11Z"
     },
     "lsp_stuck": {
      "key": "8da27ce753ba891a30ec96ea1a38f504f76fb6aaeb68b5c1b56b25233d53acd0",
-     "at": "2027-01-02T02:08:41Z"
+     "at": "2027-01-02T06:15:10Z"
     }
    }
   },
@@ -860276,6 +860276,9 @@
      "key": "62d51867bc4cebbe368671e897652fcf264eb54ee0b3b293d1b770fc6dd09f57",
      "at": "2027-01-02T04:54:34Z"
     }
+   },
+   "ai_pair": {
+    "key": "1cadf9d8724ea6721136e1a18969702e7e5eb2fae86540c1e1d0333a9dda58bb"
    }
   },
   "A10219.claim_16": {
@@ -860841,8 +860844,32 @@
    "label": "Lemma 6.10 (PDF p. 36)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "at": "2027-01-02T06:37:11Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T16:25:42Z",
+      "verdict": "ok",
+      "readback": "The alternative Lean proposition gives the same factorization-norm bound and failure probability for square orthonormal frames satisfying A0 and additionally an A1-type maximum-entry bound with some μ1≥1, under the same m threshold.",
+      "note": "The conclusion and cubic sampling condition match the printed Lemma 6.10, 'ν(H^3(E)) ≤ C μ_0 r/n' (PDF p. 36). The extra A1/μ1 hypothesis is logically harmless: A0 already implies A1 with μ1=μ0√r by Cauchy-Schwarz, as the paper notes before A1, and r≥1 makes that μ1≥1. Thus the added condition does not exclude any V satisfying the lemma's assumptions.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10219s25.claim_1",
@@ -860867,7 +860894,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "frozen_at": "2027-01-02T06:37:11Z"
   },
   "A10219.claim_26": {
    "id": "A10219.claim_26",
@@ -860877,8 +860905,32 @@
    "label": "Lemma 6.11 (PDF p. 36)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "at": "2027-01-02T06:37:11Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T16:25:42Z",
+      "verdict": "ok",
+      "readback": "The alternative Lean proposition independently defines the α matrix from H^3(E) times the vectors v_j and bounds its maximum row norm by C·sqrt(μ0 r/n), under orthonormality, A0 coherence, β>2, and the same cubic sampling threshold, with failure probability at most K n^(-β).",
+      "note": "This formalizes the printed assertion 'c([α_1, …, α_r]) ≤ C sqrt(μ_0 r/n)' in Lemma 6.11 (PDF p. 36). The definitions of the α matrix, maximum row norm, orthonormality, coherence, Bernoulli mask, and H^3(E) match the paper's notation. The occurrence of an arbitrary K>0 depending on β corresponds to the printed O(n^(-β)) failure estimate.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10219s26.claim_1",
@@ -860903,7 +860955,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "frozen_at": "2027-01-02T06:37:11Z"
   },
   "A10219.claim_27": {
    "id": "A10219.claim_27",
@@ -860913,8 +860966,32 @@
    "label": "Lemma 6.12 (PDF p. 37)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "problem",
+     "at": "2027-01-02T06:37:11Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T16:25:42Z",
+      "verdict": "problem",
+      "readback": "The alternative Lean proposition quantifies directly over an orthonormal family v with row coherence at most μ0 and bounds the probability that some entry of p^(-1) Σ ξ_{i,b}H_{i,b}v_{b,j} has absolute value at least sqrt(μ0/n) by 2n^2 exp(-1/D), without a separate D=0 clause.",
+      "note": "The entry expression, strict threshold, coherence hypothesis, and D formula otherwise match the printed Bernstein estimate used for Lemma 6.12 (PDF p. 37). However, when H=0, Lean has D=0 and uses 1/0=0, so exp(-1/D)=exp(0)=1 and the Lean right-hand side evaluates to 2n^2 rather than the intended degenerate-case value.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10219s27.claim_1",
@@ -860939,7 +861016,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "notified": "2027-01-02T06:37:11Z"
   },
   "A10219.claim_28": {
    "id": "A10219.claim_28",
@@ -861097,11 +861175,11 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "e3fc241002da1d8d6deb3ddd3f41074bb668c7d7f8e35126d3358dfae4583a96",
-     "at": "2027-01-02T02:08:39Z"
+     "at": "2027-01-02T06:15:17Z"
     },
     "lsp_stuck": {
      "key": "bcb1a06e60fa5d23533452738065323c1eff37fae50076ee286919f9970f1ff4",
-     "at": "2027-01-02T01:45:03Z"
+     "at": "2027-01-02T06:15:08Z"
     }
    }
   },
@@ -861464,7 +861542,7 @@
     },
     "lsp_stuck": {
      "key": "ab209f7742e9a7ca9ea435c7b89e0d0102222c354350468d217205405d37455c",
-     "at": "2027-01-02T02:08:37Z"
+     "at": "2027-01-02T06:15:16Z"
     }
    },
    "ai_pair": {
@@ -861850,7 +861928,7 @@
     },
     "mcp_stuck": {
      "key": "f5ac7326a65c2a7eee3665ea6506c336f884291a18f89fd12f04c96e6ea88281",
-     "at": "2027-01-02T02:08:44Z"
+     "at": "2027-01-02T06:15:10Z"
     }
    }
   },
@@ -862412,7 +862490,7 @@
     },
     "lsp_stuck": {
      "key": "547bb9f01d9d81fd747a000d52b342cc9bd85f02c652cf4f95941149664d85b4",
-     "at": "2027-01-02T02:08:42Z"
+     "at": "2027-01-02T06:15:09Z"
     }
    }
   },
@@ -863762,7 +863840,7 @@
    "label": "Corollary A.2 (PDF p. 36)",
    "original": "",
    "plain": "",
-   "status": "frozen",
+   "status": "proved",
    "reviews": [
     {
      "user": "desk-ai",
@@ -863799,7 +863877,13 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 11523,
+    "at": "2027-01-02T06:42:20Z",
+    "module": "Sub.S11523"
+   },
    "open": "已验证 A.1 的单步构造。无限交错迭代仍须控制级数收敛以及同一坐标多次进入例外集时的抵消。",
    "view": {
     "equiv": true,
@@ -864269,11 +864353,11 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "cda7ffb20ff842d697f69af1098e5508bdfd4e23a1841c2ef1922588873e4b37",
-     "at": "2027-01-02T02:14:03Z"
+     "at": "2027-01-02T06:15:35Z"
     },
     "lsp_stuck": {
      "key": "d375ad5cfbdc4f69e28739ac0ebb8e1919ecd7a63e68752d77b78b18238a1ea8",
-     "at": "2027-01-02T02:14:01Z"
+     "at": "2027-01-02T06:15:33Z"
     }
    },
    "ai_pair": {
@@ -885354,7 +885438,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -885383,7 +885467,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -902367,7 +902451,7 @@
    },
    "ai_differ": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试"
    }
   },
   "A11319.claim_27": {
@@ -902889,7 +902973,7 @@
    },
    "ai_differ": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "HTTP 524 strong: error code: 524"
    }
   },
   "A11319.claim_47": {
@@ -910067,22 +910151,22 @@
   "version": 1,
   "parts": {
    "lean_archive.json": "76a3c87e909aa21e5cb36a3c7931a8b088e71260eeed147fcccc3e5f8d2d4983",
-   "lean_blobs/00.json": "d6f79b08fc37c6ef0f0f954a2155d827f3531b51e4af400e1dd5f36781d5d234",
-   "lean_blobs/01.json": "2918fd5ca957385086b31f53e0c5abed9f8b2139cabf28c944db5d7733d5e62b",
-   "lean_blobs/02.json": "9d0f9753158b9363433c22322c9e1a28c80ec6dd478f4416184ae5f1d6432964",
-   "lean_blobs/03.json": "26300a3060c5e9e5408b1daab81d13b5ff1e316fd01a4640e60dea7dbd8d0051",
-   "lean_blobs/04.json": "1a0ed5273708971fc78b24e342b04d077e010f967d33983efa307b12e3b57724",
-   "lean_blobs/05.json": "fdef377a9471bc30e857ae97a40da8d7cbb66c4f96f07749f7b7be7a2ed8deda",
+   "lean_blobs/00.json": "270e42c86506449bca4d6adfe8cf5224111c80c575fd20a19cf982a6e7ae4f31",
+   "lean_blobs/01.json": "5471041f081351c5ef20ce41f16c87640bfecefb75ede3b7b651c9fe7ca873e7",
+   "lean_blobs/02.json": "cb0913b1dcb74e2fa44835ba4278f17456ec3ca64db2e2d1e6e70f4446e0ecfb",
+   "lean_blobs/03.json": "c78914f373b711c9a93e0ee8e6f5b580e76ad3c5e9ec89b3e6166b07548a013e",
+   "lean_blobs/04.json": "f10f2012968d4346e983e33659a9a23184f6aff6e9acb07489308c2feb43829f",
+   "lean_blobs/05.json": "2c2a42789612660db7a83d159d8dae3171d9bcf296c879115e153042fbfbb6c4",
    "lean_blobs/06.json": "2d383e8737325ec1149d4d62ebc32834786f044618fb5a78160964c6d27478b5",
-   "lean_blobs/07.json": "2b0e20ca2d3c57253299a01c53682eaf7c926eea5e3e62f6b271c90d1f86a73f",
-   "lean_blobs/08.json": "b6c2b786aa85e234991d74de640738a8e7572f155e3c7842d2e02091f4d0a020",
-   "lean_blobs/09.json": "a35224afee8c971421eab2e11cb61d20744e835c1e64293a07c1a7873861e53c",
-   "lean_blobs/0a.json": "0f8a7cd0717e15360f5a35d11ec2d51c25c8fe236a4760311e53358b5da648ae",
-   "lean_blobs/0b.json": "1e5c958d93ddcb09b19796d7d26f28783ad47c3ae698267f6e8133c1c16e258a",
-   "lean_blobs/0c.json": "53abbcdc45d72bb775a5b5c5c92b5611cab839bcb3748439a15bb69c45f6e920",
-   "lean_blobs/0d.json": "a7ae11dcfbb9298caeecce7722bf7159f2c8197b0e2b4901e1d9b8a1058189bc",
-   "lean_blobs/0e.json": "0a0c03f3a58ab3fb339434134a5652c46a07e7069f1824ff2561577f4cff0369",
-   "lean_blobs/0f.json": "f0c7d85b3f3a90d4b15bf592a5ef3437247ac2c69a27074fff6ba69324449f87"
+   "lean_blobs/07.json": "ec5806b1269c568cf6bdd26649a19d62645291b3da52c139574c6cf74438c99d",
+   "lean_blobs/08.json": "2b7bb373ddca0cc5d930f03b2b27b7392f11501decf188b9d84c927f7105e0e4",
+   "lean_blobs/09.json": "8d0e4520dc23d2856d1550e01bf8543e979d4c8fe397ef232806687508e11bc9",
+   "lean_blobs/0a.json": "8310348805c9268c7275d0f2cbd077d8c6aad184e70a05d545958fbfd6294169",
+   "lean_blobs/0b.json": "b8f54ba8dbb9511809c8937d1e3fd4b2c487f9885d2c1a976836735d2c527923",
+   "lean_blobs/0c.json": "1e78eb6691cb634877c2c176eb78d8ed64955e7c197e4932e3e910061e9c995d",
+   "lean_blobs/0d.json": "79d097be16ef17f1b39a86b204a4e954c74b09ee288d6730369d57fc70598f8e",
+   "lean_blobs/0e.json": "f3488e284a19bf967b414f4caccf2fcb0f1a64a2d54f3301fb21570e2e89e0b1",
+   "lean_blobs/0f.json": "ed3cf05770220fde51d621a7ef3cc4c914a0ed0edbfcb79d2fe322db930fed93"
   }
  }
 }
