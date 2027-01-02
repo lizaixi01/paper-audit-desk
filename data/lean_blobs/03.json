@@ -52318,6 +52318,33 @@
   "A10265.claim_47": {
    "original": "Thus $\\theta$ parametrizes the dynamically invariant manifolds $a^2-b^2=\\pm c_0$. For any $c_0$ and $\\theta$, this coordinate system covers the region $a+b>0$, which is the basin of attraction of the upper right component of the hyperbola $ab=s$. A symmetric situation exists for $a+b<0$, which is attracted to the lower left component of $ab=s$. We use $\\theta$ as a coordinate to follow the dynamics of the product $ab$, and using the relations $ab=c_0 \\sinh \\theta$ and $a^2+b^2=c_0\\cosh \\theta$, we obtain \\beq \\tau \\frac{d\\theta}{dt}=s-c_0 \\sinh \\theta. \\eeq",
    "plain": "任意正 τ、s、c 及满足双曲分支和式 (8) 的速度。用 da=bω/2、db=aω/2 表示角速度。θ 按半角坐标定义。印版 (25) 要求 τω=s−c sinh θ。取 τ=s=c=1、θ=0、(a,b)=(1,0)，速度 (0,1) 给 ω=2，右端为 1。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "problem",
+     "note": "Appendix A quotes the coordinates $a=\\sqrt{c_0}\\cosh(\\theta/2)$ and $b=\\sqrt{c_0}\\sinh(\\theta/2)$, states the misprinted relation \"$ab=c_0\\sinh\\theta$\", and then gives (25) $\\tau d\\theta/dt=s-c_0\\sinh\\theta$. From the actual chart, however, $ab=(c_0/2)\\sinh z$, and the Lean hypotheses yield $\\tau w=2s-c_0\\sinh z$, not $s-c_0\\sinh z$; the Lean omits the printed intermediate misrelation and silently produces an inconsistent implication.",
+     "readback": "For positive tau, s, and c, if (a,b) lies on the printed sinh/cosh chart for z and the scalar mode derivatives satisfy tau*da = b*(s-ab) and tau*db = a*(s-ab), and if da = b*w/2 and db = a*w/2, then the proposition asserts tau*w = s - c*sinh(z).",
+     "at": "2027-01-02T01:36:04Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-29T07:19:51Z",
+      "verdict": "problem",
+      "readback": "For every positive learning rate, nonnegative mode strength, positive c0, and differentiable time trajectories satisfying the scalar mode ODEs and lying on the cosh/sinh coordinate chart for all t >= 0, the proposition asserts that tau*theta'(t) = s - c0*sinh(theta(t)).",
+      "note": "The printed Appendix A coordinate definitions and ODEs are followed by the claim \"$\\tau d\\theta/dt=s-c_0\\sinh\\theta$\" after asserting the misprinted relation $ab=c_0\\sinh\\theta$. Differentiating the actual half-angle coordinates gives $a'=b\\theta'/2$ and $b'=a\\theta'/2$, so the scalar ODEs imply $\\tau\\theta'=2s-c_0\\sinh\\theta$; thus the peer proposition again omits the printed factor error and states a false implication.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",

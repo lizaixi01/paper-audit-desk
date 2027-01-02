@@ -52115,6 +52115,33 @@
   "A10265.claim_48": {
    "original": "This differential equation is separable in $\\theta$ and $t$ and can be integrated to yield \\beq t = \\tau \\int_{\\theta_0}^{\\theta_f} \\frac{d\\theta}{s-c_0\\sinh\\theta}=\\frac{\\tau}{\\sqrt{c^2_0 + s^2}}\\left[\\ln \\frac{ \\sqrt{c^2_0 + s^2} + c_0 + s\\tanh \\frac{\\theta}{2}}{\\sqrt{c^2_0 + s^2} - c_0 - s\\tanh \\frac{\\theta}{2} }\\right]_{\\theta_0}^{\\theta_f}. \\eeq",
    "plain": "任意正 τ、s、c 和始末角 x<y。c sinh y<s，积分路径不穿极点。保留 (25) 的被积函数及 (26) 含 tanh 半角的对数原函数。τ 倍定积分等于 τ/√(c²+s²) 乘原函数端点差。只检验所印积分恒等式，不能据此恢复原始 (8) 的时间。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "ok",
+     "note": "Appendix A states $t=\\tau\\int_{\\theta_0}^{\\theta_f} d\\theta/(s-c_0\\sinh\\theta)$ and gives the displayed logarithm with denominator $\\sqrt{c_0^2+s^2}-c_0-s\\tanh(\\theta/2)$. The Lean formula matches this primitive and its sign; c>0 and c*sinh(y)<s with x<y keep the integrand denominator positive and avoid logarithm or division junk values.",
+     "readback": "For positive tau, s, and c, and real x<y satisfying c*sinh y < s, the oriented integral of 1/(s-c*sinh z) from x to y multiplied by tau equals tau divided by sqrt(c^2+s^2), times the difference between the printed logarithmic primitive evaluated at y and x.",
+     "at": "2027-01-02T01:36:04Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-29T07:47:19Z",
+      "verdict": "ok",
+      "readback": "For positive tau, s, and c0, theta0<thetaf, and with s-c0*sinh(x)>0 throughout the interval, tau times the integral of 1/(s-c0*sinh x) from theta0 to thetaf equals tau/sqrt(c0^2+s^2) times the difference of the same printed logarithm evaluated at thetaf and theta0.",
+      "note": "This is the displayed integral formula following the sentence \"This differential equation is separable in $\\theta$ and $t$ and can be integrated to yield\" in Appendix A. Its explicit positivity hypothesis on the whole interval is equivalent to the monotone endpoint condition and ensures the logarithm arguments are nonzero and the integral is well-defined.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [

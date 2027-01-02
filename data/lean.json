@@ -111601,7 +111601,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
    }
   },
   "A9827": {
@@ -115324,7 +115324,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -115567,7 +115567,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
    },
    "coverage": {
     "results": [
@@ -126996,7 +126996,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
    },
    "coverage": {
     "results": [
@@ -872110,6 +872110,9 @@
      "key": "1dbdf609c7f3d3334186a0d83ed936efffa4f1ebbdc787c2ee7f7958d905d35e",
      "at": "2027-01-01T15:30:55Z"
     }
+   },
+   "ai_pair": {
+    "key": "6e8887b6c776349b7a0cfbc4006eb9a0da46350cb2972314a7037b6a85b9a782"
    }
   },
   "A10265.claim_6": {
@@ -873486,6 +873489,9 @@
      "key": "07fb250aef767e1e2038720345886d564bf2a3288b860e5eeae143458b31d026",
      "at": "2027-01-01T15:30:11Z"
     }
+   },
+   "ai_pair": {
+    "key": "7e170627efbdaf928e129b31330a31c5dc09f629b7059ca9e2d038e2951460e4"
    }
   },
   "A10265.claim_38": {
@@ -873597,6 +873603,9 @@
      "key": "b372786084fa3f5ce8b5c58de594680dc6aaf8c668af367b3af7a0d651a24ff1",
      "at": "2027-01-01T13:34:48Z"
     }
+   },
+   "ai_pair": {
+    "key": "3766b599f63bf6e209c5cba3ab2ecd5b5d75082dbb68634fb80ec8e421bbc1d0"
    }
   },
   "A10265.claim_41": {
@@ -873802,8 +873811,32 @@
    "label": "Transformed equation (25) (PDF p. 16)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "problem",
+     "at": "2027-01-02T01:36:04Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-29T07:19:51Z",
+      "verdict": "problem",
+      "readback": "For every positive learning rate, nonnegative mode strength, positive c0, and differentiable time trajectories satisfying the scalar mode ODEs and lying on the cosh/sinh coordinate chart for all t >= 0, the proposition asserts that tau*theta'(t) = s - c0*sinh(theta(t)).",
+      "note": "The printed Appendix A coordinate definitions and ODEs are followed by the claim \"$\\tau d\\theta/dt=s-c_0\\sinh\\theta$\" after asserting the misprinted relation $ab=c_0\\sinh\\theta$. Differentiating the actual half-angle coordinates gives $a'=b\\theta'/2$ and $b'=a\\theta'/2$, so the scalar ODEs imply $\\tau\\theta'=2s-c_0\\sinh\\theta$; thus the peer proposition again omits the printed factor error and states a false implication.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10265s47.claim_1",
@@ -873828,7 +873861,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "notified": "2027-01-02T01:36:04Z"
   },
   "A10265.claim_48": {
    "id": "A10265.claim_48",
@@ -873838,8 +873872,32 @@
    "label": "Hyperbolic time integral (26) (PDF p. 16)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "frozen",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "ok",
+     "at": "2027-01-02T01:36:04Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-29T07:47:19Z",
+      "verdict": "ok",
+      "readback": "For positive tau, s, and c0, theta0<thetaf, and with s-c0*sinh(x)>0 throughout the interval, tau times the integral of 1/(s-c0*sinh x) from theta0 to thetaf equals tau/sqrt(c0^2+s^2) times the difference of the same printed logarithm evaluated at thetaf and theta0.",
+      "note": "This is the displayed integral formula following the sentence \"This differential equation is separable in $\\theta$ and $t$ and can be integrated to yield\" in Appendix A. Its explicit positivity hypothesis on the whole interval is equivalent to the monotone endpoint condition and ensures the logarithm arguments are nonzero and the integral is well-defined.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10265s48.claim_1",
@@ -873864,7 +873922,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "frozen_at": "2027-01-02T01:36:04Z"
   },
   "A10265.claim_49": {
    "id": "A10265.claim_49",
@@ -873923,6 +873982,9 @@
      "key": "c2a88444f4393d99d3b6c9008f59522a1009d3e6b3f6c9d440b5ef1b5e7198d7",
      "at": "2027-01-01T15:30:52Z"
     }
+   },
+   "ai_pair": {
+    "key": "4a60beba7921f33e6ebb7360a3f91352bf779f276905a12728c9b502cf18ab58"
    }
   },
   "A10265.claim_51": {
@@ -887087,7 +887149,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -908941,19 +909003,19 @@
   "version": 1,
   "parts": {
    "lean_archive.json": "02be598ae1e07556691fbdb9452a2f4e4f710b2c8bed7ea027eab22708813000",
-   "lean_blobs/00.json": "c643537810abcd61a13a754a96e163cd4b0e707b00c99a20dd0a28f6dbc13180",
+   "lean_blobs/00.json": "54f0f93bee2e542fb9b5f18ffdf1f0cf5e697a351738891a984f1fbf8f416b5a",
    "lean_blobs/01.json": "c6215cf835371ee211585b4706428d40963267b84fe105bce8d91aab8b794d61",
    "lean_blobs/02.json": "fd899bfbd922cd703cecf9c6c00ef837b853a56594e412d05c597f199f2a27a4",
-   "lean_blobs/03.json": "cf14bf2b5cfd6dd1f3755c3cefa61f9d00e7c14f51e0b44149e68dc30c4b027c",
+   "lean_blobs/03.json": "4836233fe0cf5f4d05d94e595c40dd7e2e1d0d0ab610ef4029e0c4a21a85a69a",
    "lean_blobs/04.json": "c841d3467f0a658b1d4758fcef217845b5c5cca1c7d5b77598c3552744ca9cd0",
-   "lean_blobs/05.json": "7307f725bb926b9f9d3ec814b82edd5319d1077aedc1f973ba73f66829f41e80",
+   "lean_blobs/05.json": "7d7d09d3309cefd61a05177bbb2ef259b3a5961ad2540904b5aec590dd8849a3",
    "lean_blobs/06.json": "7875a2c3f53a5c54ca1ddc7b62fb5c23908fced7dfd7d8356d03fc7577ca5d21",
    "lean_blobs/07.json": "a4811fb8405d8671b0dff463643ced3ecce1a8dda78c7ac4196ccd0e55b3fa72",
-   "lean_blobs/08.json": "e3bd92bd10440d7e854207605b378ead9acc25f705f340d7d38698312d6eb472",
+   "lean_blobs/08.json": "ac59542786fae3891d61a1599a889eea0f36dde083f3c1a1c76950b38fd3671c",
    "lean_blobs/09.json": "029c6e45d33a270722287203d4ee545c15bea746aecec3f16745d57a018430b0",
    "lean_blobs/0a.json": "ff7814d69448cc7debacc5fc677eb91ffa21d3d6302972f66c4bed80d28b805b",
    "lean_blobs/0b.json": "0fb5ad2a6d10c9226e74ee03679d2246361acc1eb7683fa48302402a3e3c6559",
-   "lean_blobs/0c.json": "848a88289c8ec0d35d191e971127f762e0c67b785bdc22824acca6137d70c490",
+   "lean_blobs/0c.json": "b9ba2a0e7b6e2059e8566c4edeced45dcc3435140fcf80ded11d6982cc1c1403",
    "lean_blobs/0d.json": "da26124d8b435e737c2319c482d1393ea3bdaf55a6176caa8018ca22ccb2747e",
    "lean_blobs/0e.json": "761271c586c14888aac15a3e355ad22a7ad8adb490f3852d5bc9a0c2ed3fbf74",
    "lean_blobs/0f.json": "cb5eaf2901320188faa774755208f77f3d8cccb17fa7f05488dea2a4fe4d2956"

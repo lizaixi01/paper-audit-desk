@@ -53699,6 +53699,42 @@
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
+   },
+   "ai_pair": {
+    "key": "6e8887b6c776349b7a0cfbc4006eb9a0da46350cb2972314a7037b6a85b9a782",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": true,
+      "definitions": false,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-29T06:09:16Z",
+      "verdict": "ok",
+      "readback": "For every finite dataset whose input correlation matrix is the identity, there exist orthogonal square matrices U and V and a nonnegative, weakly decreasing vector s, zero after the output dimension, such that the input-output cross-correlation matrix equals U times the rectangular diagonal matrix of s times V transpose, with every entry also written in the corresponding sum form.",
+      "note": "The paper says in the orthogonal-input subsection, \"We consider its singular value decomposition (SVD)\" and writes equation (3) with ordered nonnegative singular values and orthogonal U,V. The peer proposition states the existence of precisely such a decomposition of the actual cross-correlation matrix under the stated whitened-input condition; the trailing-zero condition reflects the rectangular $N_3\\times N_1$ diagonal matrix.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For any dimensions m,n, any orthogonal U and V, and any nonnegative decreasing vector s that is zero from index m onward, each entry of U times the rectangular diagonal matrix with diagonal s times V transpose equals the expanded sum of s_a times the corresponding U entry, with U entries beyond row m treated as zero, times V_j,a.",
+     "note": "Equation (3) in the paper is an equality for the input-output correlation matrix: \"$\\Sigma^{31}=U^{33}S^{31}V^{11T}=\\sum_{\\alpha=1}^{N_1}s_\\alpha u_\\alpha v_\\alpha^T$\". The Lean claim never mentions $\\Sigma^{31}$ or the data and merely unpacks the matrix product $U S V^T$ for arbitrary already-given U,V,s, so it is only a tautological multiplication identity rather than the printed singular-value representation.",
+     "pair_key": "6e8887b6c776349b7a0cfbc4006eb9a0da46350cb2972314a7037b6a85b9a782"
+    }
    }
   },
   "A10265.claim_23": {
