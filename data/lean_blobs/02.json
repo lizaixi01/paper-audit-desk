@@ -57717,6 +57717,60 @@
   },
   "A10236s63.claim_1": {
    "original": "We should point out here that $s \\leq[\\gamma n]$ is implied by our assumptions as demonstrated in the technical proof. The above theorem shows that SIS has the sure screening property and can reduce from exponentially growing dimension $p $ down to a relatively large scale $d =[\\gamma n]= O(n^{1-\\theta})<n$ for some $\\theta>0$, where the reduced model $\\mathcal{M}=\\mathcal{M}_{\\gamma }$ still contains all the variables in the true model with an overwhelming probability. In particular, we can choose the submodel size $d$ to be $n-1$ or $n/\\log n$ for SIS if Conditions 1-4 are satisfied."
+  },
+  "A11539.claim_6": {
+   "original": "There exists an implementation of stochastic k-level quantization that uses d ceil(log(k)) + O~(1) bits per client and hence C(pi_sk, X^n) <= n * (d ceil(log_2 k) + O~(1)).",
+   "plain": "存在前缀码实现的随机 k 级量化协议 pi_sk（对任意 n, d >= 1, k >= 2 及范数界 N >= 0），对满足 X_i^max - X_i^min <= s_i <= 2N 的尺度 s_i 以不超 3N/(nd)^3 的精度恢复每个坐标的量化值，且总比特数不超过 n(d ceil(log_2 k) + C(log_2(dn) + 1))。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 11539,
+    "at": "2027-01-02T09:57:20Z",
+    "module": "Audit.A11539",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A11539.claim_10": {
+   "original": "Let s_i = sqrt(2) ||X_i||. There exists an implementation of pi_svk such that C(pi_svk, X^n) <= n (d (2 + log_2((k-1)^2/(2d) + 5/4)) + k log_2((d+k)e/k) + O~(1)).",
+   "plain": "令 s_i = sqrt(2) ||X_i||_2，存在前缀码实现的变长编码随机 k 级量化协议 pi_svk（直方图与类型类变长编码），对每个坐标以不超 3N/(nd)^3 的精度恢复随机 k 级量化值，且期望总通信比特数至多为 n(d(2 + log_2((k-1)^2/(2d) + 5/4)) + k log_2((d+k)e/k) + C(log_2(dn) + 1))。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 11539,
+    "at": "2027-01-02T09:57:20Z",
+    "module": "Audit.A11539",
+    "name": "prove_claim_10",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A11539.claim_13": {
+   "original": "There exists a set of distributions P_d supported on [-1/sqrt(d), 1/sqrt(d)]^d such that if any centralized server wishes to estimate the mean of the underlying unknown distribution, then for any independent protocol pi, max_{p_d in P_d} E[||theta(p_d) - hat{theta}_pi||_2^2] >= t min(1, d / C(pi)), where t is a positive constant.",
+   "plain": "存在绝对常数 t > 0，使得对每个维数 d >= 1 均存在仅依赖于 d、支撑在 [-1/sqrt(d), 1/sqrt(d)]^d 上的分布族 P_d：对任意客户端数 n >= 1、通信预算 c > 0 及任意满足 S^d 上通信量不超过 c 的同时独立前缀码协议 pi，存在分布 P in P_d 使统计均值估计均方误差至少为 t min(1, d/c)。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 11539,
+    "at": "2027-01-02T09:57:20Z",
+    "module": "Audit.A11539",
+    "name": "prove_claim_13",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
   }
  }
 }

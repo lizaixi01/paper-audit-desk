@@ -55125,6 +55125,42 @@
   },
   "A10246s16.claim_1": {
    "original": "By corollaries \\ref{advantage-bound}, \\ref{safety-advantage-bound}, and \\ref{klbound}, for appropriate coefficients $\\alpha_k$, $\\beta_k^i$ the update\n\\begin{equation*}\\label{cpo_ancestor}\n\\begin{aligned}\n& \\pi_{k+1} = \\arg \\max_{\\pi \\in \\Pi_{\\theta}} \\;   \\smallsurr{\\pi_k}{\\pi}{A^{\\pi_k}(s,a)} - \\alpha_k \\sqrt{\\bar{D}_{KL}(\\pi || \\pi_k)}  \\\\\n& \\text{s.t. } J_{C_i} (\\pi_k) + \\smallsurr{\\pi_k}{\\pi}{\\frac{A^{\\pi_k}_{C_i} (s,a)}{1-\\gamma}} + \\beta_k^i \\sqrt{\\bar{D}_{KL}(\\pi || \\pi_k)} \\leq d_i \n\\end{aligned}\n\\end{equation*}\nis guaranteed to produce policies with monotonically nondecreasing returns that satisfy the original constraints. (Observe that the constraint here is on an upper bound for $J_{C_i}(\\pi)$ by (\\ref{bound3}).) The off-policy evaluation issue is alleviated, because both the objective and constraints involve expectations over state distributions $d^{\\pi_k}$, which we presume to have samples from. Because the bounds are tight, the problem is always feasible (as long as $\\pi_0$ is feasible). However, the penalties on policy divergence are quite steep for discount factors close to 1, so steps taken with this update might be small."
+  },
+  "A11539.claim_7": {
+   "original": "For any X^n, E(pi_srk(R), X^n) <= (d / (2 n^2 (k-1)^2)) sum_{i=1}^n E_R[(Z_i^{max})^2 + (Z_i^{min})^2], where Z_i = R X_i and s_i = Z_i^{max} - Z_i^{min}.",
+   "plain": "对任意 n, d >= 1, k >= 2、任意有限支撑随机正交矩阵分布 R 以及任意向量集 X^n，令 Z_i = R X_i、s_i = Z_i^max - Z_i^min，则随机旋转 k 级量化协议 pi_srk(R) 的均方误差不超过 (d / (2 n^2 (k-1)^2)) sum_{i=1}^n E_R[(Z_i^max)^2 + (Z_i^min)^2]。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 11539,
+    "at": "2027-01-02T09:57:20Z",
+    "module": "Audit.A11539",
+    "name": "prove_claim_7",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
+  },
+  "A11539.claim_12": {
+   "original": "For every c <= nd(2 + log_2(7/4)), there exists a protocol pi such that C(pi, S^d) <= c and E(pi, S^d) = O(min(1, d/c)).",
+   "plain": "存在绝对常数 C > 0，对任意 n, d >= 1 及 0 < c <= nd(2 + log_2(7/4))，存在同时独立前缀码协议 pi，对 S^d 上所有输入其期望总通信比特数至多为 c，且最坏情况均方误差不超过 C min(1, d/c)。",
+   "attached": {
+    "kind": "prove",
+    "user": "wzhyhxn",
+    "issue": 11539,
+    "at": "2027-01-02T09:57:20Z",
+    "module": "Audit.A11539",
+    "name": "prove_claim_12",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
   }
  }
 }
