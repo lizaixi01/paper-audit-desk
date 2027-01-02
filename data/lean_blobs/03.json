@@ -51462,7 +51462,7 @@
      "at": "2027-01-01T21:34:36Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -51583,7 +51583,7 @@
      "at": "2027-01-01T22:00:09Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ]
    },
    "ai_pair": {
@@ -51749,7 +51749,7 @@
      "at": "2027-01-01T21:26:28Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ]
    },
    "ai_pair": {
@@ -52199,7 +52199,7 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "d9d1225470fd6b524a6c1d5b59f06cc35b5f05f3b9d31bc2e16c540cac5527c9",
-     "at": "2027-01-01T14:02:23Z"
+     "at": "2027-01-02T00:31:54Z"
     },
     "lsp_stuck": {
      "key": "016256be14dc39ac109fd554803e0d7733ededab080d1423673b96bea1fd195a",
@@ -52318,6 +52318,33 @@
   "A10265.claim_47": {
    "original": "Thus $\\theta$ parametrizes the dynamically invariant manifolds $a^2-b^2=\\pm c_0$. For any $c_0$ and $\\theta$, this coordinate system covers the region $a+b>0$, which is the basin of attraction of the upper right component of the hyperbola $ab=s$. A symmetric situation exists for $a+b<0$, which is attracted to the lower left component of $ab=s$. We use $\\theta$ as a coordinate to follow the dynamics of the product $ab$, and using the relations $ab=c_0 \\sinh \\theta$ and $a^2+b^2=c_0\\cosh \\theta$, we obtain \\beq \\tau \\frac{d\\theta}{dt}=s-c_0 \\sinh \\theta. \\eeq",
    "plain": "任意正 τ、s、c 及满足双曲分支和式 (8) 的速度。用 da=bω/2、db=aω/2 表示角速度。θ 按半角坐标定义。印版 (25) 要求 τω=s−c sinh θ。取 τ=s=c=1、θ=0、(a,b)=(1,0)，速度 (0,1) 给 ω=2，右端为 1。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "problem",
+     "note": "Appendix A quotes the coordinates $a=\\sqrt{c_0}\\cosh(\\theta/2)$ and $b=\\sqrt{c_0}\\sinh(\\theta/2)$, states the misprinted relation \"$ab=c_0\\sinh\\theta$\", and then gives (25) $\\tau d\\theta/dt=s-c_0\\sinh\\theta$. From the actual chart, however, $ab=(c_0/2)\\sinh z$, and the Lean hypotheses yield $\\tau w=2s-c_0\\sinh z$, not $s-c_0\\sinh z$; the Lean omits the printed intermediate misrelation and silently produces an inconsistent implication.",
+     "readback": "For positive tau, s, and c, if (a,b) lies on the printed sinh/cosh chart for z and the scalar mode derivatives satisfy tau*da = b*(s-ab) and tau*db = a*(s-ab), and if da = b*w/2 and db = a*w/2, then the proposition asserts tau*w = s - c*sinh(z).",
+     "at": "2027-01-02T01:36:04Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-29T07:19:51Z",
+      "verdict": "problem",
+      "readback": "For every positive learning rate, nonnegative mode strength, positive c0, and differentiable time trajectories satisfying the scalar mode ODEs and lying on the cosh/sinh coordinate chart for all t >= 0, the proposition asserts that tau*theta'(t) = s - c0*sinh(theta(t)).",
+      "note": "The printed Appendix A coordinate definitions and ODEs are followed by the claim \"$\\tau d\\theta/dt=s-c_0\\sinh\\theta$\" after asserting the misprinted relation $ab=c_0\\sinh\\theta$. Differentiating the actual half-angle coordinates gives $a'=b\\theta'/2$ and $b'=a\\theta'/2$, so the scalar ODEs imply $\\tau\\theta'=2s-c_0\\sinh\\theta$; thus the peer proposition again omits the printed factor error and states a false implication.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "refute",
     "user": "wanghaoyu-hue",
@@ -52356,7 +52383,7 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "f3b66128a46d3bcebf3999cda5020dcbee82325f5882590e57e982481a8a119d",
-     "at": "2027-01-01T15:30:56Z"
+     "at": "2027-01-02T00:31:56Z"
     },
     "lsp_stuck": {
      "key": "8684c33b7b05c756ed78eba8f81cbebf2a232081834806de857b3bbf6456a13f",
@@ -52735,9 +52762,9 @@
    "original": "\\begin{proposition}\\label{prop:self-composition}Let $f\\colon \\D\\mapsto\\R_1$ be $(\\alpha,\\eps_1)$-RDP and $g\\colon \\R_1\\times\\D\\mapsto\\R_2$ be $(\\alpha,\\eps_2)$-RDP, then the mechanism defined as $(X,Y)$, where $X\\sim f(D)$ and $Y\\sim g(X,D)$, satisfies $(\\alpha,\\eps_1+\\eps_2)$-RDP.\n\\end{proposition}",
    "plain": "先公布一次结果，再按这个结果选择第二个机制。两次的同阶隐私预算相加就能覆盖联合输出。",
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+     "没有可用的模型"
     ]
    }
   },
@@ -52745,9 +52772,9 @@
    "original": "\\begin{corollary}If $f$ has sensitivity 1, then the Gaussian mechanism $\\GaussianM_\\sigma f$ satisfies $(\\alpha, \\alpha/(2\\sigma^2))$-RDP.\n\\end{corollary}",
    "plain": "敏感度不超过一的实值查询加高斯噪声后，预算是阶数除以两倍方差。按第597行密度取正标准差 s，修正第588行用语。",
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+     "没有可用的模型"
     ]
    }
   },

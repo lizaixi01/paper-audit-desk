@@ -53893,14 +53893,14 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "5bfd193f915b465da84ebfc6a995ff5054dae1abcd1f4209c31debe620c6bf15",
-     "at": "2027-01-01T21:02:28Z"
+     "at": "2027-01-02T01:15:15Z"
     },
     "lsp_stuck": {
      "key": "45db7d0bb01caa633863e854faaeaf0a8afde5c42e912aebe680cf1a678ff8dc",
-     "at": "2027-01-01T21:02:27Z"
+     "at": "2027-01-02T01:15:15Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
     ]
    },
    "ai_pair": {
@@ -54279,7 +54279,7 @@
     },
     "lsp_stuck": {
      "key": "f9e49910119d52ac08966b20bb8cfe99a455b7d75444288e6fd2e0d56886a067",
-     "at": "2027-01-01T12:38:09Z"
+     "at": "2027-01-02T00:31:55Z"
     },
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
@@ -54538,7 +54538,7 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "8bfa3d74c1ef2decaefb440a78758491d97504eb138e784e852dab1598209af2",
-     "at": "2027-01-01T13:16:53Z"
+     "at": "2027-01-02T00:31:55Z"
     },
     "lsp_stuck": {
      "key": "a59e837964d03f299769f5cea9e3066d2b9a2e3327eb4a66de291e3d4b6d3f2b",
@@ -54719,7 +54719,7 @@
     "tries": 1,
     "mcp_stuck": {
      "key": "96dde2dac660a78d2384e4fe2a1b212094a41e1b9a4b43e93f0452de8a9eb9c3",
-     "at": "2027-01-01T15:29:31Z"
+     "at": "2027-01-02T00:31:56Z"
     },
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
@@ -54752,6 +54752,42 @@
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
+   },
+   "ai_pair": {
+    "key": "7e170627efbdaf928e129b31330a31c5dc09f629b7059ca9e2d038e2951460e4",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10265,
+      "at": "2027-01-01T09:49:36Z",
+      "verdict": "ok",
+      "readback": "For each positive width m+1, an independent Gaussian matrix with variance 1/(m+1) preserves squared norm in expectation for every vector under both W and W^T; moreover, for any sequence of nonzero vectors and any epsilon > 0, the probabilities that ||W v||^2 or ||W^T v||^2 differs from ||v||^2 by at least epsilon times ||v||^2 tend to zero.",
+      "note": "The source states that with entries of standard deviation $1/\\sqrt{N}$, \"$\\langle v^T W^T W v \\rangle_W = v^T v$\" and that this quantity concentrates about its mean. The peer claim explicitly records both finite-width expectation equalities and the corresponding asymptotic concentration in either direction; allowing a nonzero norm sequence merely states the same relative concentration.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every positive-size width n, every random matrix law whose entries have the independent N(0,1/n) product law, and every sequence of unit vectors v_n, the probability that ||W v_n||^2 is more than epsilon away from 1 tends to zero as n tends to infinity; the same holds for ||W^T v_n||^2.",
+     "note": "The source says: \"Moreover, the distribution of $v^T W^T W v$ concentrates about its mean for large N\", and that both forward propagation and backpropagation are typically norm-preserving. The Lean proposition gives precisely this large-width concentration for both $Wv$ and $W^Tv$, using the squared Euclidean norm and independent entries of variance $1/n$.",
+     "pair_key": "7e170627efbdaf928e129b31330a31c5dc09f629b7059ca9e2d038e2951460e4"
+    }
    }
   },
   "A10265.claim_50": {
@@ -54790,6 +54826,42 @@
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
+   },
+   "ai_pair": {
+    "key": "4a60beba7921f33e6ebb7360a3f91352bf779f276905a12728c9b502cf18ab58",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": false,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10265,
+      "at": "2027-01-01T09:02:15Z",
+      "verdict": "problem",
+      "readback": "For positive c0, nonnegative s, and epsilon between 0 and 1, if sinh(theta_f)=(1-epsilon)s/c0 then c0*sinh(theta_f)=(1-epsilon)s.",
+      "note": "The source's cutoff sentence says \"$\\sinh\\theta_f=(1-\\epsilon)s/c_0$ (i.e. $ab$ is close to $s$ by a factor $1-\\epsilon$)\". The peer proposition only restates the equivalent algebra $c_0\\sinh\\theta_f=(1-\\epsilon)s$ and introduces neither a,b nor the hyperbolic chart, so it drops the claimed product interpretation altogether rather than faithfully preserving the printed assertion.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For positive s, c and epsilon with epsilon<1, if (a,b) lies on the printed cosh/sinh chart at angle z and sinh z=(1-epsilon)s/c, then the proposition asserts a*b=(1-epsilon)s.",
+     "note": "Appendix A says that the cutoff angle obeys \"$\\sinh\\theta_f=(1-\\epsilon)s/c_0$ (i.e. $ab$ is close to $s$ by a factor $1-\\epsilon$)\". On the printed half-angle coordinate chart the actual product is $ab=(c_0/2)\\sinh z$, so the Lean conclusion is off by a factor of two; it adopts the printed parenthetical while silently ignoring the already misprinted intermediate relation $ab=c_0\\sinh\\theta$.",
+     "pair_key": "4a60beba7921f33e6ebb7360a3f91352bf779f276905a12728c9b502cf18ab58"
+    }
    }
   },
   "A9478s2.claim_1": {
@@ -55029,9 +55101,9 @@
    "original": "\\begin{corollary}\\label{cor:advanced_comp_epsdelta}\nLet $f$ be the composition of the $n$ $\\eps$-differentially private mechanisms. Let $0<\\delta<1$ be such that $\\log(1 / \\delta) \\geq \\eps^2 n$. Then $f$ satisfies $(\\eps',\\delta)$-differential privacy where\n\\[\n\\eps'\\triangleq 4\\eps\\sqrt{2 n \\log(1 / \\delta)}.\n\\]\n\\end{corollary}",
    "plain": "当 δ 的对数条件满足时，任意轮自适应组合有文中给出的近似隐私预算。相邻关系按无向理解，预算非负，也允许输出后处理。",
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+     "没有可用的模型"
     ]
    }
   },
