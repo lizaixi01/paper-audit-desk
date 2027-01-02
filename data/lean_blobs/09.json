@@ -54414,6 +54414,12 @@
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "errors": [
+     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+    ]
    }
   },
   "A10236.claim_56": {
@@ -54438,6 +54444,16 @@
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "b872115b5b2d7597f2358f937d1e24f4781ff9310654ead5471de61cd5925d9e",
+     "at": "2027-01-02T11:45:49Z"
+    },
+    "errors": [
+     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+    ]
    }
   },
   "A10236.claim_63": {
@@ -54445,6 +54461,52 @@
    "plain": "定理 1 的模型与增长条件，2κ+τ<1。存在正 θ<1−2κ−τ，对任意 c>0 及对应 γ，最终成立。用支撑包含事件和向下取整的保留规模。s≤d<n 且 d≤Bn^(1−θ)，改用 n−1 或 ⌊n/log n⌋ 也有同型指数界。阈值可依赖固定模型列与调参常数，未给有限样本保证。",
    "ai_second": {
     "tries": 2,
+    "errors": [
+     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+    ]
+   },
+   "ai_pair": {
+    "key": "b8c75df0bb1f085f2c6e4fdf7117bec1090fe01ea10a43c2fd7ec4b5a6f307dd",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10236,
+      "at": "2027-01-02T07:53:34Z",
+      "verdict": "problem",
+      "readback": "For asymptotic linear models satisfying Conditions 1–4, the Lean asserts that if 2κ + τ < 1 then some θ < 1 − 2κ − τ works for every γ ~ c n^{-θ}: the active cardinality is bounded by floor(γ n · n), that size is O(n^{1−θ}), and the inclusion probability converges to one; separately, and outside that implication, the inclusion probabilities for sizes n − 1 and floor(n / log n) converge to one.",
+      "note": "The paper states on PDF p. 2 that “we center each input variable so that the observed mean is zero, and scale each predictor so that the sample standard deviation is one,” but this translation forms sisSubmodel from X.transpose.mulVec y on the raw design matrix without either centering or sample scaling. It also only asserts convergence of the inclusion probability to one rather than the printed exponential-rate consequence, and it puts the n − 1 and n / log n conclusions outside the 2κ + τ < 1 implication.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "Under Conditions 1–4 and 2κ + τ < 1, there exists θ in (0, 1 − 2κ − τ) such that for every c > 0 and every sequence γ ~ c n^{-θ}, eventually the active model size is at most d = floor(γ n · n), d < n and d = O(n^{1−θ}), and the sure-screening failure probability has the stated exponential bound; the same overwhelming-probability conclusion also holds for d = n − 1 and d = floor(n / log n).",
+     "note": "第二版与原文有出入，需复查两版。The paper states on PDF p. 2 that “we center each input variable so that the observed mean is zero, and scale each predictor so that the sample standard deviation is one,” but this translation forms sisSubmodel from X.transpose.mulVec y on the raw design matrix without either centering or sample scaling. It also only asserts convergence of the inclusion probability to one rather than the printed exponential-rate consequence, and it puts the n − 1 and n / log n conclusions outside the 2κ + τ < 1 implication.",
+     "pair_key": "b8c75df0bb1f085f2c6e4fdf7117bec1090fe01ea10a43c2fd7ec4b5a6f307dd"
+    }
+   },
+   "ai_equiv": {
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "7169a26afe89336a5e2a36b5b78a3f50935ae1a340775817a0ecc119848b1c33",
+     "at": "2027-01-02T11:45:48Z"
+    },
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
@@ -54607,7 +54669,7 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
@@ -56111,6 +56173,9 @@
      "effort": "xhigh"
     }
    }
+  },
+  "A10246s21.claim_1": {
+   "original": "where $r\\doteq g^T H^{-1} B$, $S\\doteq B^T H^{-1} B$. This is a convex program in $m+1$ variables; when the number of constraints is small by comparison to the dimension of $\\theta$, this is much easier to solve than (\\ref{cpoapprox}). If $\\lambda^*, \\nu^*$ are a solution to the dual, the solution to the primal is\n\\begin{equation}\n\\theta^* = \\theta_k + \\frac{1}{\\lambda^*} H^{-1} \\left( g - B \\nu^*\\right). \\label{proposed}\n\\end{equation}\nOur algorithm solves the dual for $\\lambda^*, \\nu^*$ and uses it to propose the policy update (\\ref{proposed}). For the special case where there is only one constraint, we give an analytical solution in the supplementary material (Theorem \\ref{thmlqclp}) which removes the need for an inner-loop optimization. Our experiments have only  a single constraint, and make use of the analytical solution."
   }
  }
 }

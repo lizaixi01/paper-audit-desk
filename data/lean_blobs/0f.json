@@ -17407,7 +17407,7 @@
    "ai_equiv": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "5d8e04f1a4598cbcb9a96af949ebe4fced6fc28fea9fb3c812077747ddea95d0",
@@ -54951,6 +54951,42 @@
       "model": "deepseek-v4.1-flash-1214"
      }
     }
+   },
+   "ai_pair": {
+    "key": "508b927d7bf49f269a04af849b9c3157bc7d28035beca50560b3748f86d87449",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 9900,
+      "at": "2026-12-26T18:26:16Z",
+      "verdict": "problem",
+      "readback": "For every n > 6 and every choice of P,i,j,k,l,y, setting X={j,k,l}, X′={i,k,l}, G=triangle(X), and Z={i,k,y}, if X has size 3, i,y are outside X, P is 3-uniform and intersecting, the (i,j)-shift of P is G, P differs from G, and Z lies in P but not G, then for every such witness y the printed W/V exchange conditions, the U condition, G=triangle(X′), and P being of K type must all hold.",
+      "note": "The paper says “Then there is some set Z∈G′∖G” and then chooses k,l and y for that witness, an existential choice. The peer translation instead universally quantifies over every y for which Z={i,k,y}∈P∖G and requires the witness-dependent W/V/U conclusions for all such y. It does correctly preserve the printed slips “G = ... X′” and “V∩W = ∅”, but the quantifier scope is stronger than the printed existential assertion.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For n > 6, in the case i outside X and j inside X, let F be a 3-uniform intersecting pre-shift family with shift equal to the triangle family G centered at X, and suppose F differs from G. Then there exist Z,k,l,y such that X={j,k,l}, Z={i,k,y} is in F but not G, and the intermediate consequences of the printed case analysis hold, including the W/V exchange assertion, membership of every {k,l,u} in both families, the printed assertion G = triangle({i,k,l}), and the conclusion that F is of type K.",
+     "note": "第二版与原文有出入，需复查两版。The paper says “Then there is some set Z∈G′∖G” and then chooses k,l and y for that witness, an existential choice. The peer translation instead universally quantifies over every y for which Z={i,k,y}∈P∖G and requires the witness-dependent W/V/U conclusions for all such y. It does correctly preserve the printed slips “G = ... X′” and “V∩W = ∅”, but the quantifier scope is stronger than the printed existential assertion.",
+     "pair_key": "508b927d7bf49f269a04af849b9c3157bc7d28035beca50560b3748f86d87449"
+    }
    }
   },
   "A9843.claim_1": {
@@ -55591,7 +55627,7 @@
     "tries": 1,
     "mcp_stuck": {
      "key": "197499fc02d5989ee059e606d9f71edc20df3ff7fd1df9b8b3b872862e25ab3f",
-     "at": "2027-01-02T05:10:38Z"
+     "at": "2027-01-02T11:45:48Z"
     },
     "lsp_stuck": {
      "key": "3d47136a7a8197dfd30e6bfc67bc687a61f0a0c0ebf31328cfff81d66b1cae60",
@@ -55794,7 +55830,7 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "f4af92782f2c666dd294e35ca108af61434a917543c1bd846529963c506651fb",
-     "at": "2027-01-01T21:26:40Z"
+     "at": "2027-01-02T11:45:51Z"
     },
     "lsp_stuck": {
      "key": "092ccb652c8742b6ff20d82cd48ac924153dc32ed3d1e2154e8b9b807b580cae",
@@ -55859,7 +55895,7 @@
     }
    },
    "ai_second": {
-    "tries": 0,
+    "tries": 1,
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
@@ -57192,6 +57228,9 @@
   },
   "A10236s2.claim_1": {
    "original": "{\\em (Asymptotic sure screening).} Under Conditions 1--4, if $2\\kappa+\\tau<1$, $\\lambda (p ^{3/2}n)^{-1}\\rightarrow \\infty$, and $\\delta n^{1-2\\kappa-\\tau}\\rightarrow\\infty$ as $n\\rightarrow\\infty$, then we have for some $C>0$, \\[\n P\\left(\\mathcal{M}_{*}\\subset\\mathcal{M}^{1}_{\\delta, \\lambda}\\right)\n  =1-O(\\exp(-Cn^{1-2\\kappa}/\\log\nn)).\n\\]"
+  },
+  "A10236s7.claim_1": {
+   "original": "$\\mathscr{L}\\left(\\left\\langle\\bS\\be_1,\\be_1\\right\\rangle\\right)\n=\\frac{\\chi_n^2}{\\chi_n^2+\\chi_{p -n}^2}$, where $\\chi_n^2$ and $\\chi_{p -n}^2$\nare two independent $\\chi^2$-distributed random variables with\ndegrees of freedom $n$ and $p -n$, respectively, that is,\n$\\left\\langle\\bS\\be_1,\\be_1\\right\\rangle$ has a beta\ndistribution with parameters $n/2$ and $\\left(p -n\\right)/2$."
   }
  }
 }

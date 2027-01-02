@@ -55550,7 +55550,7 @@
     },
     "lsp_stuck": {
      "key": "eea9f1f594b2b75c3f4a8d13c2e63c44be88e2a28c12c1c612bfc66c4fdbd77b",
-     "at": "2027-01-02T06:53:18Z"
+     "at": "2027-01-02T11:10:09Z"
     },
     "errors": [
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
@@ -55694,7 +55694,7 @@
      "at": "2027-01-02T07:52:45Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ],
     "mcp_stuck": {
      "key": "18bcae7987065fd556c9251aa52a001c2a8f4587348605d45b0996aba2f62e0a",
@@ -55741,14 +55741,14 @@
     "tries": 1,
     "mcp_stuck": {
      "key": "0fe611be1541fe9bab4aad4ec26a12718cb07c45cde0cf62930f505fb6a1cb10",
-     "at": "2027-01-02T05:10:35Z"
+     "at": "2027-01-02T11:45:45Z"
     },
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ],
     "lsp_stuck": {
      "key": "d12fc0038d0f3904e14e085c7700300adfca82340ecf5ef639a4e062865142da",
-     "at": "2027-01-01T12:43:05Z"
+     "at": "2027-01-02T11:45:45Z"
     }
    },
    "ai_pair": {
@@ -55871,7 +55871,7 @@
      "at": "2027-01-02T07:52:52Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ],
     "mcp_stuck": {
      "key": "2bd0e3beed9d3d19894da97a4fa936d761e20c57aa699341560135da90ef964d",
@@ -55938,7 +55938,7 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "17b7dc5fae57a17fde07a81326cab0a0eef98884fecda069697bff97e26508a0",
-     "at": "2027-01-01T22:59:35Z"
+     "at": "2027-01-02T11:45:52Z"
     },
     "lsp_stuck": {
      "key": "4f0909e21be1d24dd5980e4344e03f3214f6af84dae444c691b0f324bd14e523",
@@ -56034,6 +56034,42 @@
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
+   },
+   "ai_pair": {
+    "key": "7080c8354d5665b89beb8e7cbd5e6f2722439b3c86c0cd610c57c98e30dcea18",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10236,
+      "at": "2027-01-02T07:53:35Z",
+      "verdict": "problem",
+      "readback": "For asymptotic linear models satisfying Conditions 1–4, 2κ + τ < 1, and any sequence 0 < δ(n) < 1 with δ(n) → 0 and δ(n) n^{1−2κ−τ} → ∞, the top floor(δ(n)p) coordinates chosen by raw Xᵀy fail to contain the true model with probability O(exp(−C n^{1−2κ}/log n)).",
+      "note": "Equation (18) on PDF p. 29 refers back to the componentwise regression in (120), whose design columns must first be centered and scaled so that the observed mean is zero and sample standard deviation is one. The peer translation instead computes floor(δp)-top entries directly from X.transpose.mulVec y on unstandardized sample columns, which changes the ranking statistic and is not the printed procedure.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": false,
+       "definitions": false,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "Under Conditions 1–4 and 2κ + τ < 1, for every sequence 0 < δ(n) < 1 satisfying δ(n) → 0 and δ(n) n^{1−2κ−τ} → ∞, the event that all active predictors lie among the floor(δ(n)p)-largest absolute standardized marginal correlations has probability 1 − O(exp(−C n^{1−2κ}/log n)).",
+     "note": "第二版与原文有出入，需复查两版。Equation (18) on PDF p. 29 refers back to the componentwise regression in (120), whose design columns must first be centered and scaled so that the observed mean is zero and sample standard deviation is one. The peer translation instead computes floor(δp)-top entries directly from X.transpose.mulVec y on unstandardized sample columns, which changes the ranking statistic and is not the printed procedure.",
+     "pair_key": "7080c8354d5665b89beb8e7cbd5e6f2722439b3c86c0cd610c57c98e30dcea18"
+    }
    }
   },
   "A10246.claim_13": {
