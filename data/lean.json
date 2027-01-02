@@ -114690,7 +114690,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
    }
   },
   "A10056s2": {
@@ -115324,8 +115324,7 @@
    "package": true,
    "review_first": true,
    "ai_review": {
-    "tries": 0,
-    "error": "没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+    "tries": 0
    },
    "coverage": {
     "results": [
@@ -115567,7 +115566,8 @@
    "package": true,
    "review_first": true,
    "ai_review": {
-    "tries": 0
+    "tries": 0,
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -126996,7 +126996,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -133366,6 +133366,22 @@
     "harness": "codex",
     "harness_version": "unknown",
     "effort": "xhigh"
+   }
+  },
+  "A11539s1": {
+   "id": "A11539s1",
+   "paper": "1611.00429",
+   "user": "ZJYUESTC",
+   "issue": 11568,
+   "at": "2027-01-02T13:00:18Z",
+   "version": "v3",
+   "skipped": [],
+   "second_of": "A11539.claim_1",
+   "agent": {
+    "model": "gemini-4-carbon",
+    "harness": "antigravity",
+    "harness_version": "unknown",
+    "effort": "medium"
    }
   }
  },
@@ -863136,8 +863152,32 @@
    "label": "§3 (3.4) Nuclear subdifferential (PDF p. 15)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "at": "2027-01-02T12:42:13Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2027-01-02T02:05:22Z",
+      "verdict": "ok",
+      "readback": "For matrices X0 of size n1 by n2 with a positive singular-value decomposition X0 = sum_k σ_k u_k v_kᵀ, with u_k and v_k orthonormal families, Y is a nuclear-norm subgradient of X0 exactly when Y = sum_k u_k v_kᵀ + W, where u_kᵀ W = 0 for every k, W v_k = 0 for every k, and the operator norm of W is at most 1.",
+      "note": "This independently stated nuclear norm and spectral norm agree with the finite-dimensional real-matrix notions used in the paper. It likewise reproduces the iff characterization in and after equation (3.4), including one-sided orthogonality and the non-strict bound spectral norm W ≤ 1.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10219s58.claim_1",
@@ -863149,7 +863189,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-02T12:42:13Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_58"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -863162,7 +863209,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "frozen_at": "2027-01-02T12:42:13Z"
   },
   "A10219.claim_59": {
    "id": "A10219.claim_59",
@@ -863443,8 +863491,32 @@
    "label": "§4.2 (4.6)–(4.8) Projected coordinate matrices (PDF p. 18)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "at": "2027-01-02T12:42:13Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:53:16Z",
+      "verdict": "ok",
+      "readback": "For symmetric idempotent projections P and Q of dimensions n1 and n2, with traces r and coherence at most mu0, each coordinate matrix E_ab is projected to P e_a e_bᵀ + e_a (Q e_b)ᵀ − (P e_a)(Q e_b)ᵀ; its squared Frobenius norm equals its inner product with E_ab, equals ||P e_a||²+||Q e_b||²−||P e_a||²||Q e_b||², and is at most 2 mu0 r/min(n1,n2).",
+      "note": "This formulation uses symmetric idempotent projection matrices rather than explicit frames, but those conditions together with trace r determine the same r-dimensional orthogonal projections. The transpose symmetry makes the second displayed term equal to e_a e_bᵀQ, and the final estimate is the same as the paper's bound on ||PT(e_ab)||_F².",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10219s63.claim_1",
@@ -863456,7 +863528,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-02T12:42:13Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_63"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -863469,7 +863548,8 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "frozen_at": "2027-01-02T12:42:13Z"
   },
   "A10219.claim_64": {
    "id": "A10219.claim_64",
@@ -863515,8 +863595,32 @@
    "label": "§5.1 Invertibility requires complete collection (PDF p. 22)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "at": "2027-01-02T12:42:13Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:53:17Z",
+      "verdict": "ok",
+      "readback": "If x and y are nonzero and the normalized rank-one tangent space T=span{xzᵀ, wyᵀ} has the property that the sampling mask is injective on T in the matrix inner-product sense, then every row and every column contains at least one sampled entry.",
+      "note": "This is the contrapositive of the paper's §5.1 observation: an entirely missed row or column gives a nonzero tangent matrix vanishing on Ω, contradicting injectivity of the sampling operator restricted to T. The explicit nonzero-vector hypotheses prevent normalization by a zero vector from entering Lean's default inverse-zero value.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10219s65.claim_1",
@@ -863528,7 +863632,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-02T12:42:13Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_65"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -863549,7 +863660,8 @@
      "key": "eb6a688d7991acad68c1547262834d62c58b25a9a1d16efdd23e76ad80292547",
      "at": "2026-12-29T08:45:07Z"
     }
-   }
+   },
+   "frozen_at": "2027-01-02T12:42:13Z"
   },
   "A10219.claim_66": {
    "id": "A10219.claim_66",
@@ -865618,7 +865730,7 @@
     },
     "lsp_stuck": {
      "key": "71468df8c670e6a3a49f275ba14164802c9836a57c6381df22e205089eecc708",
-     "at": "2027-01-02T08:30:05Z"
+     "at": "2027-01-02T12:37:53Z"
     }
    },
    "ai_pair": {
@@ -885001,7 +885113,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -885030,7 +885142,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -910778,7 +910890,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -910883,7 +910995,8 @@
      "user": "wzhyhxn",
      "issue": 11564,
      "module": "Sub.S11564",
-     "at": "2027-01-02T12:25:49Z"
+     "at": "2027-01-02T12:25:49Z",
+     "nv": true
     }
    ],
    "reports": [],
@@ -911376,7 +911489,8 @@
      "user": "wzhyhxn",
      "issue": 11564,
      "module": "Sub.S11564",
-     "at": "2027-01-02T12:25:49Z"
+     "at": "2027-01-02T12:25:49Z",
+     "nv": true
     }
    ],
    "reports": [],
@@ -911924,6 +912038,26 @@
     "public": false,
     "step": ""
    }
+  },
+  "A11539s1.claim_1": {
+   "id": "A11539s1.claim_1",
+   "form": "A11539s1",
+   "paper": "1611.00429",
+   "user": "ZJYUESTC",
+   "label": "Theorem 1",
+   "original": "",
+   "plain": "",
+   "status": "second",
+   "reviews": [],
+   "equiv": [],
+   "reports": [],
+   "result": null,
+   "view": {
+    "equiv": false,
+    "confirmed": false,
+    "public": false,
+    "step": ""
+   }
   }
  },
  "models": {
@@ -911958,23 +912092,23 @@
  "_storage": {
   "version": 1,
   "parts": {
-   "lean_archive.json": "35c58f98d3ee2f4a1fe3cd445f922d459a8b850b3f6a6cc8b0be1309e3657405",
-   "lean_blobs/00.json": "fecbe2b5477378a1488da819335d5d5be3d32c31412b223923e689e4605fae3b",
-   "lean_blobs/01.json": "fdcc9c96e72afce4ee770c6b9f8f0e7924309f6ab909ade8438b29ac32b8dbf5",
-   "lean_blobs/02.json": "2e0ca9ba571a22d7da7debbafe90130375313aeb05149dc50648f42237e6d8ef",
+   "lean_archive.json": "8953cff10d591d89f3c8811ac8391324ce4c5345db49d21476d89de780155cbd",
+   "lean_blobs/00.json": "f566f92e2fab0bdc36a9ca32c8445efea8edaebb114bc55da0ee6a295f520c31",
+   "lean_blobs/01.json": "ca965832c7e24178021c1bd557e7a380aebc1e4d394b49d1cbba2fdc37c901d9",
+   "lean_blobs/02.json": "6dc60bd0c9649a27f128ff063f3fb110fbbba1a218b63f5cf70cdd89ca374b25",
    "lean_blobs/03.json": "311c24a133e474c7d6e08b3acc6aed7217c4a77fc83f5ccf00a526f6300381c7",
-   "lean_blobs/04.json": "38c47e619506285864f1c6eba901b2b78c96d4772ee012642c8b6f8ee17944cd",
-   "lean_blobs/05.json": "7a8c6fa844b6a22795a6bf19040a13385054c5ff946d6076d86a7aaaed5ca8b5",
+   "lean_blobs/04.json": "4f7fa4fbde54e0f48f7aa4049d2e24c6f0c51deee2077be0f7b7913cdbbb9f6f",
+   "lean_blobs/05.json": "04f8db1d4970249251fb722a85fa4d0c090e0c222977c89737e192f0d5452cce",
    "lean_blobs/06.json": "3feb61a8bff8bd4c8c838f81187d8b698f10f9acc6367448619fc6a4af563d2c",
-   "lean_blobs/07.json": "0e8e5d8a2306ec2309ec395f06ac591dc4c2bd6bb2ec066bbc8291e77616e964",
-   "lean_blobs/08.json": "7a72e0b1e136acba8b17fe968934c1c513c3cd6705186c3904c203833ed9599a",
-   "lean_blobs/09.json": "7fed985bae9e944d8e5cab9ba193413e4a8a8a61ee5bf810bd307312793ba0d2",
-   "lean_blobs/0a.json": "e919931bd397d58c2592c7d67c9b037b632e5a51c2b19777ac9c72f714f37bef",
+   "lean_blobs/07.json": "5d79f1dc0c3919b826f76470d3a820a57b515593e172330d09a7b8c4b5920848",
+   "lean_blobs/08.json": "017090db564bf6d0dc7e9b362a3bb19767b7f4ad1cd1572339284eb406b96a1d",
+   "lean_blobs/09.json": "441df44c74284cc323a3499844e193ba85a66a2d05589adee487e6a72d6b7fe0",
+   "lean_blobs/0a.json": "1d790fba57968a9f395b386cdf1eb6791c332b47cd9e170c750e31f864cccd81",
    "lean_blobs/0b.json": "74b4f02c94347fd47ca10243b79d7c8b06fbabe6949b4aef880e6590c0537d43",
-   "lean_blobs/0c.json": "acd1b1c007d290d18e4f6e2407686ca6850cfde72261ccd956f0550dedcc4b28",
-   "lean_blobs/0d.json": "bfd0d82072ef89fbd3db61679d9f5f100b0cba2c5f55c244787bfee3f41f29ba",
-   "lean_blobs/0e.json": "41d0353ddc30b93e796e342d42e64aa976fe3c781a13596c269765e84a6a26f8",
-   "lean_blobs/0f.json": "b57d6ba89c1a12f706c1196bf96301258c5666193b14e7ed333d89ee9b93510e"
+   "lean_blobs/0c.json": "a04cd89f7932fa2ab7aaf119d862a394ac8c075cf931c0fd8af904a62e1a414a",
+   "lean_blobs/0d.json": "6552a37b677688391930acd90e07cb38ef31fd5b8d61ccf1f1b3fc90203fac80",
+   "lean_blobs/0e.json": "8316ac221dd1eec025417019bc0de264b5c214a1b4350fef4896462eb52f5a37",
+   "lean_blobs/0f.json": "a2db8dba2612feb419326596921c3f9cc39dc9d1230bd6809b17a224f6fc45ea"
   }
  }
 }

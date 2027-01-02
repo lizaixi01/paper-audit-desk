@@ -53481,7 +53481,7 @@
      "at": "2027-01-02T09:38:04Z"
     },
     "errors": [
-     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ],
     "lsp_stuck": {
      "key": "70350e56ac1ef45872f1b0bca25e2918ff6119aa5aab19a423d1f9cdb8b1d755",
@@ -53505,7 +53505,7 @@
      "at": "2027-01-02T09:38:04Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "62d51867bc4cebbe368671e897652fcf264eb54ee0b3b293d1b770fc6dd09f57",
@@ -53590,6 +53590,47 @@
   "A10219.claim_58": {
    "original": "Suppose $\\mtx{X}_0 \\in \\R^{n_1 \\times n_2}$ has rank $r$ with a\nsingular value decomposition given by\n\\begin{equation}\n  \\label{eq:near-svd}\n  \\mtx{X}_0 = \\sum_{1 \\le k \\le r} \\sigma_k \\, \\vct{u}_k \\vct{v}_k^*,\n\\end{equation}\nWith these notations, $\\mtx{Y}$ is a subgradient of the nuclear norm\nat $\\mtx{X}_0$ if and only if it is of the form\n\\begin{equation}\n  \\label{eq:sub-decomp}\n  \\mtx{Y} = \\sum_{1 \\le k \\le r} \\vct{u}_k \\vct{v}_k^* + \\mtx{W},\n\\end{equation}\nwhere $\\mtx{W}$ obeys the following two properties:\n\\begin{itemize}\n\\item[(i)] the column space of $\\mtx{W}$ is orthogonal to $U \\equiv\n  \\lspan{(\\vct{u}_1, \\ldots, \\vct{u}_r)}$, and the row space of $\\mtx{W}$ is orthogonal\n  to $V \\equiv \\lspan{(\\vct{v}_1, \\ldots, \\vct{v}_r)}$;\n\\item[(ii)] the spectral norm of $\\mtx{W}$ is less than or equal to 1.\n\\end{itemize}\n(see, e.g.,~\\cite{Lewis03,Watson92}). To express these properties",
    "plain": "任意正秩紧 SVD 和任意同型矩阵 Y。谱范数≤1，正奇异值，两个正交条件同时成立。W 满足 UᵀW=0 和 WV=0 等价于法向部分。Y 属核范数次微分当且仅当 Y=UVᵀ+W 且满足三项约束。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "The paper states at equation (3.4) that Y is a nuclear-norm subgradient iff Y = sum_{k=1}^r u_k v_k^* + W, where column and row spaces of W are orthogonal to U and V and the spectral norm of W is at most 1. The Lean proposition expresses exactly these conditions after assuming a positive-rank thin SVD, and its subgradient inequality has the correct direction.",
+     "readback": "For positive-rank matrices X of size m by n having a thin SVD X = U diag(s) Vᵀ with U and V orthonormal frames and all singular values s strictly positive, a matrix Y is a subgradient of the nuclear norm at X exactly when Y = UVᵀ + W for some m-by-n W whose columns are orthogonal to the column space of U, whose rows are orthogonal to the column space of V, and whose spectral norm is at most 1.",
+     "at": "2027-01-02T12:42:13Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2027-01-02T02:05:22Z",
+      "verdict": "ok",
+      "readback": "For matrices X0 of size n1 by n2 with a positive singular-value decomposition X0 = sum_k σ_k u_k v_kᵀ, with u_k and v_k orthonormal families, Y is a nuclear-norm subgradient of X0 exactly when Y = sum_k u_k v_kᵀ + W, where u_kᵀ W = 0 for every k, W v_k = 0 for every k, and the operator norm of W is at most 1.",
+      "note": "This independently stated nuclear norm and spectral norm agree with the finite-dimensional real-matrix notions used in the paper. It likewise reproduces the iff characterization in and after equation (3.4), including one-sided orthogonality and the non-strict bound spectral norm W ≤ 1.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-02T12:42:13Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_58",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -53768,7 +53809,7 @@
      "at": "2027-01-02T09:38:07Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "42e950bcd351048fc170fa6af0c897d35c7ff3f53c6ea8787c0fe383342b0c72",
