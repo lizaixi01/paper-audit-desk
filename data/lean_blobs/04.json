@@ -53950,6 +53950,47 @@
   "A10232.claim_17": {
    "original": "for S obeying the condition of the theorem, the reconstruction from noiseless data (σ=0) is exact and that our condition is slightly better than (1.6).",
    "plain": "任何满足设计定义的 X、任意稀疏 b 和无噪声极小点。比较 (1.6) 和 δ₂ₛ+θ<1，σ=0 时阈值乘积为零。joinRip 合并两块，ds 仍使用原相关残差。旧条件蕴含新条件，新条件下每个无噪声解恰等于真值。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "ok",
+     "note": "Page 7 states that “for S obeying the condition of the theorem, the reconstruction from noiseless data (σ = 0) is exact and that our condition is slightly better than (1.6).” The Lean proposition represents both the comparison with (1.6) and exact recovery at zero threshold on every minimizer.",
+     "readback": "Under the design assumptions, if the earlier condition δ_S + θ_{S,S} + θ_{S,2S} < 1 holds then δ_{2S} + θ_{S,2S} < 1; and when δ_{2S} + θ_{S,2S} < 1, every ℓ1-minimizing Dantzig-selector vector feasible for the noiseless zero-threshold constraint X^*(Xb − Xw) = 0 and an S-sparse b must equal b.",
+     "at": "2027-01-02T16:57:37Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-31T15:55:49Z",
+      "verdict": "ok",
+      "readback": "For every unit-column matrix with 3S ≤ p, every S-sparse vector is the unique zero-threshold Dantzig-selector recovery whenever δ_{2S} + θ_{S,2S} < 1, and the earlier condition δ_S + θ_{S,S} + θ_{S,2S} < 1 implies δ_{2S} + θ_{S,2S} < 1.",
+      "note": "This separately formalizes the same sentence on page 7: exact noiseless recovery under δ_{2S} + θ_{S,2S} < 1 and the assertion that condition (1.6) is stronger. Both implications are in the printed direction.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2027-01-02T16:57:37Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_17",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -53974,27 +54015,25 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
-   },
-   "ai_pair": {
-    "key": "aa894c8db3b73c389d58fecec6ea077b6e687418317ea2a6e43ac0656b6eacab",
-    "held": {
+   }
+  },
+  "A10232.claim_20": {
+   "original": "E‖β̂_I−β_I‖²_{ℓ₂} ≥ 1/(1+δ_{|I|})·|I|·σ² for the same reasons as before. In short, for all sets I, |I|≤S, with δ_S<1, say, E‖β̂_I−β‖² ≥ ½·(∑_{i∈Iᶜ}β_i²+|I|·σ²), which gives that the ideal mean squared error is bounded below by E‖β*−β‖²_{ℓ₂} ≥ ½·min_I(∑_{i∈Iᶜ}β_i²+|I|·σ²)=½·∑_i min(β_i²,σ²).",
+   "plain": "任意可逆子模型，分小模型及最小风险模型说明。先用 δ_{#T}，再对 #T≤S 且 δₛ<1，最后在全部有逆的模型上取最优。risk 是噪声下期望，IsLeast 给出所有子集的偏差方差和的一半的最小值。包含选中坐标下界、全误差的一半下界及最优风险不小于 proxy/2。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
      "verdict": "ok",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
+     "note": "Page 8 gives E‖β̂_I − β_I‖² ≥ |I|σ²/(1 + δ_{|I|}), then E‖β̂_I − β‖² ≥ ½(∑_{i∈I^c} β_i² + |I|σ²), and finally the ideal-risk lower bound by ½ min_I(...). The embedded inverse G realizes the same least-squares estimator and the 1/2 and ≥ signs are preserved.",
+     "readback": "For a fixed full-rank subset T represented by its embedded least-squares inverse G, the risk against the truncated target estimates the variance from above and is at least |T|σ²/(1+δ_{|T|}); for every T of size at most S and every δ_S < 1, the risk against the full β is at least ½(∑_{i∉T}β_i² + |T|σ²); and whenever G is globally best among such subset least-squares estimators, the ideal risk is at least ½∑_i min(β_i², σ²), which is the minimum of the corresponding subset proxy.",
+     "at": "2027-01-02T16:57:37Z",
      "pair": {
       "issue": 10232,
-      "at": "2026-12-31T15:55:49Z",
+      "at": "2026-12-31T18:16:55Z",
       "verdict": "ok",
-      "readback": "For every unit-column matrix with 3S ≤ p, every S-sparse vector is the unique zero-threshold Dantzig-selector recovery whenever δ_{2S} + θ_{S,2S} < 1, and the earlier condition δ_S + θ_{S,S} + θ_{S,2S} < 1 implies δ_{2S} + θ_{S,2S} < 1.",
-      "note": "This separately formalizes the same sentence on page 7: exact noiseless recovery under δ_{2S} + θ_{S,2S} < 1 and the assertion that condition (1.6) is stronger. Both implications are in the printed direction.",
+      "readback": "Under unit columns, σ > 0 and δ_S < 1, every subset I of size at most S has variance-part risk at least |I|σ²/(1 + δ_{|I|}) and total risk against β at least ½(∑_{i∉I}β_i² + |I|σ²); moreover, the risk of the subset chosen optimally over all I is at least ½ min_I(∑_{i∉I}β_i² + |I|σ²), and that minimum equals ½∑_i min(β_i², σ²).",
+      "note": "This translation states the same chain of inequalities as printed on page 8, including the first denominator 1 + δ_{|I|} and the subsequent factor 1/2. It also states the final proxy minimization and equality, with the oracle subset chosen by expected least-squares risk.",
       "checklist": {
        "quantifiers": true,
        "bounds": true,
@@ -54005,16 +54044,23 @@
        "junk_values": true,
        "as_printed": true
       }
-     },
-     "readback": "Under the design assumptions, if the earlier condition δ_S + θ_{S,S} + θ_{S,2S} < 1 holds then δ_{2S} + θ_{S,2S} < 1; and when δ_{2S} + θ_{S,2S} < 1, every ℓ1-minimizing Dantzig-selector vector feasible for the noiseless zero-threshold constraint X^*(Xb − Xw) = 0 and an S-sparse b must equal b.",
-     "note": "Page 7 states that “for S obeying the condition of the theorem, the reconstruction from noiseless data (σ = 0) is exact and that our condition is slightly better than (1.6).” The Lean proposition represents both the comparison with (1.6) and exact recovery at zero threshold on every minimizer.",
-     "pair_key": "aa894c8db3b73c389d58fecec6ea077b6e687418317ea2a6e43ac0656b6eacab"
+     }
     }
-   }
-  },
-  "A10232.claim_20": {
-   "original": "E‖β̂_I−β_I‖²_{ℓ₂} ≥ 1/(1+δ_{|I|})·|I|·σ² for the same reasons as before. In short, for all sets I, |I|≤S, with δ_S<1, say, E‖β̂_I−β‖² ≥ ½·(∑_{i∈Iᶜ}β_i²+|I|·σ²), which gives that the ideal mean squared error is bounded below by E‖β*−β‖²_{ℓ₂} ≥ ½·min_I(∑_{i∈Iᶜ}β_i²+|I|·σ²)=½·∑_i min(β_i²,σ²).",
-   "plain": "任意可逆子模型，分小模型及最小风险模型说明。先用 δ_{#T}，再对 #T≤S 且 δₛ<1，最后在全部有逆的模型上取最优。risk 是噪声下期望，IsLeast 给出所有子集的偏差方差和的一半的最小值。包含选中坐标下界、全误差的一半下界及最优风险不小于 proxy/2。",
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2027-01-02T16:57:37Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_20",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -54039,42 +54085,6 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
-   },
-   "ai_pair": {
-    "key": "892b16c1a98e9ae37926bb0b5e498a4837b8c17c3ecc62793a2530553b478a73",
-    "held": {
-     "verdict": "ok",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
-     "pair": {
-      "issue": 10232,
-      "at": "2026-12-31T18:16:55Z",
-      "verdict": "ok",
-      "readback": "Under unit columns, σ > 0 and δ_S < 1, every subset I of size at most S has variance-part risk at least |I|σ²/(1 + δ_{|I|}) and total risk against β at least ½(∑_{i∉I}β_i² + |I|σ²); moreover, the risk of the subset chosen optimally over all I is at least ½ min_I(∑_{i∉I}β_i² + |I|σ²), and that minimum equals ½∑_i min(β_i², σ²).",
-      "note": "This translation states the same chain of inequalities as printed on page 8, including the first denominator 1 + δ_{|I|} and the subsequent factor 1/2. It also states the final proxy minimization and equality, with the oracle subset chosen by expected least-squares risk.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": true
-      }
-     },
-     "readback": "For a fixed full-rank subset T represented by its embedded least-squares inverse G, the risk against the truncated target estimates the variance from above and is at least |T|σ²/(1+δ_{|T|}); for every T of size at most S and every δ_S < 1, the risk against the full β is at least ½(∑_{i∉T}β_i² + |T|σ²); and whenever G is globally best among such subset least-squares estimators, the ideal risk is at least ½∑_i min(β_i², σ²), which is the minimum of the corresponding subset proxy.",
-     "note": "Page 8 gives E‖β̂_I − β_I‖² ≥ |I|σ²/(1 + δ_{|I|}), then E‖β̂_I − β‖² ≥ ½(∑_{i∈I^c} β_i² + |I|σ²), and finally the ideal-risk lower bound by ½ min_I(...). The embedded inverse G realizes the same least-squares estimator and the 1/2 and ≥ signs are preserved.",
-     "pair_key": "892b16c1a98e9ae37926bb0b5e498a4837b8c17c3ecc62793a2530553b478a73"
-    }
    }
   },
   "A10232.claim_27": {

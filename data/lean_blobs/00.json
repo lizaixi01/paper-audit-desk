@@ -53926,6 +53926,47 @@
   "A10232.claim_15": {
    "original": "β*=β+(X^T_{T₀}X_{T₀})⁻¹X^T_{T₀}z and E‖β*−β‖²_{ℓ₂}=E‖(X^T_{T₀}X_{T₀})⁻¹X^T_{T₀}z‖²_{ℓ₂}=σ²Tr((X^T_{T₀}X_{T₀})⁻¹). Now since all the eigenvalues of X^T_{T₀}X_{T₀} belong to the interval [1−δ_S,1+δ_S], the ideal expected mean squared error would obey E‖β*−β‖²_{ℓ₂} ≥ 1/(1+δ_S)·S·σ².",
    "plain": "T 恰为非零支撑，大小 S，任意单位列设计和 σ≥0。δₛ<1，在 T 上用可逆 Gram 矩阵的逆。gramInv 用零扩张矩阵 G 表示 T 上的逆，predict 是已知支撑最小二乘，risk 对真实高斯积测度积分。估计等于 β 加线性噪声，期望平方误差等于噪声项期望与 σ²Tr G，且至少为 Sσ²/(1+δₛ)。包含空支撑，迹来自逆块对角线，未把至多 S 项误写成恰好 S 的下界。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "ok",
+     "note": "PDF p. 6 gives β* = β + (X_TᵀX_T)⁻¹X_Tᵀz, Ekβ*−βk² = σ²Tr((X_TᵀX_T)⁻¹), and the lower bound Sσ²/(1+δ_S). The Lean assumptions on G force its nonzero block to be the inverse Gram matrix, so the prediction identity, trace formula, and lower bound match the printed calculation.",
+     "readback": "When β is supported exactly on a set T of size S and δ_S<1, every suitable generalized inverse G supported on T gives the oracle prediction as β plus G Xᵀz; its integrated squared risk equals σ² times the trace of G, and this risk is at least Sσ²/(1+δ_S).",
+     "at": "2027-01-02T16:57:37Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2027-01-01T01:15:40Z",
+      "verdict": "ok",
+      "readback": "For β supported exactly on T₀ of cardinality S and restricted-isometry constant δ_S<1, the least-squares oracle estimator equals β plus the zero-extended Gram inverse applied to X_T₀ᵀ z; its mean squared risk is σ² trace of that Gram inverse and is at least Sσ²/(1+δ_S).",
+      "note": "The printed passage on PDF p. 6 defines the oracle least-squares projection, its noise perturbation formula, its trace risk, and the lower bound using 1+δ_S. The Lean statement explicitly defines the inverse Gram matrix on T₀ and reproduces all three assertions.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2027-01-02T16:57:37Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_15",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -53950,42 +53991,6 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
-   },
-   "ai_pair": {
-    "key": "52bdb435382fcb80044bc6f2807473186a843e4dbd148d39edce7de8d484498d",
-    "held": {
-     "verdict": "ok",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
-     "pair": {
-      "issue": 10232,
-      "at": "2027-01-01T01:15:40Z",
-      "verdict": "ok",
-      "readback": "For β supported exactly on T₀ of cardinality S and restricted-isometry constant δ_S<1, the least-squares oracle estimator equals β plus the zero-extended Gram inverse applied to X_T₀ᵀ z; its mean squared risk is σ² trace of that Gram inverse and is at least Sσ²/(1+δ_S).",
-      "note": "The printed passage on PDF p. 6 defines the oracle least-squares projection, its noise perturbation formula, its trace risk, and the lower bound using 1+δ_S. The Lean statement explicitly defines the inverse Gram matrix on T₀ and reproduces all three assertions.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": true
-      }
-     },
-     "readback": "When β is supported exactly on a set T of size S and δ_S<1, every suitable generalized inverse G supported on T gives the oracle prediction as β plus G Xᵀz; its integrated squared risk equals σ² times the trace of G, and this risk is at least Sσ²/(1+δ_S).",
-     "note": "PDF p. 6 gives β* = β + (X_TᵀX_T)⁻¹X_Tᵀz, Ekβ*−βk² = σ²Tr((X_TᵀX_T)⁻¹), and the lower bound Sσ²/(1+δ_S). The Lean assumptions on G force its nonzero block to be the inverse Gram matrix, so the prediction identity, trace formula, and lower bound match the printed calculation.",
-     "pair_key": "52bdb435382fcb80044bc6f2807473186a843e4dbd148d39edce7de8d484498d"
-    }
    }
   },
   "A10236.claim_53": {
