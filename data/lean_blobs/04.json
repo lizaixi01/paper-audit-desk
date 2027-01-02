@@ -53871,6 +53871,47 @@
   "A10219.claim_65": {
    "original": "Coupon collection is also connected to the injectivity of the\nsampling operator $\\PO$ restricted to elements in $T$. Suppose we\nsample the entries of a rank 1 matrix equal to $\\vct{x} \\vct{y}^*$\nwith left and right singular vectors $\\vct{u} = \\vct{x}/\\|\\vct{x}\\|$\nand $\\vct{v} = \\vct{y}/\\|\\vct{y}\\|$ respectively and have not seen\nanything in the $i$th row. Then we claim that $\\PO$ (restricted to\n$T$) has a nontrivial null space and thus $\\PT \\PO \\PT$ is not\ninvertible. Indeed, consider the matrix $\\vct{e}_i \\vct{v}^*$. This\nmatrix is in $T$ and\n\\[\n\\PO(\\vct{e}_i \\vct{v}^*) = 0\n\\] since $\\vct{e}_i \\vct{v}^*$ vanishes outside of the $i$th row. The same applies\nto the columns as well. If we have not seen anything in column $j$,\nthen the rank-1 matrix $\\vct{u} \\vct{e}_j^* \\in T$ and $\\PO(\\vct{u}\n\\vct{e}_j^*) = 0$. In conclusion, the invertibility of $\\PT \\PO \\PT$\nimplies a complete collection.",
    "plain": "任意秩一矩阵，漏一整行或整列。要找非零切向量，且全部已知位置均为零。tangentKernel 用 ayᵀ+xbᵀ，非零因子的范数可吸收。限制采样具有非零核，因此切空间上复合投影不可能可逆。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "The paper says: if the ith row is unseen, then e_i v^* lies in T and P_Ω(e_i v^*)=0, and similarly e.g. u e_j^* for an unseen column. That is exactly the tangent-kernel assertion formalized here, with nonzero x and y excluding the rank-one-zero degenerate case.",
+     "readback": "For every positive-size square sampling set S, if both x and y are nonzero vectors and some row or some column has no sampled entry, then there exist vectors a,b such that the tangent matrix a yᵀ + x bᵀ is nonzero and agrees with the zero matrix on every sampled entry.",
+     "at": "2027-01-02T12:42:13Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T15:53:17Z",
+      "verdict": "ok",
+      "readback": "If x and y are nonzero and the normalized rank-one tangent space T=span{xzᵀ, wyᵀ} has the property that the sampling mask is injective on T in the matrix inner-product sense, then every row and every column contains at least one sampled entry.",
+      "note": "This is the contrapositive of the paper's §5.1 observation: an entirely missed row or column gives a nonzero tangent matrix vanishing on Ω, contradicting injectivity of the sampling operator restricted to T. The explicit nonzero-vector hypotheses prevent normalization by a zero vector from entering Lean's default inverse-zero value.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-02T12:42:13Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_65",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
