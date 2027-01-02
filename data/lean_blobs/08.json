@@ -52536,7 +52536,7 @@
      "at": "2027-01-02T11:10:18Z"
     },
     "errors": [
-     "模型出错：HTTP 524 strong: error code: 524"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "350c677fb060ce76ef04e266510c7453470e4e5a3337be74ea5438fa71db736a",
@@ -52601,11 +52601,11 @@
      "at": "2027-01-02T13:47:33Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ],
     "lsp_stuck": {
      "key": "70ba559f880fc55682e77ae1f3e2e06b8aba8b7d7b6a977894651bb4ddb7aadb",
-     "at": "2027-01-02T10:42:11Z"
+     "at": "2027-01-02T14:57:53Z"
     }
    },
    "ai_pair": {
@@ -54112,6 +54112,42 @@
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
+   },
+   "ai_pair": {
+    "key": "52aa4321ce1724b29cc87ad8ef52f3cf45ed7f5f1abebd88ba5294d0fa9360d3",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10322,
+      "at": "2027-01-02T13:42:39Z",
+      "verdict": "ok",
+      "readback": "The second Lean translation says that for every compact Hausdorff space with an action of the actual affine semigroup ANMinus, continuous everywhere and open and injective for every affine map, with additively minimal points dense in the orbit-closure sense, and for every positive s, every finite family of integral-valued functions on positive natural tuples whose last-variable slices are rational polynomials with zero constant term, every open cover contains one member U such that infinitely many positive s-tuples satisfy the simultaneous intersection condition with M of the suffix product followed by A of the corresponding function.",
+      "note": "Theorem 3.1 requires a dense set of additively minimal points and every T_g open and injective, and the Lean states both explicitly, including the definition of additive minimality as having no proper nonempty closed invariant subsystem. The indexing of F avoids an off-by-one error: Fin indices 0≤j≤i<s correspond to printed 0≤j<i+1≤s, and the product runs over x_{j+1},...,x_s while the function receives x_{j+1},...,x_{i+1}. Positive natural entries are represented by PNat, avoiding zero tuples.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "The Lean proposition says that for every nonempty compact Hausdorff space X carrying an affine-style action T indexed by integer slopes and shifts, continuous and open-injective on positive slopes, with additively minimal points dense, and for every positive s, every finite curve-valued family whose one-variable slices agree on all natural numbers with rational polynomials of zero constant term, and every open cover of X, some cover member U supports infinitely many positive s-tuples such that U has nonempty intersection with every map M_{x_{j+1}...x_s} A_{f(x_{j+1},...,x_i)}U for all corresponding indices and functions.",
+     "note": "The relevant sentence in Theorem 3.1 says: 'Then for any open cover U of X there exists an open set U in that cover and infinitely many s-tuples x_1,...,x_s in N' satisfying the displayed intersection. The Lean list-splitting formulation covers every suffix and distinguished later entry, hence every pair 0≤j<i≤s and every f in F_{i-j}, while requiring positive entries and infinite cardinality. The Curve representation correctly imposes a rational polynomial slice with zero constant term, and the affine composition order matches M_u A_v.",
+     "pair_key": "52aa4321ce1724b29cc87ad8ef52f3cf45ed7f5f1abebd88ba5294d0fa9360d3"
+    }
    }
   },
   "A10323.claim_1": {
@@ -55225,6 +55261,42 @@
      "harness": "codex",
      "harness_version": "unknown",
      "effort": "unknown"
+    }
+   },
+   "ai_pair": {
+    "key": "655d718b09ecf2a4c1c2beb6348433d4605ab68e0dc8ff6a9966bd6df0f8f3ab",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 11576,
+      "at": "2027-01-02T13:45:47Z",
+      "verdict": "ok",
+      "readback": "For every finite-dimensional real inner-product space E and closed convex Q, and for convex f and h differentiable on Q, if f is L-smooth relative to h and μ-strongly convex relative to h on the effective interior of Q (the ordinary interior when nonempty, otherwise the intrinsic relative interior), with 0 ≤ μ < L, and xSeq is a dual-averaging sequence starting from a minimizer of h over Q with h(xSeq(0)) = 0 and satisfying the stated sequential minimization updates, then for every k ≥ 1 and every x ∈ Q there exists a real number M that coincides with the middle dual-averaging expression when μ ≠ 0 and is its limit as t→0⁺ when μ = 0, such that min_{1≤i≤k} f(xSeq(i)) − f(x) ≤ M ≤ ((L−μ)/k)h(x).",
+      "note": "Section 3.2, Theorem 3.2 gives exactly the minimum-over-i=1,...,k bound with μ h(x) in the middle and the μ→0⁺ convention. This translation states the minimum as a finite infimum, introduces M only to represent the middle expression, and handles μ = 0 by a positive-side limit rather than evaluating a 0/0 quotient. The initialization as an h-minimizer with h(xSeq(0)) = 0 guarantees h(x) ≥ 0 and rules out the relevant junk values.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every finite-dimensional real inner-product space E, closed convex set Q, and convex functions f and h on Q with derivative functionals represented by vector fields, if 0 ≤ μ < L, f is both L-smooth and μ-strongly convex relative to h on the intrinsic interior of Q, and X is a dual-averaging sequence in Q with h(X(0)) = 0 and each X(k) minimizing the prescribed weighted model over Q, then for every k ≥ 1 some index j among 1,...,k attains the minimum of f(X(i)) over those indices, and for every x ∈ Q, f(X(j)) − f(x) is bounded above by the dual-averaging expression (L h(x)/k when μ = 0, otherwise μ h(x)/((1+μ/(L−μ))^k−1)), which is in turn at most (L−μ)h(x)/k; when μ = 0, the displayed expression is asserted to equal the limit as t→0⁺ of t h(x)/((1+t/(L−t))^k−1).",
+     "note": "In Section 3.2, Theorem 3.2 states: “for all k ≥ 1 and x ∈ Q ... min_{i=1,...,k}{f(x^i)} − f(x) ≤ μ h(x)/((1+μ/(L−μ))^k−1) ≤ ((L−μ)/k) h(x), where in the case μ = 0, the middle expression is defined as the limits as μ→0⁺.” The Lean statement preserves the order of the quantifiers, the finite minimum among the first k iterates, the h(x)-rather-than-Bregman term, both bounds, and the limiting convention at μ = 0. The dual-averaging update and the normalization h(X(0)) = 0 with X(0) minimizing h are also encoded, so h(x) ≥ 0 and the 0/0 case at μ = 0 is avoided.",
+     "pair_key": "655d718b09ecf2a4c1c2beb6348433d4605ab68e0dc8ff6a9966bd6df0f8f3ab"
     }
    }
   },
