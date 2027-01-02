@@ -39563,35 +39563,6 @@
      "harness_version": "unknown",
      "effort": "high"
     }
-   },
-   "ai_equiv": {
-    "tries": 3,
-    "errors": [
-     "不调模型的自动等价没证出，等参与者交 equiv"
-    ]
-   },
-   "differ": {
-    "outcome": "original",
-    "verdicts": [
-     {
-      "difference": "Audit.A4877 (first) in the prompt is truncated mid-proof of the helper lemma `secFn_hom` (`exact (secFn_unique H _ (H.mul_mem _ _ (sec`), so it does not contain a final theorem/claim statement for Proposition 4.3. In the visible prefix, `Audit.A4877` defines custom universe-polymorphic structures (`universe u`, `CircGroup A`, `SkewLeftBrace A`, `GAut A`, `Hol A`, `HolSubgroup A`), whereas `Audit.A4877s14` (second) uses Mathlib's `Group A` (with `A : Type`, i.e., `Type 0`), `MulAut A`, `SemidirectProduct` (`X ⋊[MonoidHom.id (MulAut X)] MulAut X`), and `Subgroup`, and states the full `claim_1` for Proposition 4.3.",
-      "equivalent": false,
-      "matches": "second",
-      "why": "In `1511.03171.txt` (lines 852–856, Section 4), Proposition 4.3 states that for a group $A$, there is a bijective correspondence between skew left brace structures over $A$ and regular subgroups of $\\mathrm{Hol}(A)$, and that isomorphic skew brace structures over $A$ correspond to subgroups of $\\mathrm{Hol}(A)$ conjugate by elements of $\\mathrm{Aut}(A)$. `Audit.A4877s14` (`claim_1`) faithfully formalizes this: `{C : Group A // skew D C} ≃ {H : Subgroup (Hol A) // regular H}` gives the bijection (pinned via `graph` to the canonical $\\lambda$-graph $H = \\{(\\lambda_a, a)\\}$ from Theorem 4.2 and Proposition 4.3's proof), `Hol A := A ⋊[MonoidHom.id (MulAut A)] MulAut A` matches $\\mathrm{Aut}(A) \\ltimes A$ with $(f,a)(g,b)=(fg,af(b))$ under $(a,f)\\leftrightarrow(f,a)$, `regular` matches $\\forall a, \\exists! z \\in H, z.\\mathrm{left} * z.\\mathrm{right}(a) = 1$, skew brace isomorphism over $(A,D)$ is `∃ f : MulAut A, ∀ a b, f (C.mul a b) = F.mul (f a) (f b)`, and `conjugate` is conjugation by `⟨1, f⟩` for `f : MulAut A` (with `A` specialized to `Type` / `Type 0`). `Audit.A4877` (first) cannot be verified as matching or equivalent because the provided snippet is truncated before any statement of Proposition 4.3 appears.",
-      "provider": "antigravity-flash",
-      "model": "gemini-4-flash"
-     },
-     {
-      "difference": "Audit.A4877 provides a collection of foundational definitions and proofs regarding skew braces and holomorph subgroups in Lean, whereas Audit.A4877s14 explicitly formalizes the statement of Proposition 4.3 as claim_1, capturing the bijective correspondence between skew brace structures and regular subgroups of the holomorph, along with the isomorphism-conjugacy correspondence.",
-      "equivalent": false,
-      "matches": "second",
-      "why": "Audit.A4877s14 directly states and captures the exact proposition statement (Proposition 4.3) about the bijection and conjugacy of regular subgroups in the holomorph, whereas Audit.A4877 contains general proofs without stating the specific proposition.",
-      "provider": "antigravity-flash-lite",
-      "model": "gemini-4-flash-lite"
-     }
-    ],
-    "at": "2026-12-16T16:43:19Z",
-    "rule": 2
    }
   },
   "A4907.claim_11": {
@@ -53212,6 +53183,42 @@
      "harness": "codex",
      "harness_version": "unknown",
      "effort": "unknown"
+    }
+   },
+   "ai_pair": {
+    "key": "d0e5bb1654d1dc6910f71b82d1e538255f4be9a2094464ae57cb9307e3e6550d",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 11535,
+      "at": "2027-01-02T08:12:36Z",
+      "verdict": "problem",
+      "readback": "For arbitrary finite dimensions n,m,r,s and arbitrary real matrices Xtilde, D, L, vectors y,w, if φhat is feasible for Dφ ≥ 0 and Lφ = 0 and minimizes 1/2||y−Xtilde φ||²+wᵀφ over that set, then, for every symmetric idempotent matrix P projecting onto K = ker(L) intersected with {v : Dv vanishes on every row not strictly positive at φhat}, and every Moore–Penrose inverse of Xtilde P and of P Xtildeᵀ, there exists b in ker(Xtilde) intersected with K such that φhat equals (Xtilde P)⁺(y−(P Xtildeᵀ)⁺w)+b, with all active rows still strictly positive.",
+      "note": "The paper's sentence in Appendix Lemma 1 is specifically: “Suppose \\hphi is a solution to the strong hierarchical lasso problem \\eqref{eq:hiernet} [taking q to be the quadratic loss]”. This translation instead states a strictly stronger theorem for an arbitrary quadratic program and arbitrary matrices Xtilde, D, L, w, so it omits the printed requirement that these arise from the strong hierarchical lasso with its symmetry, zero-diagonal and row-ℓ1 hierarchy structure and nonnegative λ weights. Its projection and Moore–Penrose algebra otherwise faithfully matches the printed formula.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every p, every finite-dimensional real inner-product response space F, columns U and Z, λ ≥ 0, and response y, if x minimizes the centered quadratic strong-hierarchical-lasso objective in the expanded coordinates (β+,β−,Θ+,Θ−), subject to nonnegativity, Θ+−Θ− symmetry, zero diagonal, and the row-ℓ1 hierarchy constraints, then the orthogonal projection P onto the nullspace of the equality constraints and inactive inequality rows gives x = (XP)⁺(y−(PX*)⁺w)+r with r in ker(X) intersected with that nullspace, and all active inequality rows remain strictly positive; the same conclusion is asserted for the lift of every minimizer expressed in the signed (β+,β−,Θ) coordinates.",
+     "note": "第二版与原文有出入，需复查两版。The paper's sentence in Appendix Lemma 1 is specifically: “Suppose \\hphi is a solution to the strong hierarchical lasso problem \\eqref{eq:hiernet} [taking q to be the quadratic loss]”. This translation instead states a strictly stronger theorem for an arbitrary quadratic program and arbitrary matrices Xtilde, D, L, w, so it omits the printed requirement that these arise from the strong hierarchical lasso with its symmetry, zero-diagonal and row-ℓ1 hierarchy structure and nonnegative λ weights. Its projection and Moore–Penrose algebra otherwise faithfully matches the printed formula.",
+     "pair_key": "d0e5bb1654d1dc6910f71b82d1e538255f4be9a2094464ae57cb9307e3e6550d"
     }
    }
   },

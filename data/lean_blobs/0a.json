@@ -28866,6 +28866,40 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
+   },
+   "judge": {
+    "severity": "笔误",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "笔误",
+      "reason": "Lemma 2.4(1) prints the dimension of C(n,q,δ+1,0) as q^m−2m(δ−floor(δ/q)), but its defining set C_0∪...∪C_{δ−1} requires the off-by-one count δ−1−floor((δ−1)/q); replacing both δ terms by δ−1 gives dimension 8 in the Lean case q=2, m=4, δ=3 instead of the printed 0. This is an index slip, and the paper’s own later formulas for C(n,2,δ+1,0) have dimension one less than the narrow-sense code, as the corrected count requires. The paper’s main contributions for m≥10 in Sections 3–5 are not affected.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ffa.2018.09.005",
+      "venue": "Finite Fields and Their Applications",
+      "year": 2019,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "Definition used: T(b,s) = union_{j=0}^{s-2} C_{b+j} mod n, and dim C = n - |T|; the same code is independently enumerated from its root equations over GF(2^8).\nInstance: q=2, m=4, delta=3, n=17, h=1, q^(h+1)=4.\nC(n,q,delta,1): T=[1, 2, 4, 8, 9, 13, 15, 16], |T|=8, dimension from |T|=9, enumerated dimension=9 (512 codewords), exact min distance=5; printed dimension=9 and printed d>=3.\nC(n,q,delta+1,0): T=[0, 1, 2, 4, 8, 9, 13, 15, 16], |T|=9, dimension from |T|=8, enumerated dimension=8 (256 codewords), exact min distance=6; printed dimension=0 and printed d>=6.\nDimension mismatch for C(n,q,delta+1,0): printed=0, actual=8.\nCONFIRMED\n",
+     "script": "# Self-contained check, using the paper's definitions of binary\n# q-cyclotomic cosets and BCH defining sets.\n\nq = 2\nm = 4\ndelta = 3\nn = q ** m + 1\n\n# The printed lemma requires m >= 4 even, 2 <= delta <= q^(h+1).\nh = (m - 1) // 2\nassert m >= 4 and m % 2 == 0\nassert 2 <= delta <= q ** (h + 1)\n\n\ndef cyc_coset(q, n, x):\n    \"\"\"The q-cyclotomic coset of x modulo n, as defined in the paper.\"\"\"\n    x %= n\n    out = set()\n    while x not in out:\n        out.add(x)\n        x = (x * q) % n\n    return frozenset(out)\n\n\ndef defining_set(q, n, designed_distance, b):\n    \"\"\"\n    Paper definition:\n        T = C_b union C_{b+1} union ... union C_{b+designed_distance-2}.\n    \"\"\"\n    T = set()\n    for j in range(designed_distance - 1):\n        T.update(cyc_coset(q, n, b + j))\n    return frozenset(T)\n\n\n# C(n,q,delta,1) and C(n,q,delta+1,0) in the printed statement.\nT1 = defining_set(q, n, delta, 1)\nT0 = defining_set(q, n, delta + 1, 0)\n\nk1_from_T = n - len(T1)\nk0_from_T = n - len(T0)\n\n# Dimensions predicted by the printed formula.\nk1_printed = q ** m + 1 - 2 * m * (\n    delta - 1 - (delta - 1) // q\n)\nk0_printed = q ** m - 2 * m * (\n    delta - delta // q\n)\n\n# ----------------------------------------------------------------------\n# Build GF(2^8) with irreducible polynomial x^8+x^4+x^3+x+1 (0x11b),\n# and find an element xi of exact order 17.\n# ----------------------------------------------------------------------\n\ndef gf_mul(a, b):\n    result = 0\n    while b:\n        if b & 1:\n            result ^= a\n        b >>= 1\n        carry = a & 0x80\n        a = (a << 1) & 0xFF\n        if carry:\n            a ^= 0x1B\n    return result\n\n\ndef gf_pow(a, e):\n    result = 1\n    base = a\n    while e:\n        if e & 1:\n            result = gf_mul(result, base)\n        base = gf_mul(base, base)\n        e >>= 1\n    return result\n\n\nxi = None\nfor a in range(2, 256):\n    if gf_pow(a, 17) == 1 and a != 1:\n        xi = a\n        break\n\nassert xi is not None\nassert gf_pow(xi, 17) == 1\n\n# xi^0, ..., xi^(n-1).  Since xi has order n=17, exponents reduce mod 17.\nxi_powers = [1] * n\nfor i in range(1, n):\n    xi_powers[i] = gf_mul(xi_powers[i - 1], xi)\nassert gf_mul(xi_powers[-1], xi) == 1\n\n\ndef in_code(mask, roots):\n    \"\"\"\n    A binary vector (c_0,...,c_16) is represented by the bit mask.\n    It belongs to the code exactly when\n        sum_j c_j * xi^(i*j) = 0\n    in GF(256), for every i in the defining set roots.\n    \"\"\"\n    for i in roots:\n        s = 0\n        t = mask\n        j = 0\n        while t:\n            if t & 1:\n                s ^= xi_powers[(i * j) % n]\n            t >>= 1\n            j += 1\n        if s != 0:\n            return False\n    return True\n\n\nroots1 = tuple(sorted(T1))\nroots0 = tuple(sorted(T0))\n\n# Enumerate all binary vectors of length 17.  This independently gives\n# the code cardinality, dimension, and exact minimum distance.\ncount1 = 1       # zero word\ncount0 = 1       # zero word\nmin_d1 = None\nmin_d0 = None\n\nfor mask in range(1, 1 << n):\n    if in_code(mask, roots1):\n        count1 += 1\n        w = mask.bit_count()\n        if min_d1 is None or w < min_d1:\n            min_d1 = w\n\n        if in_code(mask, roots0):\n            count0 += 1\n            if min_d0 is None or w < min_d0:\n                min_d0 = w\n\n# The code cardinalities must be powers of two.\nassert count1 & (count1 - 1) == 0\nassert count0 & (count0 - 1) == 0\n\nk1_enumerated = count1.bit_length() - 1\nk0_enumerated = count0.bit_length() - 1\n\n# Cross-check the definition-based n-|T| dimensions.\nassert k1_enumerated == k1_from_T\nassert k0_enumerated == k0_from_T\n\n# Check all assertions in the printed parameter statement.\nstatement_holds = (\n    k1_enumerated == k1_printed\n    and min_d1 >= delta\n    and k0_enumerated == k0_printed\n    and min_d0 >= 2 * delta\n)\n\nprint(\n    \"Definition used: T(b,s) = union_{j=0}^{s-2} C_{b+j} mod n, \"\n    \"and dim C = n - |T|; the same code is independently enumerated \"\n    \"from its root equations over GF(2^8).\"\n)\nprint(\n    f\"Instance: q={q}, m={m}, delta={delta}, n={n}, \"\n    f\"h={h}, q^(h+1)={q ** (h + 1)}.\"\n)\nprint(\n    f\"C(n,q,delta,1): T={list(roots1)}, |T|={len(T1)}, \"\n    f\"dimension from |T|={k1_from_T}, enumerated dimension=\"\n    f\"{k1_enumerated} ({count1} codewords), exact min distance={min_d1}; \"\n    f\"printed dimension={k1_printed} and printed d>={delta}.\"\n)\nprint(\n    f\"C(n,q,delta+1,0): T={list(roots0)}, |T|={len(T0)}, \"\n    f\"dimension from |T|={k0_from_T}, enumerated dimension=\"\n    f\"{k0_enumerated} ({count0} codewords), exact min distance={min_d0}; \"\n    f\"printed dimension={k0_printed} and printed d>={2 * delta}.\"\n)\nprint(\n    f\"Dimension mismatch for C(n,q,delta+1,0): \"\n    f\"printed={k0_printed}, actual={k0_enumerated}.\"\n)\n\n# The last line must have this exact form.\nprint(\"CONFIRMED\" if not statement_holds else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 2 节的引理 2.4(1)，在 q=2、m=4、δ=3、n=17 时，C(n,q,δ+1,0)（即 C(17,2,4,0)）的维数应为 0，实际是 8。",
+    "at": "2027-01-02T08:49:38Z",
+    "passed": true,
+    "publish_at": "2027-01-02T08:49:38Z"
    }
   },
   "A3722.claim_16": {
