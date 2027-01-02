@@ -55718,6 +55718,47 @@
   "A10232.claim_25": {
    "original": "∑_i min(β_i²,σ²)=S·σ²+∑_{i≥S+1}|β_{(i)}|² ≤ C·(S·σ²+R²S^{-2r}) with r=1/s−1/2.",
    "plain": "按降序重排后任意 β，R>0、0<s≤1、σ≥0。S 严格数超过 σ 的项，尾部从第 S+1 项开始，负幂式只在 S>0 的实定义域取值。Fin 的位置从零起，biasTerm 使用 r=1/s−1/2。代理风险等于 Sσ² 加尾部平方和，且由统一 C 倍的 Sσ² 加幂次项控制。S=0 仍保留第一等式，第二式的负幂不采用零的默认值。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "ok",
+     "note": "PDF p. 11 states (1.17): the sum of min(β_i²,σ²) equals Sσ² plus the tail after the first S ordered coordinates and is at most C(Sσ²+R²S^{-2r}), with r=1/s−1/2. The Lean index i+1 implements the printed 1-based k, the filter starting at S implements positions S+1 onward, and the S=0 negative-power issue is excluded from the inequality by the condition 0<S.",
+     "readback": "For ordered β with positive R, 0<s≤1, and |β_i|≤R i^{-1/s}, if S is the number of coordinates exceeding σ, then the ideal proxy equals Sσ² plus the tail sum beyond the first S coordinates, and whenever S>0 that proxy is bounded by a constant depending only on s times Sσ²+R²S^{-2r}, where r=1/s−1/2.",
+     "at": "2027-01-02T04:36:15Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2027-01-01T03:37:14Z",
+      "verdict": "ok",
+      "readback": "For any positive p, sorted magnitudes a_k of β with R>0, 0<s≤1, σ>0, and a_k≤Rk^{-1/s}, if S>0 is the number of coordinates with |β_i|>σ, then the proxy equals Sσ² plus the sum of sorted magnitudes from position S+1 onward, and is bounded by a constant depending only on s times Sσ²+R²S^{-2r}, with r=1/s−1/2.",
+      "note": "This translation uses an explicit permutation to form the decreasing sequence a_k required before (1.17) on PDF p. 11, and preserves the strict threshold |β_i|>σ and the exponent −2r. Requiring S>0 is the natural domain restriction for the S^{-2r} term.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2027-01-02T04:36:15Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_25",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -55742,42 +55783,6 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
-   },
-   "ai_pair": {
-    "key": "c6c1d55f96dfb361b2ecbbe10587992b6eedff6b0939bd834781f969b2c1b5dd",
-    "held": {
-     "verdict": "ok",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
-     "pair": {
-      "issue": 10232,
-      "at": "2027-01-01T03:37:14Z",
-      "verdict": "ok",
-      "readback": "For any positive p, sorted magnitudes a_k of β with R>0, 0<s≤1, σ>0, and a_k≤Rk^{-1/s}, if S>0 is the number of coordinates with |β_i|>σ, then the proxy equals Sσ² plus the sum of sorted magnitudes from position S+1 onward, and is bounded by a constant depending only on s times Sσ²+R²S^{-2r}, with r=1/s−1/2.",
-      "note": "This translation uses an explicit permutation to form the decreasing sequence a_k required before (1.17) on PDF p. 11, and preserves the strict threshold |β_i|>σ and the exponent −2r. Requiring S>0 is the natural domain restriction for the S^{-2r} term.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": true
-      }
-     },
-     "readback": "For ordered β with positive R, 0<s≤1, and |β_i|≤R i^{-1/s}, if S is the number of coordinates exceeding σ, then the ideal proxy equals Sσ² plus the tail sum beyond the first S coordinates, and whenever S>0 that proxy is bounded by a constant depending only on s times Sσ²+R²S^{-2r}, where r=1/s−1/2.",
-     "note": "PDF p. 11 states (1.17): the sum of min(β_i²,σ²) equals Sσ² plus the tail after the first S ordered coordinates and is at most C(Sσ²+R²S^{-2r}), with r=1/s−1/2. The Lean index i+1 implements the printed 1-based k, the filter starting at S implements positions S+1 onward, and the S=0 negative-power issue is excluded from the inequality by the condition 0<S.",
-     "pair_key": "c6c1d55f96dfb361b2ecbbe10587992b6eedff6b0939bd834781f969b2c1b5dd"
-    }
    }
   },
   "A10232.claim_29": {

@@ -51552,6 +51552,47 @@
   "A10219.claim_57": {
    "original": "Let ${\\cal R}_\\Omega:\\R^{n_1\\times n_2}\\rightarrow \\R^{|\\Omega|}$ be\nthe sampling operator which extracts the observed entries, ${\\cal\nR}_\\Omega(\\mtx{X}) = (X_{ij})_{ij \\in\n  \\Omega}$, so that the constraint in \\eqref{eq:sdp} becomes ${\\cal\n  R}_\\Omega(\\mtx{X}) = {\\cal R}_\\Omega(\\mtx{M})$. Standard convex\noptimization theory asserts that $\\mtx{X}$ is solution to\n\\eqref{eq:sdp} if there exists a dual vector (or Lagrange multiplier)\n$\\lambda\\in\\R^{|\\Omega|}$ such that ${\\cal R}_\\Omega^* \\, \\lambda$ is\na {\\em subgradient} of the nuclear norm at the point $\\mtx{X}$, which\nwe denote by\n\\begin{equation}\n  \\label{eq:kkt}\n  {\\cal R}_\\Omega^* \\, \\lambda \\in \\partial \\|\\mtx{X}\\|_*\n\\end{equation}\n(see, e.g.~\\cite{BertsekasConvexBook}). Recall the definition of a\nsubgradient of a convex function $f : \\R^{n_1\n  \\times n_2} \\goto \\R$. We say that $\\mtx{Y}$ is a subgradient of $f$ at\n$\\mtx{X}_0$, denoted $\\mtx{Y} \\in \\partial f(\\mtx{X}_0)$, if\n\\begin{equation}\n  \\label{eq:subgradient}\n  f(\\mtx{X}) \\ge f(\\mtx{X}_0) + \\<\\mtx{Y}, \\mtx{X} - \\mtx{X}_0\\>\n\\end{equation}\nfor all $\\mtx{X}$.",
    "plain": "任意满足观测约束的 X、有支撑的次梯度 W。对所有同一观测下可行的 Y。nucSubgrad 是完整支撑不等式，supported 等同采样伴随的像。X 为核范数极小点，此处未要求唯一。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "Section 3, just before the subgradient formula, says: 'Standard convex optimization theory asserts that X is solution to (1.5) if there exists a dual vector (or Lagrange multiplier) such that RΩ*λ is a subgradient of the nuclear norm at the point X'. Support inside S is exactly the condition that the multiplier comes from the sampling adjoint, and the Lean conclusion is global nuclear-norm minimization over the feasible affine set.",
+     "readback": "For every finite real matrix size and observed-entry set S, if X and M agree on S, W is supported inside S, and W satisfies the subgradient inequality for the nuclear norm at X against every matrix Y, then X has nuclear norm at most that of every matrix agreeing with M on S.",
+     "at": "2027-01-02T04:36:15Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2027-01-01T17:32:30Z",
+      "verdict": "ok",
+      "readback": "For every pair of positive or possibly degenerate finite dimensions, every M and X and every observed set Ω, if X and M have equal sampled entries and there exists a dual function on Ω whose sampling adjoint is a nuclear-norm subgradient of X, then X is feasible and minimizes the nuclear norm among all matrices agreeing with M on Ω.",
+      "note": "The same sentence in Section 3 establishes the stated sufficient condition. `samplingAdjoint` produces a matrix supported on Ω, `IsSubgradient` is the printed inequality in (3.2), and `IsSolution` states feasibility together with minimality of the nuclear norm.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-02T04:36:15Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_57",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51575,42 +51616,6 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
-   },
-   "ai_pair": {
-    "key": "186fc57de5949cba56ca51f5fe9f01d2818df63d2bafcec4e6090d85c344f416",
-    "held": {
-     "verdict": "ok",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
-     "pair": {
-      "issue": 10219,
-      "at": "2027-01-01T17:32:30Z",
-      "verdict": "ok",
-      "readback": "For every pair of positive or possibly degenerate finite dimensions, every M and X and every observed set Ω, if X and M have equal sampled entries and there exists a dual function on Ω whose sampling adjoint is a nuclear-norm subgradient of X, then X is feasible and minimizes the nuclear norm among all matrices agreeing with M on Ω.",
-      "note": "The same sentence in Section 3 establishes the stated sufficient condition. `samplingAdjoint` produces a matrix supported on Ω, `IsSubgradient` is the printed inequality in (3.2), and `IsSolution` states feasibility together with minimality of the nuclear norm.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": true
-      }
-     },
-     "readback": "For every finite real matrix size and observed-entry set S, if X and M agree on S, W is supported inside S, and W satisfies the subgradient inequality for the nuclear norm at X against every matrix Y, then X has nuclear norm at most that of every matrix agreeing with M on S.",
-     "note": "Section 3, just before the subgradient formula, says: 'Standard convex optimization theory asserts that X is solution to (1.5) if there exists a dual vector (or Lagrange multiplier) such that RΩ*λ is a subgradient of the nuclear norm at the point X'. Support inside S is exactly the condition that the multiplier comes from the sampling adjoint, and the Lean conclusion is global nuclear-norm minimization over the feasible affine set.",
-     "pair_key": "186fc57de5949cba56ca51f5fe9f01d2818df63d2bafcec4e6090d85c344f416"
-    }
    }
   },
   "A10219.claim_62": {
