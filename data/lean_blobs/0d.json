@@ -52239,11 +52239,11 @@
      "at": "2027-01-02T13:47:21Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ],
     "lsp_stuck": {
      "key": "b7decccad3615d9131e3aff87738c77b70233c66b52ba91662466e0276de942a",
-     "at": "2027-01-02T11:51:31Z"
+     "at": "2027-01-02T16:12:01Z"
     }
    }
   },
@@ -52346,7 +52346,7 @@
      "at": "2027-01-02T15:24:48Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ],
     "mcp_stuck": {
      "key": "be27b028797f50055c523df6bee8974e1ffd75434ea43a2999eb54c9721fa970",
@@ -52370,7 +52370,7 @@
      "at": "2027-01-02T15:24:44Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "mcp_stuck": {
      "key": "00c2a5fd0012acea24f6a5287de4c8db1e09ab35336fef974c1257050778f584",
@@ -52457,18 +52457,8 @@
     "source_recovered": true
    },
    "ai_equiv": {
-    "tries": 0,
-    "mcp_stuck": {
-     "key": "3d6bad4851d9f127433a9162b8ccdfc86ca01d952d5bde1fe61636b8239dc28e",
-     "at": "2027-01-02T13:01:10Z"
-    },
-    "lsp_stuck": {
-     "key": "e00ae3e01b7fae20a4723f83555c8d4fd811ca3e2838dbd00156d900c3ff64f6",
-     "at": "2027-01-02T15:25:07Z"
-    },
-    "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
-    ]
+    "tries": 1,
+    "errors": []
    }
   },
   "A10234.claim_5": {
@@ -52485,7 +52475,7 @@
     "tries": 1,
     "mcp_stuck": {
      "key": "eb5ff7853e4598d69a65e960dbbe42aa778db7927a028cf19c95a35172ad03ac",
-     "at": "2027-01-02T11:45:45Z"
+     "at": "2027-01-02T16:25:03Z"
     },
     "lsp_stuck": {
      "key": "323f96d4e8439d2ed3eec488e201e6b11a721e50a5281b33d9e1e9791d6ec8e7",
@@ -52757,7 +52747,7 @@
     "tries": 0,
     "mcp_stuck": {
      "key": "10b57e85909e16c57882a589c8fd4540f00c24dd9575886f48fb11c6ca995c9d",
-     "at": "2027-01-02T10:59:43Z"
+     "at": "2027-01-02T16:25:02Z"
     },
     "lsp_stuck": {
      "key": "c3d500b0a56e1bb4f207ca0600559fb87c837fd782443c3f52db3978ca1086f1",
@@ -53386,6 +53376,33 @@
   "A10265.claim_36": {
    "original": "As an alternative to greedy layerwise pre-training, \\cite{Glorot2010} proposed choosing appropriately scaled initial conditions on weights that would preserve the norm of typical error vectors as they were backpropagated through the deep network. In our context, the appropriate norm-preserving scaling for the initial condition of an $N$ by $N$ connectivity matrix $W$ between any two layers corresponds to choosing each weight i.i.d. from a zero mean Gaussian with standard deviation $1/\\sqrt{N}$.  With this choice, $\\langle v^T W^T W v \\rangle_W = v^T v$, where $\\langle \\cdot \\rangle_W$ denotes an average over distribution of the random matrix $W$.  Moreover, the distribution of $v^T W^T W v$ concentrates about its mean for large $N$. Thus with this scaling, in linear networks, both the forward propagation of activity, and backpropagation of gradients is typically norm-preserving.  However, with this initialization, the learning time with depth on linear networks trained on MNIST grows with depth (Fig. \\ref{dynamic_crit}A, left, blue). This growth is in distinct contradiction with the theoretical prediction, made above, of depth independent learning times starting from the decoupled submanifold of weights with composite mode strength $O(1)$.  This suggests that the scaled random initialization scheme, despite its norm-preserving nature, does not find this submanifold in weight space.  In contrast, learning times with greedy layerwise pre-training do not grow with depth (Fig. \\ref{dynamic_crit}A, left, green curve hiding under red curve), consistent with the predictions of our theory (as a technical point: note that learning times under greedy pre-training initialization in Fig. \\ref{dynamic_crit}A are faster than those obtained in  Fig. \\ref{depth_dependence_fig} by explicitly choosing a point on the decoupled submanifold, because there the initial mode strength was chosen to be small ($u=0.001$) whereas greedy pre-training finds a composite mode strength closer to $1$).",
    "plain": "任意 n>0 和满足逐行二阶矩的权重概率律、任意确定向量。同一行每对条目乘积可积，期望为 δⱼₖ/n。平方长度取坐标平方和，独立 N(0,1/n) 满足所用矩条件。W 作用后平方长度的期望等于输入平方长度。逐行展开再积分，没有将期望范数替换成均方根。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "problem",
+     "note": "PDF p. 10 specifies \"choosing each weight i.i.d. from a zero mean Gaussian with standard deviation $1/\\sqrt{N}$\" and then gives $\\langle v^T W^T W v\\rangle_W=v^T v$. Lean replaces that concrete i.i.d. Gaussian law by an arbitrary probability distribution with only the relevant isotropic same-row second moments, so it states a strictly broader result and drops the printed distributional hypothesis.",
+     "readback": "For every n > 0, if a probability measure on n-by-n matrices has same-row second moments E[W_ij W_ik] equal to 1/n for j = k and 0 otherwise, then for every vector x the expected squared Euclidean norm of Wx equals the squared norm of x.",
+     "at": "2027-01-02T16:14:28Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-30T09:31:44Z",
+      "verdict": "ok",
+      "readback": "For every N > 0 and every vector v in R^N, if the N×N weight entries are independent centered Gaussian variables of variance 1/N, then the expectation of vᵀWᵀWv equals vᵀv.",
+      "note": "This matches PDF p. 10: each weight is i.i.d. zero-mean Gaussian with standard deviation $1/\\sqrt N$, and \"$\\langle v^T W^T W v\\rangle_W=v^Tv$\". Lean uses the product Gaussian measure with variance $(1/\\sqrt N)^2$ and evaluates exactly that quadratic expression.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -54550,6 +54567,42 @@
      "harness": "antigravity",
      "harness_version": "unknown",
      "effort": "xhigh"
+    }
+   },
+   "ai_pair": {
+    "key": "50b8eb3168633b65c87e23f73fd7b9b1ccf4fc73374a70150994ccd421ef5f1c",
+    "held": {
+     "verdict": "ok",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 11585,
+      "at": "2027-01-02T14:06:03Z",
+      "verdict": "ok",
+      "readback": "There is a constant C ≥ 0 such that for every positive n and d, there is an implementable stochastic binary quantization protocol whose expected per-client communication is at most d + C(log(dn)+1), whose total expected communication is at most n times that quantity, and whose decoded scalar precision is sufficient to reproduce the stochastic binary estimate.",
+      "note": "This matches Lemma 1's requirement that stochastic binary quantization uses d + Õ(1) bits per client and total communication at most n(d + Õ(1)). The scalar bound |s| ≤ ‖v‖₂ is valid for coordinate extrema, and the logarithmic bases differ only inside the unspecified Õ(1) term.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "There is a universal constant C such that for every positive n and d and every N ≥ 0, a prefix-free encoder/decoder approximates every stochastic-binary-quantization output for vectors within squared norm N² to error N/(nd)³, while the total encoded length for every bit outcome vector is at most n(d + C(log₂(dn)+1)).",
+     "note": "This matches Section 2.1, Lemma 1: “stochastic binary quantization … uses d + Õ(1) bits per client” and hence at most n(d + Õ(1)) total bits. The approximation formulation preserves the quantized binary endpoints, and d,n are positive so the displayed denominators are nondegenerate.",
+     "pair_key": "50b8eb3168633b65c87e23f73fd7b9b1ccf4fc73374a70150994ccd421ef5f1c"
     }
    }
   },

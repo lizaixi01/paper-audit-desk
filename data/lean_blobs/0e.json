@@ -51257,7 +51257,7 @@
      "at": "2027-01-02T13:47:28Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ],
     "lsp_stuck": {
      "key": "38d4667f839950398b558da8bff1df31971bf6e9ed60858b5987ec3df4d91715",
@@ -51993,6 +51993,42 @@
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
+   },
+   "ai_pair": {
+    "key": "babdc0726761f32d2d5d54dc593a72e43fe8e9145366123bb564b8b2d96c96fe",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": false,
+      "definitions": false,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10265,
+      "at": "2027-01-01T10:35:21Z",
+      "verdict": "ok",
+      "readback": "Within the paper's SVD and pretraining setting—orthogonal Q, U, V and R2, diagonal nonnegative singular values, positive diagonal D whose squares give M, and W21 = R2 D Qᵀ—the first-layer weights can simultaneously be written as R2 D1 Vᵀ with positive diagonal D1 and D1² = M if and only if Q = V.",
+      "note": "The relevant printed claim is on PDF p. 9: the pretrained condition $W^{21}=R_2M^{1/2}Q^T$ can be decoupled for the fine-tuning SVD only if $Q=\\rs$, i.e. equation (18). Lean preserves the SVD hypotheses and positive square-root condition, under which cancellation of the invertible D makes the equivalence valid.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For all n, orthogonal Q, V, R and diagonal F, if some diagonal D satisfies R F Qᵀ = R D Vᵀ, then Q = V; and whenever Q = V, R F Qᵀ = R F Vᵀ.",
+     "note": "PDF p. 9 states, in the pretraining setup with $M$ a diagonal matrix approaching the identity, \"Clearly, this will be possible only if $Q = \\rs$.\" Lean drops the positive square-root relation between the two diagonals: taking F = D = 0 makes R F Qᵀ = R D Vᵀ for arbitrary Q and V, so its asserted conclusion Q = V is false. The first translation therefore does not isolate the condition used by the paper.",
+     "pair_key": "babdc0726761f32d2d5d54dc593a72e43fe8e9145366123bb564b8b2d96c96fe"
+    }
    }
   },
   "A10265.claim_38": {
