@@ -51208,7 +51208,7 @@
      "at": "2027-01-02T04:54:36Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ],
     "lsp_stuck": {
      "key": "38d4667f839950398b558da8bff1df31971bf6e9ed60858b5987ec3df4d91715",
@@ -53043,6 +53043,21 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "204b397a1086a9c65f0da03d41ea3ff93e75f26c0ed01c92a4b6e18d5bcc7cb4",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "The hypotheses differ at the standing lower bound on sqrt(d-1): the first statement has only p.localRange and p.d11 K (whose p.d10 gives `((p.w : ℝ)+1)^2 * 2 ^ (2*p.w+10) ≤ scale p.d`, plus `2^8 * ((p.w : ℝ)+1) * K ≤ scale p.d`), with no 45-exponent bound, whereas the second has `parameters ... ((ω : ℝ) + 1) * 2 ^ (2 * ω + 45) ≤ Real.sqrt ((d : ℝ) - 1)` in addition to the same max-bound in claim_1.",
+      "why": "The paper's standing assumption says `Throughout the paper, we fix constants ... \\sqrt{d-1}\\geq (\\n+1)2^{2\\omega+45}`, while Proposition 11.1 separately assumes `\\sqrt{d-1}\\geq \\max\\{(\\n+1)^2 2^{2\\n+10}, 2^8(\\n+1)K\\}`; the second Lean statement keeps both printed bounds, whereas the first omits the 45-exponent standing hypothesis.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A11319.claim_28": {
