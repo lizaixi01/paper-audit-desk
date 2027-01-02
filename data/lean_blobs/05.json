@@ -53229,34 +53229,14 @@
   "A11509.claim_1": {
    "original": "\\begin{lemma}\\label{lem:project}\nSuppose $\\hphi$ is a solution to the strong hierarchical lasso problem\n\\eqref{eq:hiernet} [taking $q(\\beta_0,\\beta,\\Theta)$ to be the\\vadjust{\\goodbreak}\nquadratic loss] with $\\A(\\hphi)=\\{i\\dvtx [D\\hphi]_i>0\\}.$ Then,\n$\\hphi$ can be written in terms of $\\A(\\hphi)$ and $y$ as\n%\n\\[\n\\hphi=(\\tX P_{\\ns(L)\\cap\\ns(D_{-\\A(\\hphi)})})^+\\bigl(y-\\bigl(P_{\\ns(L)\\cap\n\\ns\n(D_{-\\A(\\hphi)})}\\tX^T\n\\bigr)^+w\\bigr)+b,\n\\]\n%\nwhere $b\\in\\ns(\\tX)\\cap\\ns(L)\\cap\\ns(D_{-\\A(\\hphi)})$ satisfies\n%\n\\[\nD_{i}\\bigl[(\\tX P_{\\ns(L)\\cap\\ns(D_{-\\A(\\hphi)})})^+\\bigl(y-\\bigl(P_{\\ns(L)\\cap\\ns(D_{-\\A\n(\\hphi\n)})}\n\\tX^T\\bigr)^+w\\bigr)+b\\bigr]>0\n\\]\n%\nfor all $i\\in\\A(\\hphi)$.\\vspace*{-3pt}\n\\end{lemma}",
    "plain": "考虑 (5) 的平方损失强层级 lasso。取任意维数及 λ≥0。按原文把响应、主效应列及交互列居中，消去自由截距。在非负的 a=β⁺、b=β⁻ 和对称零对角矩阵 T=Θ 中，要求每行 ∑ₖ|Tⱼₖ|≤aⱼ+bⱼ。拟合值为 U(a−b)+Z vec(T)/2，目标为残差平方和的一半加 λ∑ⱼ(aⱼ+bⱼ)+(λ/2)∑ⱼₖ|Tⱼₖ|。在附录的拆分问题中，x=(a,b,R⁺,R⁻)，X̃=(U,−U,Z/2,−Z/2)，w 在主效应和交互坐标上分别取 λ 与 λ/2。Dx≥0 表示逐坐标非负且 ∑ₖ(R⁺ⱼₖ+R⁻ⱼₖ)≤aⱼ+bⱼ。Lx=0 表示 T=R⁺−R⁻ 对称且两组对角各为零。对称条件用 (5) 和 L1729 的 Tⱼₖ−Tₖⱼ=0。引理后 L1896 的 R8 印为两项相加，与该定义冲突。对两类 x 都有下述分解。第一类是使 ‖y−X̃x‖²/2+⟨w,x⟩ 在 Dx≥0、Lx=0 下最小的每个拆分解，包括 λ=0 时交互正负部同时为正的非规范解。第二类来自 (5) 的每个全局极小解，保留 a,b，取 R⁺=max(T,0)、R⁻=max(−T,0)。两类均允许主效应正负分量同时为正。对给定的 x 取其自身的 A={i | (Dx)ᵢ>0}，令 S=ker L∩ker D₋ₐ，其中 D₋ₐ 保留 A 之外的行。令 P 为投到 S 的正交投影，⁺ 表示 Moore–Penrose 逆。取 c=(X̃P)⁺(y−(PX̃ᵀ)⁺w)，则对该 x 存在同一个 r∈ker X̃∩S 使 x=c+r 且对所有 i∈A 有 (D(c+r))ᵢ>0。r 即原文末项 b。Lean 允许一般有限维实内积空间中的任意列和响应，包含原文设计。",
-   "attached": {
-    "kind": "prove",
-    "user": "qinruizhang001-hash",
-    "issue": 11509,
-    "at": "2027-01-02T03:24:38Z",
-    "module": "Audit.A11509",
-    "name": "prove_claim_1",
-    "agent": {
-     "model": "gpt-6",
-     "harness": "codex",
-     "harness_version": "unknown",
-     "effort": "unknown"
-    }
-   },
-   "ai_pair": {
-    "key": "d0e5bb1654d1dc6910f71b82d1e538255f4be9a2094464ae57cb9307e3e6550d",
-    "held": {
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 11509,
      "verdict": "problem",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
+     "note": "第二版与原文有出入，需复查两版。The paper's sentence in Appendix Lemma 1 is specifically: “Suppose \\hphi is a solution to the strong hierarchical lasso problem \\eqref{eq:hiernet} [taking q to be the quadratic loss]”. This translation instead states a strictly stronger theorem for an arbitrary quadratic program and arbitrary matrices Xtilde, D, L, w, so it omits the printed requirement that these arise from the strong hierarchical lasso with its symmetry, zero-diagonal and row-ℓ1 hierarchy structure and nonnegative λ weights. Its projection and Moore–Penrose algebra otherwise faithfully matches the printed formula.",
+     "readback": "For every p, every finite-dimensional real inner-product response space F, columns U and Z, λ ≥ 0, and response y, if x minimizes the centered quadratic strong-hierarchical-lasso objective in the expanded coordinates (β+,β−,Θ+,Θ−), subject to nonnegativity, Θ+−Θ− symmetry, zero diagonal, and the row-ℓ1 hierarchy constraints, then the orthogonal projection P onto the nullspace of the equality constraints and inactive inequality rows gives x = (XP)⁺(y−(PX*)⁺w)+r with r in ker(X) intersected with that nullspace, and all active inequality rows remain strictly positive; the same conclusion is asserted for the lift of every minimizer expressed in the signed (β+,β−,Θ) coordinates.",
+     "at": "2027-01-02T13:00:44Z",
      "pair": {
       "issue": 11535,
       "at": "2027-01-02T08:12:36Z",
@@ -53273,10 +53253,21 @@
        "junk_values": true,
        "as_printed": true
       }
-     },
-     "readback": "For every p, every finite-dimensional real inner-product response space F, columns U and Z, λ ≥ 0, and response y, if x minimizes the centered quadratic strong-hierarchical-lasso objective in the expanded coordinates (β+,β−,Θ+,Θ−), subject to nonnegativity, Θ+−Θ− symmetry, zero diagonal, and the row-ℓ1 hierarchy constraints, then the orthogonal projection P onto the nullspace of the equality constraints and inactive inequality rows gives x = (XP)⁺(y−(PX*)⁺w)+r with r in ker(X) intersected with that nullspace, and all active inequality rows remain strictly positive; the same conclusion is asserted for the lift of every minimizer expressed in the signed (β+,β−,Θ) coordinates.",
-     "note": "第二版与原文有出入，需复查两版。The paper's sentence in Appendix Lemma 1 is specifically: “Suppose \\hphi is a solution to the strong hierarchical lasso problem \\eqref{eq:hiernet} [taking q to be the quadratic loss]”. This translation instead states a strictly stronger theorem for an arbitrary quadratic program and arbitrary matrices Xtilde, D, L, w, so it omits the printed requirement that these arise from the strong hierarchical lasso with its symmetry, zero-diagonal and row-ℓ1 hierarchy structure and nonnegative λ weights. Its projection and Moore–Penrose algebra otherwise faithfully matches the printed formula.",
-     "pair_key": "d0e5bb1654d1dc6910f71b82d1e538255f4be9a2094464ae57cb9307e3e6550d"
+     }
+    }
+   ],
+   "attached": {
+    "kind": "prove",
+    "user": "qinruizhang001-hash",
+    "issue": 11509,
+    "at": "2027-01-02T03:24:38Z",
+    "module": "Audit.A11509",
+    "name": "prove_claim_1",
+    "agent": {
+     "model": "gpt-6",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown"
     }
    }
   },
