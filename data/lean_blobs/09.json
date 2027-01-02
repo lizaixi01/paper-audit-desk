@@ -28901,6 +28901,40 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The Lean counterexample instantiates Section 5's Theorem 5.4 at the boundary t=1 (m=12, n=4097, δ=655): the t=1 value δ5=653 omits coset leaders 661, 683 and 685, so the asserted dimension 81 contradicts the proved lower bound 137. This also falsifies the t=1 case of Theorem 5.2's top-five list (the actual fifth largest is 685), but it is a finite endpoint failure of the m=8t+4 family rather than a whole-family failure; the paper's main contributions for t≥2 survive. Thus the culminating theorem is directly affected only in this boundary case.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ffa.2018.09.005",
+      "venue": "Finite Fields and Their Applications",
+      "year": 2019,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "t = 1 m = 12 n = 4097 delta = 655\ndelta_i = [723, 717, 693, 691, 653]\nApplicable clause i = 4 with bounds 655 <= 655 <= 691\nnumber of distinct cosets in T_delta = 165\npossible coset sizes = [8, 24]\n|T_delta| = 3944\nclaimed dimension = 81\nactual dimension n - |T_delta| = 153\ndimension mismatch = True\nCONFIRMED\n",
+     "script": "# Independent check of Theorem 5.4 of arXiv:1803.02731v1\n# using the paper's definitions and exact integer arithmetic.\n\ndef exact_div(a, b):\n    q, r = divmod(a, b)\n    if r != 0:\n        raise ValueError(\"non-exact division\")\n    return q\n\n# The instance used by the Lean refutation: t = 1, delta = 655.\nt = 1\ndelta = 655\n\n# m = 8t + 4, n = 2^m + 1\nm = 8 * t + 4\nn = (1 << m) + 1\n\nassert m == 12\nassert n == 4097\nassert delta % 2 == 1\n\n# Theorem 5.2 / the paper's delta_i for t = 1.\ndelta1 = exact_div(3 * n, 17)\nassert t == 1\ndelta2 = delta1 - 6\ndelta3 = delta2 - 24\ndelta4 = delta3 - 2\ndelta5 = delta4 - 38\ndeltas = [delta1, delta2, delta3, delta4, delta5]\n\nprint(\"t =\", t, \"m =\", m, \"n =\", n, \"delta =\", delta)\nprint(\"delta_i =\", deltas)\n\n# Find the applicable clause among\n# delta_{i+1} + 2 <= delta <= delta_i, i = 1,2,3,4.\nbranch_i = None\nclaimed_k = None\nfor i in range(1, 5):\n    lo = deltas[i] + 2       # delta_{i+1} + 2\n    hi = deltas[i - 1]       # delta_i\n    if lo <= delta <= hi:\n        branch_i = i\n        claimed_k = 2 * m * (i - 1) + 9\n        print(\"Applicable clause i =\", i, \"with bounds\", lo, \"<=\", delta, \"<=\", hi)\n        break\n\nassert branch_i == 4\nassert claimed_k == 81\n\n# Paper definition of binary q-cyclotomic coset modulo n, q = 2:\n# C_x = {x, 2x, 2^2 x, ...} mod n.\ndef cyclotomic_coset(x):\n    result = set()\n    y = x % n\n    while y not in result:\n        result.add(y)\n        y = (2 * y) % n\n    return frozenset(result)\n\n# Narrow-sense defining set:\n# T_delta = C_1 union C_2 union ... union C_{delta-1}.\ndefining_set = set()\ndistinct_cosets = set()\n\nfor x in range(1, delta):       # 1, 2, ..., delta - 1\n    c = cyclotomic_coset(x)\n    defining_set.update(c)\n    distinct_cosets.add(c)\n\nunion_size = len(defining_set)\nactual_k = n - union_size\n\nprint(\"number of distinct cosets in T_delta =\", len(distinct_cosets))\nprint(\"possible coset sizes =\", sorted({len(c) for c in distinct_cosets}))\nprint(\"|T_delta| =\", union_size)\nprint(\"claimed dimension =\", claimed_k)\nprint(\"actual dimension n - |T_delta| =\", actual_k)\n\n# The printed theorem requires dimension claimed_k.  A mismatch already\n# refutes the statement; the BCH bound provides d >= delta automatically.\nstatement_fails = (actual_k != claimed_k)\n\nprint(\"dimension mismatch =\", statement_fails)\nprint(\"CONFIRMED\" if statement_fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 5 节的定理 5.4，在 t=1（即 m=12、n=4097）且 δ=655 时，窄义 BCH 码 C(n,2,δ,1) 的维数应为 81，实际是 137。",
+    "at": "2027-01-02T07:25:35Z",
+    "passed": true,
+    "publish_at": "2027-01-02T07:25:35Z"
    }
   },
   "A3728.claim_1": {

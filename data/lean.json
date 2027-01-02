@@ -111601,7 +111601,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    }
   },
   "A9827": {
@@ -114689,7 +114689,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
    }
   },
   "A10056s2": {
@@ -115323,7 +115323,8 @@
    "package": true,
    "review_first": true,
    "ai_review": {
-    "tries": 0
+    "tries": 0,
+    "error": "没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
    },
    "coverage": {
     "results": [
@@ -115566,7 +115567,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
    },
    "coverage": {
     "results": [
@@ -126995,7 +126996,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+    "error": "HTTP 402 free: {\"error\":{\"message\":\"Insufficient balance: apikey status is overdue\",\"type\":\"insufficient_balance\",\"code\":\"insufficient_balance\"},\"trace_id\":\"e8a6a1e74c6144e19629a14d687b6dbe\",\"request_id\":\"f2975cc1-ec6d-4cde-9992-dd44baa04f77\"}"
    },
    "coverage": {
     "results": [
@@ -435600,7 +435601,9 @@
    },
    "ai_equiv": {
     "tries": 1
-   }
+   },
+   "judge_tries": 0,
+   "judge_error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
   },
   "A3722.claim_5": {
    "id": "A3722.claim_5",
@@ -436513,10 +436516,10 @@
    "view": {
     "equiv": true,
     "confirmed": true,
-    "public": false,
-    "step": "gate_wait"
+    "public": true,
+    "step": "done"
    },
-   "severity": "实质性",
+   "severity": "轻微",
    "ai_second": {
     "tries": 2
    },
@@ -436526,6 +436529,31 @@
    },
    "ai_equiv": {
     "tries": 1
+   },
+   "judge_tries": 1,
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ffa.2018.09.005",
+      "venue": "Finite Fields and Their Applications",
+      "year": 2019,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true
+    },
+    "fact": "按论文第 5 节的定理 5.4，在 t=1（即 m=12、n=4097）且 δ=655 时，窄义 BCH 码 C(n,2,δ,1) 的维数应为 81，实际是 137。",
+    "at": "2027-01-02T07:25:35Z",
+    "passed": true,
+    "publish_at": "2027-01-02T07:25:35Z"
    }
   },
   "A3722.claim_25": {
@@ -910407,7 +910435,7 @@
    "lean_blobs/06.json": "2d383e8737325ec1149d4d62ebc32834786f044618fb5a78160964c6d27478b5",
    "lean_blobs/07.json": "85fc1949c3998f73645b27619826674007e5efceff84b465a86fe2910d526d93",
    "lean_blobs/08.json": "e30a269c70a2f70666f8dc45f0ab07abff28bedd1611cb4494a5ffe51bea2aa1",
-   "lean_blobs/09.json": "1f991b50aa128b44a2feb08f55d2463ce830347f04f754bf5faf98ae2670f6a3",
+   "lean_blobs/09.json": "61b3177496aad8107e60c5152404d54aa9a53ccc2dd18e3f15de5173ad6eb357",
    "lean_blobs/0a.json": "fd9bd9d39bc399ab703277fa2809b84f16a3a5f89b7759fbc824ab6b5d8f9658",
    "lean_blobs/0b.json": "b8f54ba8dbb9511809c8937d1e3fd4b2c487f9885d2c1a976836735d2c527923",
    "lean_blobs/0c.json": "289c095fc15a7b56e9abbd65134c0b7371c5e6f6548b8cfb64eecd2aac3489f0",
