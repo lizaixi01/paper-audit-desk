@@ -56566,6 +56566,42 @@
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
+   },
+   "ai_pair": {
+    "key": "8c440966567bb073bbfc2895e7acd61d4b5f2e22d4bd45d922f315936f316a69",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": false,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10265,
+      "at": "2027-01-02T13:42:38Z",
+      "verdict": "problem",
+      "readback": "For every finite width N > 0 and every odd nonlinearity having finite limits at ±∞, there is a critical gain and positive limiting variance function such that, for every gain g, every sequence of orthogonal N×N matrices and every initial vector obeying the layer recursion, the empirical squared norm converges to zero when g is below the threshold and has the same positive limit for all initial vectors when g is above it.",
+      "note": "PDF p. 12 only states the gain-dependent population behavior after the Gaussian mean-field argument of Appendix pp. 20–21, saying it captures the dynamics approximately and presenting numerical checks. Lean instead asserts exact convergence for every finite N, every realization of orthogonal matrices, and every initial vector; in particular the permitted initial vector x_0 = 0 remains zero while g > gc but the conclusion requires convergence to a strictly positive q∞(g). It also omits continuity and any monotonicity assumptions.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For every continuous odd function φ with a strictly positive limit a at +∞ and limit -a at -∞, there is a strictly positive critical gain gc such that every positive starting population variance converges to zero under the Gaussian integral iteration when 0 < g < gc, while when g > gc there is one positive w to which every positive starting value converges.",
+     "note": "PDF pp. 11–12 asserts the gain transition for odd saturating nonlinearities and writes the limiting behavior of the population variance, while Appendix p. 21 derives it after assuming a Gaussian approximation to the distribution across neurons. Lean turns the integral recursion into an exact map and claims global convergence from every q > 0 for every merely continuous odd saturating φ; that sharp one-basin conclusion is not guaranteed without monotonicity or contraction assumptions, and an odd saturating function with non-Lipschitz behavior near zero already destroys a common threshold for 0 and a positive fixed point.",
+     "pair_key": "8c440966567bb073bbfc2895e7acd61d4b5f2e22d4bd45d922f315936f316a69"
+    }
    }
   },
   "A10265.claim_44": {
@@ -56650,6 +56686,42 @@
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
+   },
+   "ai_pair": {
+    "key": "efe7d4a8ac17d8f69243b93250293cec5c13c8a23b1489ee6a53e28d3bc7adbe",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": true,
+      "hypotheses": true,
+      "conventions": true,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": true
+     },
+     "pair": {
+      "issue": 10265,
+      "at": "2027-01-02T13:42:38Z",
+      "verdict": "problem",
+      "readback": "For positive τ, c0 and s, it identifies the unique fixed angle arsinh(s/c0), claims no globally defined solution on all real times with a different initial angle can ever equal that angle, and also rewrites the cutoff equation sinh θ_f = (1−ε)s/c0 as ab = (1−ε)s whenever ab = c0 sinh θ_f.",
+      "note": "The printed result on PDF p. 16 concerns forward evolution and finite-time inaccessibility of the fixed point. Lean requires differentiability on every real t; for this ODE every nonconstant solution blows up at a finite negative time, so the implication with θ(0) ≠ arsinh(s/c0) has no globally defined nonconstant antecedent and becomes vacuous. The added cutoff identity is algebraically correct, but it does not repair the changed time domain, and ε is left unrestricted.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": false,
+       "conventions": false,
+       "definitions": true,
+       "satisfiable": false,
+       "junk_values": true,
+       "as_printed": false
+      }
+     },
+     "readback": "For positive τ, s and c, sinh θ = s/c has the unique real solution w = arsinh(s/c); and any forward solution (t ≥ 0) of τ θ' = s − c sinh θ whose value at time zero is not w can never equal w at any later nonnegative time.",
+     "note": "第二版与原文有出入，需复查两版。The printed result on PDF p. 16 concerns forward evolution and finite-time inaccessibility of the fixed point. Lean requires differentiability on every real t; for this ODE every nonconstant solution blows up at a finite negative time, so the implication with θ(0) ≠ arsinh(s/c0) has no globally defined nonconstant antecedent and becomes vacuous. The added cutoff identity is algebraically correct, but it does not repair the changed time domain, and ε is left unrestricted.",
+     "pair_key": "efe7d4a8ac17d8f69243b93250293cec5c13c8a23b1489ee6a53e28d3bc7adbe"
+    }
    }
   },
   "A10265.claim_54": {
@@ -57823,6 +57895,42 @@
      "harness_version": "unknown",
      "effort": "xhigh"
     }
+   },
+   "ai_pair": {
+    "key": "5d1616bd04c877ce5a0f895f996ebae097d45d340b6aafc4f1c8b1496c2d4877",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": false,
+      "hypotheses": true,
+      "conventions": false,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 11579,
+      "at": "2027-01-02T13:53:28Z",
+      "verdict": "ok",
+      "readback": "There is a universal C > 0 such that for every n,d ≥ 1, k > 2, and positive N, there is a k-level quantizer implementation whose decoded bin vector is exact, whose reconstructed minimum and scale have error at most N/(nd)³ under the stated norm and scale bounds, and whose expected encoded length is at most d·⌈log₂ k⌉ + C(log(dn)+1) per client and n times that in total.",
+      "note": "Lemma 5 states the d⌈log₂ k⌉ + Õ(1) per-client and n(d⌈log₂ k⌉ + Õ(1)) total bound, both retained here. The strict k > 2 condition matches the paper, and Nat.ceil(logb₂ k) is the printed ceiling of the base-2 logarithm.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "There is a universal positive C such that for every positive n and d, every k ≥ 2, and every N ≥ 0, a prefix-free encoding of the k-level quantizer outputs exists with decoding error at most 3N/(nd)³ whenever max(X_i) − min(X_i) ≤ s_i ≤ 2N and ‖X_i‖₂ ≤ N, and with total encoded length at most n(d·clog₂(k) + C(log₂(dn)+1)).",
+     "note": "Lemma 5 says that stochastic k-level quantization “uses d⌈log(k)⌉ + Õ(1) bits per client” and gives the total bound with ⌈log₂ k⌉. The Lean uses Nat.clog 2 k correctly, but it allows k = 2; the paper's quantization section defines k as “a positive integer larger than 2,” which requires strict inequality 2 < k.",
+     "pair_key": "5d1616bd04c877ce5a0f895f996ebae097d45d340b6aafc4f1c8b1496c2d4877"
+    }
    }
   },
   "A11539.claim_10": {
@@ -57840,6 +57948,42 @@
      "harness": "antigravity",
      "harness_version": "unknown",
      "effort": "xhigh"
+    }
+   },
+   "ai_pair": {
+    "key": "c6bdcf63ccb82d7db7aeeb6218ea52a48e9f0a34e6fd14f821d9b82b570cb9c2",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": true,
+      "bounds": false,
+      "hypotheses": true,
+      "conventions": false,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 11580,
+      "at": "2027-01-02T13:59:36Z",
+      "verdict": "ok",
+      "readback": "There is a constant C ≥ 0 such that for every n,d ≥ 1 and every integer k > 2, there is a per-client prefix-free code for all k-level bin vectors whose probability-weighted code length, plus an O(log₂(dn)) scalar header, is at most n[d(2 + log₂(((k−1)²)/(2d)+5/4)) + k log₂((d+k)e/k) + C log(dn)] using the quantization scale √2‖X_i‖₂.",
+      "note": "This implements the exact bound in Section 4, Theorem 4, including log base 2 in the two main terms and the factor (d+k)e/k. The strict condition k > 2 agrees with the paper's definition of k, and the unspecified Õ(1) term is absorbed by C(log(dn)+1).",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every positive n and d, every k at least 2, and every radius N ≥ 0, there exist a prefix-free encoder and decoder for the k-level quantized output so that vectors of squared norm at most N² are decoded within 3N/(nd)³ coordinatewise, and using s_i = √2·‖X_i‖₂ the expected per-vector code lengths summed over clients are bounded by n times [d(2 + log₂((k−1)²/(2d)+5/4)) + k log₂((d+k)e/k) + O(log₂(dn))].",
+     "note": "Theorem 4 gives the stated logarithmic communication bound when s_i = √2‖X_i‖₂, and the formula itself is preserved. However, the paper says at the start of the k-level quantization section, “Let k be a positive integer larger than 2,” whereas the Lean statement only requires 2 ≤ k and therefore includes the boundary value k = 2 that the printed context excludes.",
+     "pair_key": "c6bdcf63ccb82d7db7aeeb6218ea52a48e9f0a34e6fd14f821d9b82b570cb9c2"
     }
    }
   },

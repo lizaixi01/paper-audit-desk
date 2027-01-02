@@ -53924,6 +53924,42 @@
     "errors": [
      "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
+   },
+   "ai_pair": {
+    "key": "78ed8bb4c8149eaf88c0ec783f9d7b4773d902c82db2a17c601684b07bffbdee",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": true,
+      "hypotheses": false,
+      "conventions": false,
+      "definitions": false,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-31T15:32:23Z",
+      "verdict": "ok",
+      "readback": "For every n and every pair of n-by-n real matrices wb, wa, if Q is orthogonal and m has strictly positive entries, then wb wa = Q diag(m) Qᵀ holds if and only if there is an invertible C with wb = Q diag(√m_i) C⁻¹ and wa = C diag(√m_i) Qᵀ.",
+      "note": "The quoted source is PDF p. 9: \"$\\wb=QM^{1/2}C^{-1}$ and $\\wa=CM^{1/2}Q^T$ where $C$ is any invertible matrix\", following $\\wb\\wa=QMQ^T$. Lean correctly states the equivalent existence and uniqueness-of-factorization characterization with the common positive square root and an invertible C.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every natural size n and every n-by-n real matrices Q, F and C, if Q is orthogonal, F has zero off-diagonal entries, and det C is nonzero, then (Q F C⁻¹)(C F Qᵀ) equals Q F² Qᵀ.",
+     "note": "PDF p. 9 says: \"Hence in general, $\\wb=QM^{1/2}C^{-1}$ and $\\wa=CM^{1/2}Q^T$ where $C$ is any invertible matrix.\" The Lean statement only verifies the cancellation identity for an already supplied Q, F and C; it neither quantifies the given weights nor asserts that such an invertible middle factor exists. It also replaces M^{1/2} by an arbitrary diagonal matrix F.",
+     "pair_key": "78ed8bb4c8149eaf88c0ec783f9d7b4773d902c82db2a17c601684b07bffbdee"
+    }
    }
   },
   "A10265.claim_66": {
@@ -55363,6 +55399,42 @@
      "harness": "antigravity",
      "harness_version": "unknown",
      "effort": "xhigh"
+    }
+   },
+   "ai_pair": {
+    "key": "77d9659821e2b5ef9a1ea496199a2e32e4473ff3c9fac515c6b82fc107625f1b",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": false,
+      "hypotheses": true,
+      "conventions": false,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 11583,
+      "at": "2027-01-02T14:02:25Z",
+      "verdict": "ok",
+      "readback": "For every positive n and d, every integer k > 2, every probability space of random orthogonal matrices with measurable entries, and every array X, the integrated stochastic-rotated-quantization error is at most d/[2n²(k−1)²] times Σᵢ∫[(max(RX_i))² + (min(RX_i))²] dμ.",
+      "note": "This faithfully states the conditional expectation bound from Section 3's unnumbered Lemma 6 over a general random orthogonal rotation distribution. The strict k > 2 condition matches the paper, and orthogonality ensures the matrix inverse used in the server reconstruction is well-defined.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     },
+     "readback": "For every positive n and d, k ≥ 2, finite random orthogonal rotation distribution R, and every array X, the expected stochastic-rotated-quantization error is at most d/[2n²(k−1)²] times the sum over clients of the expected squared maximum plus squared minimum of the rotated coordinates.",
+     "note": "Lemma 6 bounds the expectation over R for any random orthogonal rotation, but the Lean quantifies only over OrthDist, whose sample space is required to be finite, thereby omitting continuous rotation distributions. It also allows k = 2 whereas Section 2.2 specifies “a positive integer larger than 2.” The conditional MSE formula itself correctly follows the printed numerator and denominator.",
+     "pair_key": "77d9659821e2b5ef9a1ea496199a2e32e4473ff3c9fac515c6b82fc107625f1b"
     }
    }
   },

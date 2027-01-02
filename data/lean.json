@@ -114690,7 +114690,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+    "error": "已到本轮时长上限，共享渠道仍在冷却"
    }
   },
   "A10056s2": {
@@ -115325,7 +115325,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "已到本轮时长上限，共享渠道仍在冷却"
    },
    "coverage": {
     "results": [
@@ -115568,7 +115568,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -133471,8 +133471,7 @@
    "package": true,
    "review_first": true,
    "ai_review": {
-    "tries": 0,
-    "error": "HTTP 524 strong: error code: 524"
+    "tries": 0
    },
    "coverage": {
     "results": [
@@ -875724,6 +875723,9 @@
      "key": "dfbb8e00a22a7564f6ce5376de93e2e2d7f55f7ca0aea103e56567f486d99016",
      "at": "2027-01-01T15:29:29Z"
     }
+   },
+   "ai_pair": {
+    "key": "78ed8bb4c8149eaf88c0ec783f9d7b4773d902c82db2a17c601684b07bffbdee"
    }
   },
   "A10265.claim_34": {
@@ -875759,6 +875761,9 @@
      "key": "ad57b035c86d06461a4855c5c69f16fe52c69342c561c0d2f46cf3953e8816e2",
      "at": "2027-01-01T15:29:44Z"
     }
+   },
+   "ai_pair": {
+    "key": "babdc0726761f32d2d5d54dc593a72e43fe8e9145366123bb564b8b2d96c96fe"
    }
   },
   "A10265.claim_36": {
@@ -875769,8 +875774,32 @@
    "label": "Single Gaussian layer mean square preservation (PDF p. 10)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10265,
+     "verdict": "problem",
+     "at": "2027-01-02T16:14:28Z",
+     "pair": {
+      "issue": 10265,
+      "at": "2026-12-30T09:31:44Z",
+      "verdict": "ok",
+      "readback": "For every N > 0 and every vector v in R^N, if the N×N weight entries are independent centered Gaussian variables of variance 1/N, then the expectation of vᵀWᵀWv equals vᵀv.",
+      "note": "This matches PDF p. 10: each weight is i.i.d. zero-mean Gaussian with standard deviation $1/\\sqrt N$, and \"$\\langle v^T W^T W v\\rangle_W=v^Tv$\". Lean uses the product Gaussian measure with variance $(1/\\sqrt N)^2$ and evaluates exactly that quadratic expression.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10265s36.claim_1",
@@ -875803,7 +875832,8 @@
      "key": "9941f5165ced903d9beb2b91feedf02cfacb4ed17a3d1360ce554539b1507d63",
      "at": "2026-12-30T09:35:08Z"
     }
-   }
+   },
+   "notified": "2027-01-02T16:14:28Z"
   },
   "A10265.claim_37": {
    "id": "A10265.claim_37",
@@ -876047,6 +876077,9 @@
    },
    "ai_second": {
     "tries": 1
+   },
+   "ai_pair": {
+    "key": "8c440966567bb073bbfc2895e7acd61d4b5f2e22d4bd45d922f315936f316a69"
    }
   },
   "A10265.claim_44": {
@@ -876109,6 +876142,9 @@
    },
    "ai_second": {
     "tries": 1
+   },
+   "ai_pair": {
+    "key": "68887c69d63cf449b342b0d09c1e761cbc8ff3ba10e302867cdefa29970afdf6"
    }
   },
   "A10265.claim_46": {
@@ -876296,6 +876332,9 @@
    },
    "ai_second": {
     "tries": 2
+   },
+   "ai_pair": {
+    "key": "efe7d4a8ac17d8f69243b93250293cec5c13c8a23b1489ee6a53e28d3bc7adbe"
    }
   },
   "A10265.claim_50": {
@@ -912368,6 +912407,9 @@
     "confirmed": false,
     "public": false,
     "step": ""
+   },
+   "ai_pair": {
+    "key": "50b8eb3168633b65c87e23f73fd7b9b1ccf4fc73374a70150994ccd421ef5f1c"
    }
   },
   "A11539.claim_3": {
@@ -912389,6 +912431,9 @@
     "confirmed": false,
     "public": false,
     "step": ""
+   },
+   "ai_pair": {
+    "key": "0cf8b754d1e1d5f22f6927bb9c63091802b6d03190fe08521c0abafdab644e63"
    }
   },
   "A11539.claim_4": {
@@ -912410,6 +912455,9 @@
     "confirmed": false,
     "public": false,
     "step": ""
+   },
+   "ai_pair": {
+    "key": "c4de67ebf6963197e8c2105c358cdba9cf4cd4d973971b2a1ea023780693b146"
    }
   },
   "A11539.claim_5": {
@@ -912452,6 +912500,9 @@
     "confirmed": false,
     "public": false,
     "step": ""
+   },
+   "ai_pair": {
+    "key": "5d1616bd04c877ce5a0f895f996ebae097d45d340b6aafc4f1c8b1496c2d4877"
    }
   },
   "A11539.claim_7": {
@@ -912473,6 +912524,9 @@
     "confirmed": false,
     "public": false,
     "step": ""
+   },
+   "ai_pair": {
+    "key": "77d9659821e2b5ef9a1ea496199a2e32e4473ff3c9fac515c6b82fc107625f1b"
    }
   },
   "A11539.claim_8": {
@@ -912536,6 +912590,9 @@
     "confirmed": false,
     "public": false,
     "step": ""
+   },
+   "ai_pair": {
+    "key": "c6bdcf63ccb82d7db7aeeb6218ea52a48e9f0a34e6fd14f821d9b82b570cb9c2"
    }
   },
   "A11539.claim_11": {
@@ -913408,20 +913465,20 @@
   "parts": {
    "lean_archive.json": "d81f8e20d8744d6bd5ee4b74d1356c7d2c2138b32b64438f9c075404f82ab0ae",
    "lean_blobs/00.json": "c77ae6c54822c15a5f858e5123e8f8aabe5ee768d7d8d3e73f52da5602b17854",
-   "lean_blobs/01.json": "3f4047827afd724d00149dcad723b8f0e03148bd39ce6e60c5c938e5f321ddcf",
-   "lean_blobs/02.json": "23c1ad039fdb30e2896d7a0c33e4b0d70af199f1b1e61b34136682b3f1d87878",
+   "lean_blobs/01.json": "25ed2c5111b382edc8a90bf95a3eb68b50441e5b6b39c831e6f073bc884ab54d",
+   "lean_blobs/02.json": "fcb911d77aabc59963f639eec9964c228835d3ead23e334cd44e4d8b5f6411b2",
    "lean_blobs/03.json": "7238200233afc44f6cda7bb2c2d98fab02833a507707c4c33bdab253446d6055",
    "lean_blobs/04.json": "f05bbf91ce8535f36c70ad2860eafeab810cad7479be8e49562859cfe888d6d5",
    "lean_blobs/05.json": "8a3bb0b7aaf044ca04b5aa37879ff4940d813d1f947353cea47a38c25846abc1",
-   "lean_blobs/06.json": "541771d57b3f32fb806a4a6af58f94a73b5d201c8e77bf94dfa7bf176723de45",
+   "lean_blobs/06.json": "7da13f7644255d0657e135ee363a67b540f5bdecc09ba1d227d82069dfc6fe29",
    "lean_blobs/07.json": "33cc42cd88c67939fa08b17e86fede26cd81ccfd35a7b6e5e1b7e49111f363ee",
-   "lean_blobs/08.json": "d8b68b7c55c01e5188110a4188119b9242a2c02cda5fe5a7427dd2f463b91a91",
+   "lean_blobs/08.json": "d3335ee42f0f75adec6ed153a172b69b652fbe3864f3eb6ed748b68318d3f0fa",
    "lean_blobs/09.json": "806a5b3070167e5a70a770bd243c8dbb626634aae74072d23d372c6e787ea6fa",
    "lean_blobs/0a.json": "c982283e3ed3433c452fc9c1110a0441a61220626264b4390112c039b43e6b5d",
-   "lean_blobs/0b.json": "8b1622ce6a6a2ce0bab08d82585d11a08ef42004b2eda60ff055b892e8f8f3b0",
+   "lean_blobs/0b.json": "06a97aed4a187828e8d1adfb272d06447f86cde4a5e9a91c53327b74300ffce2",
    "lean_blobs/0c.json": "ad4173ad54fe73ddbc51958bd030bc9d6a7af56bf2d7d31afc9781214530c118",
-   "lean_blobs/0d.json": "5dfcebbbaafebe60f9ba07fb1b9b21b11426c0e5beff8cba2cf63b7172c496b1",
-   "lean_blobs/0e.json": "af09d1c3fd590479825ff557b281bd92c81d0c38a9b19b7a3ad161653685ebe9",
+   "lean_blobs/0d.json": "0274815d31c3d072be9c2f0e6c5016229b49c9613abdbc21910dc6dde3be6af3",
+   "lean_blobs/0e.json": "c9c3bd78cd3b419afdfdb140e31748e6e162959283a54221979b9a6e54ce5233",
    "lean_blobs/0f.json": "09482620a84f2906d3615b70e9c2dfa9e089462248b8e84093de4de79c3b44d3"
   }
  }
