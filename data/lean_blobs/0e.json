@@ -51208,7 +51208,7 @@
      "at": "2027-01-02T04:54:36Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "lsp_stuck": {
      "key": "38d4667f839950398b558da8bff1df31971bf6e9ed60858b5987ec3df4d91715",
@@ -53084,6 +53084,21 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "51d79f678524e29ec69f3345715bd0efbb940201edbc6f011f225815eac9cc92",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "The hypothesis on sqrt(d-1) differs. First, claim_40 assumes only `p.localRange → p.d11 (2^10)`, where `localRange := p.rangeOK ∧ 8 ≤ p.w ∧ 3 ≤ p.d` and `d10 : ((p.w : ℝ)+1)^2 * 2 ^ (2*p.w+10) ≤ scale p.d`; it never assumes the standing global bound. Second, claim_1 assumes `parameters α ω d δ κ`, whose definition includes `((ω : ℝ) + 1) * 2 ^ (2 * ω + 45) ≤ Real.sqrt ((d : ℝ) - 1)`; only afterwards does it add the local maximum containing `2^(2*ω+10)` and `2^8*((ω)+1)*K`.",
+      "why": "The printed standing assumption is “Throughout the paper, we fix ... $\\sqrt{d-1}\\geq (\\n+1)2^{2\\omega+45}$”, while Lemma 14.6 additionally imposes the local bound $\\sqrt{d-1}\\geq\\max\\{(\\n+1)^2 2^{2\\n+10},2^8(\\n+1)K\\}$. The second statement keeps both printed bounds; the first silently drops the global $2^{2\\omega+45}$ bound.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A11319.claim_41": {
