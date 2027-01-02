@@ -53907,7 +53907,7 @@
      "at": "2027-01-02T06:15:33Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限（TimeoutError）"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ]
    },
    "ai_pair": {
@@ -53982,7 +53982,7 @@
      "at": "2027-01-02T05:30:30Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+     "模型出错：已到本轮时长上限（TimeoutError）"
     ]
    },
    "ai_pair": {
@@ -54043,7 +54043,7 @@
      "at": "2027-01-02T04:12:54Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
     ]
    },
    "ai_pair": {
@@ -55644,6 +55644,21 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "91fa76196eb4bce99f0fa11de5d4c2a1ee6948a07a8a34f06bde3492e993fb8c",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "Audit.A11319.claim_38 assumes only `p.localRange` and `p.d11 (2^10)` (whose bounds are `((p.w : ℝ)+1)^2 * 2^(2*p.w+10) ≤ scale p.d` and `2^8*((p.w : ℝ)+1)*K ≤ scale p.d`); it has no lower bound involving the exponent `2*p.w+45`. Audit.A11319s38.claim_1 assumes `parameters ...`, which includes `((ω : ℝ)+1) * 2 ^ (2 * ω + 45) ≤ Real.sqrt ((d : ℝ) - 1)`.",
+      "why": "The printed standing parameter hypothesis says throughout the paper that `sqrt(d-1) ≥ (ω+1) 2^{2ω+45}`, while Lemma 14.4 additionally requires the max bound involving `2^{2ω+10}` and `K`. The second statement retains both; the first retains only the additional bound and drops the standing 45-exponent hypothesis, which is not implied by the 10/18-exponent bounds (e.g. at ω=8).",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A11406.claim_1": {
