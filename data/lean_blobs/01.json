@@ -52231,7 +52231,7 @@
      "at": "2027-01-02T06:15:10Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：HTTP 429 peer: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    }
   },
@@ -52529,10 +52529,10 @@
     },
     "lsp_stuck": {
      "key": "6741229e44327020ef6cf9c86c36b1fda4fb23b5210a7ed5a46602e90e2bb7da",
-     "at": "2027-01-02T02:38:49Z"
+     "at": "2027-01-02T06:53:26Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
+     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ]
    },
    "ai_pair": {
@@ -52674,10 +52674,10 @@
     },
     "lsp_stuck": {
      "key": "aaed78dc0e29da16e25b47a363d27eb11fafa2158ea497118882115e8813d29e",
-     "at": "2027-01-02T03:11:03Z"
+     "at": "2027-01-02T07:24:03Z"
     },
     "errors": [
-     "模型出错：没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+     "模型出错：已到本轮时长上限（TimeoutError）"
     ]
    }
   },
@@ -54443,6 +54443,21 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "e7bdfd991e43ab4fbe5bb01dae07ff76b5d6457a53634947abe162dea9e663b4",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "The first statement assumes only `p.d11 K`, i.e. `p.d10 ∧ 2^8 * ((p.w : ℝ)+1) * K ≤ scale p.d`, where `d10` is `((p.w : ℝ)+1)^2 * 2 ^ (2*p.w+10) ≤ scale p.d`; it never requires `(p.w+1) * 2^(2*p.w+45) ≤ scale p.d`. The second requires `parameters ... ∧ ((ω : ℝ)+1) * 2 ^ (2*ω+45) ≤ Real.sqrt ((d : ℝ)-1)` and separately requires `max (((ω : ℝ) + 1)^2 * 2^(2*ω+10)) (2^8 * ((ω : ℝ)+1) * K) ≤ Real.sqrt ((d : ℝ)-1)`, so it retains both the 45-exponent and 10-exponent bounds.",
+      "why": "Proposition 13.6 begins “Under the assumptions of Proposition ...”, and the paper’s standing conventions say to fix `sqrt(d-1) ≥ (ω+1) 2^(2ω+45)`; the local stability estimates additionally impose `(ω+1)^2 2^(2ω+10)` and `2^8(ω+1)K`. The second Lean statement keeps the standing 45-exponent inequality as well as the other two, whereas the first drops it.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A11319.claim_47": {

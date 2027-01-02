@@ -28901,6 +28901,40 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
+   },
+   "judge": {
+    "severity": "轻微",
+    "agree": true,
+    "tiebreak": false,
+    "single": true,
+    "reasons": [
+     {
+      "severity": "轻微",
+      "reason": "The Lean counterexample instantiates Section 5's Theorem 5.4 at the boundary t=1 (m=12, n=4097, δ=655): the t=1 value δ5=653 omits coset leaders 661, 683 and 685, so the asserted dimension 81 contradicts the proved lower bound 137. This also falsifies the t=1 case of Theorem 5.2's top-five list (the actual fifth largest is 685), but it is a finite endpoint failure of the m=8t+4 family rather than a whole-family failure; the paper's main contributions for t≥2 survive. Thus the culminating theorem is directly affected only in this boundary case.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    ],
+    "scale": 3,
+    "version": {
+     "latest": "v1",
+     "ok": true,
+     "journal": {
+      "doi": "10.1016/j.ffa.2018.09.005",
+      "venue": "Finite Fields and Their Applications",
+      "year": 2019,
+      "checked": false
+     }
+    },
+    "recompute": {
+     "ok": true,
+     "output": "t = 1 m = 12 n = 4097 delta = 655\ndelta_i = [723, 717, 693, 691, 653]\nApplicable clause i = 4 with bounds 655 <= 655 <= 691\nnumber of distinct cosets in T_delta = 165\npossible coset sizes = [8, 24]\n|T_delta| = 3944\nclaimed dimension = 81\nactual dimension n - |T_delta| = 153\ndimension mismatch = True\nCONFIRMED\n",
+     "script": "# Independent check of Theorem 5.4 of arXiv:1803.02731v1\n# using the paper's definitions and exact integer arithmetic.\n\ndef exact_div(a, b):\n    q, r = divmod(a, b)\n    if r != 0:\n        raise ValueError(\"non-exact division\")\n    return q\n\n# The instance used by the Lean refutation: t = 1, delta = 655.\nt = 1\ndelta = 655\n\n# m = 8t + 4, n = 2^m + 1\nm = 8 * t + 4\nn = (1 << m) + 1\n\nassert m == 12\nassert n == 4097\nassert delta % 2 == 1\n\n# Theorem 5.2 / the paper's delta_i for t = 1.\ndelta1 = exact_div(3 * n, 17)\nassert t == 1\ndelta2 = delta1 - 6\ndelta3 = delta2 - 24\ndelta4 = delta3 - 2\ndelta5 = delta4 - 38\ndeltas = [delta1, delta2, delta3, delta4, delta5]\n\nprint(\"t =\", t, \"m =\", m, \"n =\", n, \"delta =\", delta)\nprint(\"delta_i =\", deltas)\n\n# Find the applicable clause among\n# delta_{i+1} + 2 <= delta <= delta_i, i = 1,2,3,4.\nbranch_i = None\nclaimed_k = None\nfor i in range(1, 5):\n    lo = deltas[i] + 2       # delta_{i+1} + 2\n    hi = deltas[i - 1]       # delta_i\n    if lo <= delta <= hi:\n        branch_i = i\n        claimed_k = 2 * m * (i - 1) + 9\n        print(\"Applicable clause i =\", i, \"with bounds\", lo, \"<=\", delta, \"<=\", hi)\n        break\n\nassert branch_i == 4\nassert claimed_k == 81\n\n# Paper definition of binary q-cyclotomic coset modulo n, q = 2:\n# C_x = {x, 2x, 2^2 x, ...} mod n.\ndef cyclotomic_coset(x):\n    result = set()\n    y = x % n\n    while y not in result:\n        result.add(y)\n        y = (2 * y) % n\n    return frozenset(result)\n\n# Narrow-sense defining set:\n# T_delta = C_1 union C_2 union ... union C_{delta-1}.\ndefining_set = set()\ndistinct_cosets = set()\n\nfor x in range(1, delta):       # 1, 2, ..., delta - 1\n    c = cyclotomic_coset(x)\n    defining_set.update(c)\n    distinct_cosets.add(c)\n\nunion_size = len(defining_set)\nactual_k = n - union_size\n\nprint(\"number of distinct cosets in T_delta =\", len(distinct_cosets))\nprint(\"possible coset sizes =\", sorted({len(c) for c in distinct_cosets}))\nprint(\"|T_delta| =\", union_size)\nprint(\"claimed dimension =\", claimed_k)\nprint(\"actual dimension n - |T_delta| =\", actual_k)\n\n# The printed theorem requires dimension claimed_k.  A mismatch already\n# refutes the statement; the BCH bound provides d >= delta automatically.\nstatement_fails = (actual_k != claimed_k)\n\nprint(\"dimension mismatch =\", statement_fails)\nprint(\"CONFIRMED\" if statement_fails else \"NOT CONFIRMED\")"
+    },
+    "fact": "按论文第 5 节的定理 5.4，在 t=1（即 m=12、n=4097）且 δ=655 时，窄义 BCH 码 C(n,2,δ,1) 的维数应为 81，实际是 137。",
+    "at": "2027-01-02T07:25:35Z",
+    "passed": true,
+    "publish_at": "2027-01-02T07:25:35Z"
    }
   },
   "A3728.claim_1": {
@@ -53501,6 +53535,47 @@
   "A10219.claim_6": {
    "original": "\\begin{lemma}\n  \\label{teo:unicity} Consider a matrix $\\mtx{X}_0 = \\sum_{k = 1}^r \\sigma_k\n  \\, \\vct{u}_k \\vct{v}_k^*$ of rank $r$ which is feasible for the problem\n  \\eqref{eq:sdp}, and suppose that the following two conditions hold:\n  \\begin{enumerate}\n  \\item there exists a dual point $\\lambda$ such that $\\mtx{Y} = {\\cal\n      R}^*_\\Omega \\lambda$ obeys\n\\begin{equation}\n\\label{eq:key-decomp} {\\cal P}_T(\\mtx{Y}) = \\sum_{k = 1}^r \\vct{u}_k\n\\vct{v}_k^*,\n    \\qquad \\|{\\cal P}_{T^\\perp}(\\mtx{Y})\\| < 1;\n\\end{equation}\n\\item the sampling operator ${\\cal R}_\\Omega$ restricted to elements\n  in $T$ is injective.\n  \\end{enumerate}\nThen $\\mtx{X}_0$ is the unique minimizer.\n\\end{lemma}",
    "plain": "任意满足采样约束的正秩矩阵，存在支撑于样本的对偶证书且采样在 T 上单射。奇异值正，法向证书谱范数严格小于 1。supported 等于采样伴随像，切空间零核表述单射。每个可行且核范数不增的矩阵均等于候选。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "The paper states the two conditions P_T(Y)=∑u_kv_k* with ||P_{T-perp}(Y)||<1 and injectivity of R_Ω on T, and concludes that X0 is the unique minimizer. The Lean proposition uses a supported matrix in place of R_Ω*λ and characterizes uniqueness by comparing nuclear norms only among matrices agreeing on S, which is equivalent.",
+     "readback": "For all positive rank r and dimensions r≤m,n, if X is a real m×n matrix with an orthonormal thin SVD having all r singular values positive, X agrees with M on an observed set S, there is a matrix supported on S whose tangent projection is ∑u_kv_k* and whose perpendicular projection has spectral norm less than 1, and any tangent matrix vanishing on S is zero, then X is the unique matrix matching X on S with minimal nuclear norm.",
+     "at": "2027-01-02T07:12:48Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-31T17:07:04Z",
+      "verdict": "ok",
+      "readback": "For every real m×n X0 of row rank r expressed as ∑σ_k u_k v_k* with orthonormal u and v and positive σ_k, if X0 matches M on Ω, some sampling multiplier λ supported on Ω has tangent projection ∑u_kv_k* and perpendicular spectral norm below 1, and sampling is injective on T, then X0 is the unique nuclear-norm minimizer among all matrices agreeing with M on Ω.",
+      "note": "Lemma 3.1 says that under the dual certificate condition and injectivity of the sampling operator restricted to T, “X0 is the unique minimizer.” The peer version states all these hypotheses separately, uses the sampling adjoint for λ, and defines uniqueness with both minimality and equality-of-norm uniqueness, matching the printed lemma.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10219,
+    "at": "2027-01-02T07:12:48Z",
+    "module": "Audit.A10219",
+    "name": "prove_claim_6",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -53524,42 +53599,6 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
-   },
-   "ai_pair": {
-    "key": "6165be097d66154519613f7cbae401c8bfd4f369d82ac971d5d0552c16db58d9",
-    "held": {
-     "verdict": "ok",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
-     "pair": {
-      "issue": 10219,
-      "at": "2026-12-31T17:07:04Z",
-      "verdict": "ok",
-      "readback": "For every real m×n X0 of row rank r expressed as ∑σ_k u_k v_k* with orthonormal u and v and positive σ_k, if X0 matches M on Ω, some sampling multiplier λ supported on Ω has tangent projection ∑u_kv_k* and perpendicular spectral norm below 1, and sampling is injective on T, then X0 is the unique nuclear-norm minimizer among all matrices agreeing with M on Ω.",
-      "note": "Lemma 3.1 says that under the dual certificate condition and injectivity of the sampling operator restricted to T, “X0 is the unique minimizer.” The peer version states all these hypotheses separately, uses the sampling adjoint for λ, and defines uniqueness with both minimality and equality-of-norm uniqueness, matching the printed lemma.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": true
-      }
-     },
-     "readback": "For all positive rank r and dimensions r≤m,n, if X is a real m×n matrix with an orthonormal thin SVD having all r singular values positive, X agrees with M on an observed set S, there is a matrix supported on S whose tangent projection is ∑u_kv_k* and whose perpendicular projection has spectral norm less than 1, and any tangent matrix vanishing on S is zero, then X is the unique matrix matching X on S with minimal nuclear norm.",
-     "note": "The paper states the two conditions P_T(Y)=∑u_kv_k* with ||P_{T-perp}(Y)||<1 and injectivity of R_Ω on T, and concludes that X0 is the unique minimizer. The Lean proposition uses a supported matrix in place of R_Ω*λ and characterizes uniqueness by comparing nuclear norms only among matrices agreeing on S, which is equivalent.",
-     "pair_key": "6165be097d66154519613f7cbae401c8bfd4f369d82ac971d5d0552c16db58d9"
-    }
    }
   },
   "A10219.claim_7": {
@@ -55962,6 +56001,24 @@
   },
   "A10246s10.claim_1": {
    "original": "\\begin{theorem}[Optimizing Linear Objective with Linear and Quadratic Constraints] \\label{thmlqclp}\n\nConsider the problem\n\\begin{align}\np^* = \\min_x &\\; g^T x \\nonumber \\\\\n\\text{s.t.} &\\; b^T x + c \\leq 0 \\label{lqclp} \\\\\n&\\; x^T H x \\leq \\delta, \\nonumber\n\\end{align}\nwhere $g, b, x \\in \\Real{n}$, $c, \\delta \\in \\Real{}$, $\\delta > 0$, $H \\in \\Sym{n}$, and $H \\succ 0$. When there is at least one strictly feasible point, the optimal point $x^*$ satisfies\n\\begin{align*}\nx^* &= - \\frac{1}{\\lambda^*} H^{-1} \\left(g + \\nu^* b\\right),\n\\end{align*}\nwhere $\\lambda^*$ and $\\nu^*$ are defined by\n\\begin{align*}\n\\nu^* &= \\left( \\dfrac{\\lambda^* c -  r}{s} \\right)_+, \\\\\n\\lambda^* &= \\arg \\max_{\\lambda \\geq 0} \\; \\left\\{ \\begin{array}{ll}\nf_a(\\lambda) \\doteq \\frac{1}{2\\lambda} \\left(\\frac{r^2}{s} -q\\right) + \\frac{\\lambda}{2}\\left(\\frac{c^2}{s} - \\delta\\right) - \\frac{rc}{s}  & \\text{\\textnormal{if} } \\lambda c - r > 0 \\\\\nf_b(\\lambda) \\doteq -\\frac{1}{2} \\left(\\frac{q}{\\lambda}  + \\lambda \\delta\\right) & \\text{\\textnormal{otherwise}},\n\\end{array}\\right.\n\\end{align*}\nwith $q = g^T H^{-1} g$, $r = g^T H^{-1} b$, and $s = b^T H^{-1} b$. \n\nFurthermore, let $\\Lambda_a \\doteq \\{\\lambda | \\lambda c - r > 0, \\lambda \\geq 0\\}$, and $\\Lambda_b \\doteq \\{\\lambda | \\lambda c - r \\leq 0, \\lambda \\geq 0\\}$. The value of $\\lambda^*$ satisfies\n\\begin{equation*}\n\\lambda^* \\in \\left\\{ \\lambda_a^* \\doteq \\text{\\textnormal{Proj}}\\left(\\sqrt{\\frac{q - r^2 /s}{\\delta - c^2 /s}}, \\Lambda_a\\right), \\lambda_b^* \\doteq \\text{\\textnormal{Proj}}\\left(\\sqrt{\\frac{q}{\\delta}}, \\Lambda_b \\right)\\right\\},\n\\end{equation*}\nwith $\\lambda^* = \\lambda_a^*$ if $f_a (\\lambda_a^*) > f_b (\\lambda_b^*)$ and $\\lambda^* = \\lambda_b^*$ otherwise, and $\\text{Proj}(a,S)$ is the projection of a point $x$ on to a set $S$. Note: the projection of a point $x \\in \\Real{}$ onto a convex segment of $\\Real{}$, $[a,b]$, has value $\\text{Proj}(x,[a,b]) = \\max(a,\\min(b,x))$.\n\n\\end{theorem}"
+  },
+  "A11524.claim_1": {
+   "original": "Suppose that q is an integer obeying 1 <= q <= np and assume np >= 2 log n. Then E_delta (max_a sum_b delta_{ab} E_{ab}^2)^q <= 2 (2np ||E||_inf^2)^q.",
+   "plain": "对任意正整数 n、0 < m <= n^2（采样概率 p = m/n^2）、整数 1 <= q <= np 且 np >= 2 log n，以及任意实 n×n 矩阵 E（无秩或分解假设，对照原文 L2056），独立同分布 Bernoulli(p) 掩码下最大行加权平方和 max_a sum_b delta_{ab} E_{ab}^2 的 q 阶矩不超过 2 (2np ||E||_inf^2)^q。反例（refute_claim_1）：取 n = 2^70、m = 98·2^70（p = 98/2^70，np = 98 > 2 ln 2^70）、q = 98、E 为全 1 矩阵（||E||_inf = 1），事件 {存在某行至少有 200 个采样点} 的概率 >= 3/4，给出 LHS > 2.65 * RHS；根因在于附录证明 L3607 误将 Bernstein 偏差界 P(Y - E Y > lambda E Y) 写作 P(Y > lambda E Y)。",
+   "attached": {
+    "kind": "refute",
+    "user": "wzhyhxn",
+    "issue": 11524,
+    "at": "2027-01-02T07:42:13Z",
+    "module": "Audit.A11524",
+    "name": "refute_claim_1",
+    "agent": {
+     "model": "gemini-4-neon",
+     "harness": "antigravity",
+     "harness_version": "unknown",
+     "effort": "xhigh"
+    }
+   }
   }
  }
 }
