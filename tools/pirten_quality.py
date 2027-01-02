@@ -32,6 +32,14 @@ def plan(raw, run, *, now=None, trial=None, recovery=False):
     except (ValueError, RecursionError):
         return _stop('判卷记录格式不对')
     expected = FIELDS if trial is None else FIELDS | {'trial'}
+    restart = trial is not None and isinstance(q, dict) and 'reviewed_429' in q
+    if restart:
+        expected = expected | {'reviewed_429', 'failed_run', 'cooldown_clear'}
+        if (recovery or 'last_passed_run' in q or q.get('cooldown_clear') is not True
+                or q.get('clean') is not False or type(q.get('reviewed_429')) is not int
+                or type(q.get('run')) is not int or type(q.get('failed_run')) is not int
+                or not 0 < q['failed_run'] < q['run']):
+            return _stop('须单独确认同一编程通道已结案的限流失败和冷却解除')
     # 所有者核对平台判卷后，在本次单篇回执里注明同账号上一条合格任务的运行号。
     confirmed = trial is not None and isinstance(q, dict) and 'last_passed_run' in q
     if confirmed:
@@ -49,7 +57,7 @@ def plan(raw, run, *, now=None, trial=None, recovery=False):
     now = int(time.time()) if now is None else now
     if not 0 <= now - q['checked'] <= MAX_AGE:
         return _stop('核对时间不对或已超过 15 分钟')
-    if q['pending'] or q['clean'] is not True:
+    if q['pending'] or (not restart and q['clean'] is not True):
         return _stop('上一批未全部判合格、质量下滑或出现过异常')
     p, j, window, previous = q['passed'], q['judged'], q['window'], q['previous']
     if (not 0 < p <= j or window not in (0, 50) or (window and j > window)
@@ -69,6 +77,12 @@ def plan(raw, run, *, now=None, trial=None, recovery=False):
         if (not isinstance(trial, str) or trial != q['trial']
                 or not re.fullmatch(rf'observe-coding:{run}:[0-9a-f]{{40}}:{PROJECT}', trial)):
             return _stop('单篇授权与本次运行、提交或论文不匹配')
+        if restart:
+            if (window or previous != 1 or q['cap'] > 32 or 10 * p >= 9 * j
+                    or not 0 < q['reviewed_429'] < q['checked']):
+                return _stop('限流后的人工重启只允许累计低于 90% 的单路首次试跑')
+            return dict(ok=True, limit=1, trial=True, reviewed_429=q['reviewed_429'],
+                        reason='上轮失败已结案，须再核对最近一条限流记录', next='仅限本次手动派发。异常立即停发。')
         if confirmed:
             return dict(ok=True, limit=1, trial=True, reason='单篇恢复，上一条已核对合格',
                         next='遇异常立即停止，等待本次判卷后再核对。')
