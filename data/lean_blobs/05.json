@@ -29324,7 +29324,24 @@
      "readback": "For finite fields R ⊆ F (q = |R|), naturals ℓ, k, r with 0 < k ≤ ℓ, a linearly independent family A : Fin ℓ → F and a linearly independent family of r points in (span_R A) × F, running the printed Interpolate loop (q-power bump, Δ₁f₀ − Δ₀f₁ combination, comparison by (1,k−1)-weighted degree) from (x, y) over the points in order yields a final pair (f₀, f₁) in which f₀ is nonzero, vanishes at all points, has x-type leading monomial and no nonzero vanishing x-leading polynomial precedes it, and f₁ is likewise y-minimal.",
      "at": "2026-12-14T19:51:14Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "tanpaopao",
+    "issue": 11521,
+    "at": "2027-01-02T05:37:26Z",
+    "module": "Sub.S11521",
+    "name": "prove_claim_16",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   }
   },
   "A3788.claim_32": {
    "original": "The left-division procedure is essentially the same;\n``{\\tt RDiv}'' is replaced with ``{\\tt LDiv}''\nand (*) and (**) are replaced with the following:\n\\begin{tabbing}\n{\\tt\\ \\ \\ }\\={\\tt\\ \\ \\ }\\={\\tt\\ \\ \\ }\\={\\tt\\ \\ \\ }\\kill\n\\>\\>\\> $t(x) := (a_d/(b_e^{[d-e]})) x^{[d-e]}$ \\\\\n\\>\\>\\> {\\tt return} $(t(x),0) + {\\tt LDiv}(a(x)-t(x) \\otimes b(x),b(x))$\n\\end{tabbing}\nWith this change, the algorithm terminates when it produces\npolynomials $q(x)$ and $r(x)$ with the property that\n$a(x) = q(x) \\otimes b(x) + r(x)$.\n",
@@ -51037,7 +51054,7 @@
      "at": "2027-01-02T04:54:36Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ],
     "lsp_stuck": {
      "key": "3117475b51645b8b2889228c5d344000a972460f5e58c3638f6d3f676e922d1c",
@@ -51495,6 +51512,33 @@
   "A10234.claim_43": {
    "original": "V(z) = ∫_{ℝ²} e^{−t²−s²−2zts} dt ds = π/√(1−z²). Here we have applied a change of variables, used the fact that the eigenvalues of the quadratic form t² + s² + 2zts are 1 ± z, and ∫_{−∞}^∞e^{−t² λ} dt = (π/λ)^{1/2}.",
    "plain": "所有实参数 z 和所有正实 λ。二次型正定区间 −1<z<1，特征值允许重合。gaussianV 是二元高斯积分，eigen2 用非零实向量满足的两个坐标方程。积分为 π/√(1−z²)，特征值恰为 1±z，一元积分为 √(π/λ)。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "problem",
+     "note": "第二版与原文有出入，需复查两版。The printed passage also states that the eigenvalues of the quadratic form are 1±z and that ∫−∞∞ e−t²λ dt = (π/λ)¹/² for λ>0. The second translation retains only the displayed V(z) integral identity, so the spectrum and one-dimensional Gaussian integral portions are missing.",
+     "readback": "For every real z with |z| < 1, the iterated Gaussian integral ∫_ℝ ∫_ℝ exp(-t²-s²-2zts) ds dt equals π/√(1-z²); every real generalized eigenvalue r of the symmetric 2×2 system u+zv=ru, zu+v=rv with a nonzero vector (u,v) is exactly 1+z or 1-z; and for every real l>0, ∫_ℝ exp(-l t²) dt equals √(π/l).",
+     "at": "2027-01-02T05:32:23Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2027-01-01T10:58:30Z",
+      "verdict": "problem",
+      "readback": "For every real z with |z| < 1, the nested integral over t and s of exp(-t²-s²-2zts) equals π/√(1-z²).",
+      "note": "The printed passage also states that the eigenvalues of the quadratic form are 1±z and that ∫−∞∞ e−t²λ dt = (π/λ)¹/² for λ>0. The second translation retains only the displayed V(z) integral identity, so the spectrum and one-dimensional Gaussian integral portions are missing.",
+      "checklist": {
+       "quantifiers": false,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51515,42 +51559,6 @@
      "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
     ],
     "source_recovered": true
-   },
-   "ai_pair": {
-    "key": "95d811a4e80f2c1dbc661aa0fe3c7bdfc90d0f9bcaab0cb1121ce0c428ef0041",
-    "held": {
-     "verdict": "problem",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
-     "pair": {
-      "issue": 10234,
-      "at": "2027-01-01T10:58:30Z",
-      "verdict": "problem",
-      "readback": "For every real z with |z| < 1, the nested integral over t and s of exp(-t²-s²-2zts) equals π/√(1-z²).",
-      "note": "The printed passage also states that the eigenvalues of the quadratic form are 1±z and that ∫−∞∞ e−t²λ dt = (π/λ)¹/² for λ>0. The second translation retains only the displayed V(z) integral identity, so the spectrum and one-dimensional Gaussian integral portions are missing.",
-      "checklist": {
-       "quantifiers": false,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": false
-      }
-     },
-     "readback": "For every real z with |z| < 1, the iterated Gaussian integral ∫_ℝ ∫_ℝ exp(-t²-s²-2zts) ds dt equals π/√(1-z²); every real generalized eigenvalue r of the symmetric 2×2 system u+zv=ru, zu+v=rv with a nonzero vector (u,v) is exactly 1+z or 1-z; and for every real l>0, ∫_ℝ exp(-l t²) dt equals √(π/l).",
-     "note": "第二版与原文有出入，需复查两版。The printed passage also states that the eigenvalues of the quadratic form are 1±z and that ∫−∞∞ e−t²λ dt = (π/λ)¹/² for λ>0. The second translation retains only the displayed V(z) integral identity, so the spectrum and one-dimensional Gaussian integral portions are missing.",
-     "pair_key": "95d811a4e80f2c1dbc661aa0fe3c7bdfc90d0f9bcaab0cb1121ce0c428ef0041"
-    }
    },
    "ai_equiv": {
     "tries": 1,

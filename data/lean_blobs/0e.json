@@ -31049,7 +31049,24 @@
      "readback": "For any finite field R and any field K that is an R-algebra, and any finite-dimensional R-submodule V of K (hence a finite set), the product over all elements β of V of (X - C β) is a monic polynomial over K and is a linearized polynomial with respect to q = |R|, i.e. an F_q-linear combination of the monomials x^{q^i} with coefficients in K.",
      "at": "2026-12-14T19:51:14Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "tanpaopao",
+    "issue": 11521,
+    "at": "2027-01-02T05:37:26Z",
+    "module": "Sub.S11521",
+    "name": "prove_claim_38",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   }
   },
   "A3790.claim_2": {
    "original": "\\begin{thm}\\label{th2}  There is an $\\Otilde(m (\\log r)/\\epsilon^2)$\ntime algorithm which on input $\\epsilon>0$ and $G=(V,E,w)$ with\n  $r = w_{max} / w_{min}$  computes a \n$(24\\log n/\\epsilon^2)\\times n$ matrix $\\Ztilde $\nsuch that with probability at least $1-1/n$\n \\[ (1-\\epsilon)R_{uv}\\le \\|\\Ztilde (\\chi_u-\\chi_v)\\|^2\\le (1+\\epsilon)R_{uv}\\]\n for every pair of vertices $u,v\\in V$.\n\\end{thm}",
@@ -51195,7 +51212,7 @@
     ],
     "lsp_stuck": {
      "key": "38d4667f839950398b558da8bff1df31971bf6e9ed60858b5987ec3df4d91715",
-     "at": "2027-01-02T01:04:22Z"
+     "at": "2027-01-02T05:27:51Z"
     }
    }
   },
@@ -51763,6 +51780,47 @@
   "A10236.claim_69": {
    "original": "Before proceeding, let us make two simple observations. First, in studying singular values of $\\bZ$, the role of $n$ and $p $ is symmetric. Second, when $p >n$, by letting $\\bW\\sim\\mathcal{N}(\\bzero,I_{m\\times p })$, independent of $\\bZ$, and \\[ \\widetilde{\\bZ}_{\\left(n+m\\right)\\times p }=\\left(\\begin{array}{c} \\bZ \\\\ \\bW \\end{array}\\right), \\] then the extreme singular values of $\\bZ$ are sandwiched by those of $\\widetilde{\\bZ}$. Therefore, a combination of Lemmas 6 and 7 below",
    "plain": "任意 p>n、任意 m 行增补及上下界。以行 Gram 的特征值即含零的奇异值平方表述。若增补后对所有向量的平方长度有双侧界，将原向量末尾补零。同一对上下界对原矩阵成立，因而原极值夹在扩充极值之间。对所有增补逐点成立，包含正文独立高斯情形；当 n+m>p 时保留行 Gram 的零根。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10236,
+     "verdict": "ok",
+     "note": "Appendix A.7 states that on stacking W below Z, \"the extreme singular values of Z are sandwiched by those of\" the augmented matrix. Testing all row coefficient vectors is exactly the Rayleigh characterization of those extreme singular values. There is no division or other degenerate default operation in the Lean statement.",
+     "readback": "The proposition says that if an augmented matrix formed by stacking W below Z has, for every coefficient vector, its squared row-combination norm uniformly bounded between a and b times the vector's squared norm, then the original matrix Z has the same uniform lower and upper quadratic bounds.",
+     "at": "2027-01-02T05:32:23Z",
+     "pair": {
+      "issue": 10236,
+      "at": "2027-01-01T12:55:02Z",
+      "verdict": "ok",
+      "readback": "For every n>0, n<p, and arbitrary matrices Z and W, the proposition says that stacking W below Z cannot raise the smallest Rayleigh singular value and cannot lower the largest Rayleigh singular value of Z.",
+      "note": "This is the inequality form of the Appendix A.7 statement that \"the extreme singular values of Z are sandwiched by those of\" the augmented matrix. The Rayleigh-quotient sets are nonempty because n>0, and the Gram quadratics are nonnegative, so the infimum, supremum, and square roots do not invoke empty-set defaults.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10236,
+    "at": "2027-01-02T05:32:23Z",
+    "module": "Audit.A10236",
+    "name": "prove_claim_69",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51786,42 +51844,6 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
-   },
-   "ai_pair": {
-    "key": "dc00595ba9913a34faa6bdba5b3935d0056bad53c10b5bdfb8e8154f8af2a678",
-    "held": {
-     "verdict": "ok",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
-     "pair": {
-      "issue": 10236,
-      "at": "2027-01-01T12:55:02Z",
-      "verdict": "ok",
-      "readback": "For every n>0, n<p, and arbitrary matrices Z and W, the proposition says that stacking W below Z cannot raise the smallest Rayleigh singular value and cannot lower the largest Rayleigh singular value of Z.",
-      "note": "This is the inequality form of the Appendix A.7 statement that \"the extreme singular values of Z are sandwiched by those of\" the augmented matrix. The Rayleigh-quotient sets are nonempty because n>0, and the Gram quadratics are nonnegative, so the infimum, supremum, and square roots do not invoke empty-set defaults.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": true
-      }
-     },
-     "readback": "The proposition says that if an augmented matrix formed by stacking W below Z has, for every coefficient vector, its squared row-combination norm uniformly bounded between a and b times the vector's squared norm, then the original matrix Z has the same uniform lower and upper quadratic bounds.",
-     "note": "Appendix A.7 states that on stacking W below Z, \"the extreme singular values of Z are sandwiched by those of\" the augmented matrix. Testing all row coefficient vectors is exactly the Rayleigh characterization of those extreme singular values. There is no division or other degenerate default operation in the Lean statement.",
-     "pair_key": "dc00595ba9913a34faa6bdba5b3935d0056bad53c10b5bdfb8e8154f8af2a678"
-    }
    }
   },
   "A10265.claim_26": {
@@ -53032,6 +53054,21 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "89760c80cc97ea3b622a391e48c368258455fb2a96d7c1268a8df362d0d43aa6",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "The first statement assumes only `p.localRange` and `p.d11 K`; its `Params.d10` is `((p.w : ℝ)+1)^2 * 2 ^ (2*p.w+10) ≤ scale p.d` and it never requires `sqrt(d-1) ≥ (ω+1)·2^(2ω+45)`. The second starts with `parameters α ω d δ κ`, which contains `((ω : ℝ) + 1) * 2 ^ (2 * ω + 45) ≤ Real.sqrt ((d : ℝ) - 1)`.",
+      "why": "The paper's standing parameter assumption says “Throughout the paper, we fix constants α>4, ω≥8, ... and √(d-1) ≥ (ω+1)2^(2ω+45)”; the second Lean statement includes this, while the first drops it (even though it has the separate Prop. 11 threshold 2^(2ω+10)). Thus the first admits parameter choices excluded by the printed standing hypothesis.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A11319.claim_36": {

@@ -30266,7 +30266,24 @@
      "readback": "For any finite base field R (=F_q), any finite extension F with Algebra R F, and any two linearized polynomials a, b over F (in the sense that all exponents are q^i) with b ≠ 0, there is exactly one pair (q_L, r_L) of linearized polynomials with a = q_L.comp b + r_L and r_L.degree < b.degree, and exactly one pair (q_R, r_R) of linearized polynomials with a = b.comp q_R + r_R and r_R.degree < b.degree.",
      "at": "2026-12-14T19:51:14Z"
     }
-   ]
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "tanpaopao",
+    "issue": 11521,
+    "at": "2027-01-02T05:37:26Z",
+    "module": "Sub.S11521",
+    "name": "prove_claim_26",
+    "agent": {
+     "model": "gpt-6.3-astra",
+     "harness": "codex",
+     "harness_version": "unknown",
+     "effort": "unknown",
+     "harness_signal": "CODEX_THREAD_ID",
+     "model_signal": "codex-session",
+     "harness_confidence": "high"
+    }
+   }
   },
   "A3788.claim_35": {
    "original": "As is well known (see, e.g., \\cite[Ch.~24]{VLWi01}),\nthe Gaussian coefficient\n$\\gc{n}{\\ell}{q}$ gives the number of distinct $\\ell$-dimensional\nsubspaces of an $n$-dimensional vector space over $\\F_q$.",
@@ -50822,11 +50839,11 @@
      "at": "2027-01-02T04:54:36Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ],
     "lsp_stuck": {
      "key": "a1ec24e421fddbc005ce1036e586a57b79a26b7a9c0fcdfb511ebd1761016e0c",
-     "at": "2027-01-02T01:23:07Z"
+     "at": "2027-01-02T05:27:52Z"
     }
    }
   },
@@ -50836,7 +50853,7 @@
    "ai_second": {
     "tries": 0,
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
     ]
    }
   },
@@ -51064,7 +51081,7 @@
      "at": "2027-01-02T02:49:24Z"
     },
     "errors": [
-     "模型出错：已到本轮时长上限，共享渠道仍在冷却"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ]
    },
    "ai_pair": {
@@ -51500,6 +51517,47 @@
   "A10234.claim_48": {
    "original": "For each δ > 0 |V²_{n,δ} − V²_n| ≤ ∫_{|t|_p<δ} |ξ_n(t,s)|² dω + ∫_{|t|_p>1/δ} |ξ_n(t,s)|² dω + ∫_{|s|_q<δ} |ξ_n(t,s)|² dω + ∫_{|s|_q>1/δ} |ξ_n(t,s)|² dω.",
    "plain": "所有正维、正样本量、每一对观测行阵及每个正 δ。两坐标闭环带，四个尾域用严格不等式，也允许 δ>1。T 对联合特征函数经验差的模平方按 dω 在指定集合积分。环带积分与 Vₙ² 之差的绝对值至多为 t 和 s 各自两个尾积分之和。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "ok",
+     "note": "Equation (2.22) on p. 9 gives exactly this four-term bound with strict inequalities only in the complement regions and a closed shell defining V_{n,δ}². The Lean `shell` uses δ ≤ norm ≤ 1/δ, the right-hand regions use the matching strict bounds, and `emp` is the paper's V_n².",
+     "readback": "For positive p, q, n and positive δ, the difference between the weighted empirical-characteristic integral over the shell δ ≤ |t| ≤ 1/δ and δ ≤ |s| ≤ 1/δ and the empirical V_n² is bounded by the sum of four weighted integrals over the strict complement regions |t| < δ, |t| > 1/δ, |s| < δ, and |s| > 1/δ.",
+     "at": "2027-01-02T05:32:23Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-31T15:55:50Z",
+      "verdict": "ok",
+      "readback": "For positive p, q, n and positive δ, the absolute difference between the weighted norm-squared integral of the empirical characteristic gap over the closed coordinate shells and the empirical V_n² is at most the sum of the four integrals over the strict outside regions in t and s.",
+      "note": "The peer formulation reproduces displayed inequality (2.22) on p. 9, including the closed condition δ≤|t|,|s|≤1/δ for V_{n,δ}² and the strict <δ and >1/δ complements. Its `Vn2` is based on the centered distance matrices exactly as in (2.8).",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2027-01-02T05:32:23Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_48",
+    "agent": {
+     "model": "unknown",
+     "harness": "unknown",
+     "harness_version": "unknown",
+     "effort": "unknown"
+    }
+   },
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51524,42 +51582,6 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
-   },
-   "ai_pair": {
-    "key": "5841ce78634d254c9a00392adf215fe91bf53da41947cd58c93be232f8476d3f",
-    "held": {
-     "verdict": "ok",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": true,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": true
-     },
-     "pair": {
-      "issue": 10234,
-      "at": "2026-12-31T15:55:50Z",
-      "verdict": "ok",
-      "readback": "For positive p, q, n and positive δ, the absolute difference between the weighted norm-squared integral of the empirical characteristic gap over the closed coordinate shells and the empirical V_n² is at most the sum of the four integrals over the strict outside regions in t and s.",
-      "note": "The peer formulation reproduces displayed inequality (2.22) on p. 9, including the closed condition δ≤|t|,|s|≤1/δ for V_{n,δ}² and the strict <δ and >1/δ complements. Its `Vn2` is based on the centered distance matrices exactly as in (2.8).",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": true
-      }
-     },
-     "readback": "For positive p, q, n and positive δ, the difference between the weighted empirical-characteristic integral over the shell δ ≤ |t| ≤ 1/δ and δ ≤ |s| ≤ 1/δ and the empirical V_n² is bounded by the sum of four weighted integrals over the strict complement regions |t| < δ, |t| > 1/δ, |s| < δ, and |s| > 1/δ.",
-     "note": "Equation (2.22) on p. 9 gives exactly this four-term bound with strict inequalities only in the complement regions and a closed shell defining V_{n,δ}². The Lean `shell` uses δ ≤ norm ≤ 1/δ, the right-hand regions use the matching strict bounds, and `emp` is the paper's V_n².",
-     "pair_key": "5841ce78634d254c9a00392adf215fe91bf53da41947cd58c93be232f8476d3f"
-    }
    }
   },
   "A10236.claim_35": {
