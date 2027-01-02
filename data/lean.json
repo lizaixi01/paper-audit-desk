@@ -115325,7 +115325,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -115568,7 +115568,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
+    "error": "没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
    },
    "coverage": {
     "results": [
@@ -127066,7 +127066,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 524 strong: error code: 524"
+    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
    },
    "coverage": {
     "results": [
@@ -865610,19 +865610,51 @@
    "label": "§1.2 Known-support oracle risk and lower bound (PDF p. 6)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "ok",
+     "at": "2027-01-02T16:57:37Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2027-01-01T01:15:40Z",
+      "verdict": "ok",
+      "readback": "For β supported exactly on T₀ of cardinality S and restricted-isometry constant δ_S<1, the least-squares oracle estimator equals β plus the zero-extended Gram inverse applied to X_T₀ᵀ z; its mean squared risk is σ² trace of that Gram inverse and is at least Sσ²/(1+δ_S).",
+      "note": "The printed passage on PDF p. 6 defines the oracle least-squares projection, its noise perturbation formula, its trace risk, and the lower bound using 1+δ_S. The Lean statement explicitly defines the inverse Gram matrix on T₀ and reproduces all three assertions.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10232s15.claim_1",
      "user": "desk-ai",
      "issue": 10232,
      "module": "Sub.S10232s15",
-     "at": "2027-01-02T16:25:57Z"
+     "at": "2027-01-02T16:25:57Z",
+     "nv": true
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2027-01-02T16:57:37Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_15"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -865637,9 +865669,7 @@
    "ai_equiv": {
     "tries": 1
    },
-   "ai_pair": {
-    "key": "52bdb435382fcb80044bc6f2807473186a843e4dbd148d39edce7de8d484498d"
-   }
+   "frozen_at": "2027-01-02T16:57:37Z"
   },
   "A10232.claim_16": {
    "id": "A10232.claim_16",
@@ -865649,19 +865679,51 @@
    "label": "§1.2 Rank obstruction and strict sparsity cutoff (PDF p. 6)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "ok",
+     "at": "2027-01-02T16:57:37Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-31T16:19:25Z",
+      "verdict": "ok",
+      "readback": "For every n by p matrix with positive n, n < p, 3S ≤ p and unit-norm columns, if 2S > n then the restricted isometry constant δ_{2S} is at least 1, and if δ_{2S} + θ_{S,2S} < 1 then 2S < n.",
+      "note": "This translation states the same two printed consequences from page 6, with the paper’s unit-column and high-dimensional conventions made explicit. It retains the strict inequality 2S < n and the bound δ_{2S} ≥ 1.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10232s16.claim_1",
      "user": "desk-ai",
      "issue": 10232,
      "module": "Sub.S10232s16",
-     "at": "2027-01-02T16:25:57Z"
+     "at": "2027-01-02T16:25:57Z",
+     "nv": true
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2027-01-02T16:57:37Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_16"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -865676,9 +865738,7 @@
    "ai_equiv": {
     "tries": 1
    },
-   "ai_pair": {
-    "key": "6c152c9bddb958ebb16a09621d9ddea90f52dcab822974ad1a046b148f3100d6"
-   }
+   "frozen_at": "2027-01-02T16:57:37Z"
   },
   "A10232.claim_17": {
    "id": "A10232.claim_17",
@@ -865688,19 +865748,51 @@
    "label": "§1.2 Noiseless exactness and comparison to (1.6) (PDF p. 7)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "ok",
+     "at": "2027-01-02T16:57:37Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-31T15:55:49Z",
+      "verdict": "ok",
+      "readback": "For every unit-column matrix with 3S ≤ p, every S-sparse vector is the unique zero-threshold Dantzig-selector recovery whenever δ_{2S} + θ_{S,2S} < 1, and the earlier condition δ_S + θ_{S,S} + θ_{S,2S} < 1 implies δ_{2S} + θ_{S,2S} < 1.",
+      "note": "This separately formalizes the same sentence on page 7: exact noiseless recovery under δ_{2S} + θ_{S,2S} < 1 and the assertion that condition (1.6) is stronger. Both implications are in the printed direction.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10232s17.claim_1",
      "user": "desk-ai",
      "issue": 10232,
      "module": "Sub.S10232s17",
-     "at": "2027-01-02T16:25:57Z"
+     "at": "2027-01-02T16:25:57Z",
+     "nv": true
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2027-01-02T16:57:37Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_17"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -865715,9 +865807,7 @@
    "ai_equiv": {
     "tries": 1
    },
-   "ai_pair": {
-    "key": "aa894c8db3b73c389d58fecec6ea077b6e687418317ea2a6e43ac0656b6eacab"
-   }
+   "frozen_at": "2027-01-02T16:57:37Z"
   },
   "A10232.claim_18": {
    "id": "A10232.claim_18",
@@ -865804,7 +865894,8 @@
      "user": "desk-ai",
      "issue": 10232,
      "module": "Sub.S10232s19",
-     "at": "2027-01-02T16:25:57Z"
+     "at": "2027-01-02T16:25:57Z",
+     "nv": true
     }
    ],
    "reports": [],
@@ -865832,19 +865923,51 @@
    "label": "§1.3 Subset and oracle risk lower bounds (PDF p. 8)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "ok",
+     "at": "2027-01-02T16:57:37Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-31T18:16:55Z",
+      "verdict": "ok",
+      "readback": "Under unit columns, σ > 0 and δ_S < 1, every subset I of size at most S has variance-part risk at least |I|σ²/(1 + δ_{|I|}) and total risk against β at least ½(∑_{i∉I}β_i² + |I|σ²); moreover, the risk of the subset chosen optimally over all I is at least ½ min_I(∑_{i∉I}β_i² + |I|σ²), and that minimum equals ½∑_i min(β_i², σ²).",
+      "note": "This translation states the same chain of inequalities as printed on page 8, including the first denominator 1 + δ_{|I|} and the subsequent factor 1/2. It also states the final proxy minimization and equality, with the oracle subset chosen by expected least-squares risk.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10232s20.claim_1",
      "user": "desk-ai",
      "issue": 10232,
      "module": "Sub.S10232s20",
-     "at": "2027-01-02T16:25:57Z"
+     "at": "2027-01-02T16:25:57Z",
+     "nv": true
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2027-01-02T16:57:37Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_20"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -865859,9 +865982,7 @@
    "ai_equiv": {
     "tries": 1
    },
-   "ai_pair": {
-    "key": "892b16c1a98e9ae37926bb0b5e498a4837b8c17c3ecc62793a2530553b478a73"
-   }
+   "frozen_at": "2027-01-02T16:57:37Z"
   },
   "A10232.claim_21": {
    "id": "A10232.claim_21",
@@ -866415,7 +866536,8 @@
      "user": "desk-ai",
      "issue": 10232,
      "module": "Sub.S10232s32",
-     "at": "2027-01-02T16:25:57Z"
+     "at": "2027-01-02T16:25:57Z",
+     "nv": true
     }
    ],
    "reports": [],
@@ -866653,7 +866775,8 @@
      "user": "desk-ai",
      "issue": 10232,
      "module": "Sub.S10232s38",
-     "at": "2027-01-02T16:25:57Z"
+     "at": "2027-01-02T16:25:57Z",
+     "nv": true
     }
    ],
    "reports": [],
@@ -866743,15 +866866,40 @@
    "label": "§4.2 Fixed signal-to-noise ratio (PDF p. 25)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "problem",
+     "at": "2027-01-02T16:57:37Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-31T15:55:50Z",
+      "verdict": "ok",
+      "readback": "For the printed experiment with n=1000 and p=5000, and for every integer S with 1≤S≤5000, define σ=(1/3)sqrt(S/1000). The expected squared signal norm is S(2+2sqrt(2/π)) and the expected squared noise norm is 1000σ²; there exists one positive constant c, independent of S, such that the latter equals c times the former for every such S.",
+      "note": "The paper on PDF p. 25 states n=1000, p=5000 and \"σ = 1/3 sqrt(S/n), so that ... Ekzk² = nσ² is proportional to Ekβk² with the same constant of proportionality.\" The expected signal formula comes directly from §4.1's β_i=ε_i(1+|a_i|), a_i∼N(0,1), since E|a_i|=sqrt(2/π). The resulting constant is positive and independent of S.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10232s42.claim_1",
      "user": "desk-ai",
      "issue": 10232,
      "module": "Sub.S10232s42",
-     "at": "2027-01-02T16:25:57Z"
+     "at": "2027-01-02T16:25:57Z",
+     "nv": true
     }
    ],
    "reports": [],
@@ -866770,9 +866918,7 @@
    "ai_equiv": {
     "tries": 1
    },
-   "ai_pair": {
-    "key": "0badcfd9dd0d2e48174fabc65b8a5efaf142fa06177712ce1888c0a59e77ff6c"
-   }
+   "notified": "2027-01-02T16:57:37Z"
   },
   "A10232.claim_46": {
    "id": "A10232.claim_46",
@@ -866954,7 +867100,7 @@
     },
     "mcp_stuck": {
      "key": "9562c56458eff0cd7d6a74acc5f75e29464cd0baaa600d0fa5e69bcbd0febab0",
-     "at": "2027-01-02T12:29:43Z"
+     "at": "2027-01-02T16:48:28Z"
     }
    },
    "ai_first": {
@@ -867555,7 +867701,7 @@
     "tries": 1,
     "mcp_stuck": {
      "key": "9ff47f03a7761c2680014f51fda58d1ba2df5eb4e53dc1e765c1d64b248abb2d",
-     "at": "2027-01-02T11:45:45Z"
+     "at": "2027-01-02T16:48:28Z"
     },
     "lsp_stuck": {
      "key": "a090f076670a5e50e7dfb0701e1c79d5c6a601e033d5308f4550c88a613b378e",
@@ -871069,10 +871215,10 @@
     "tries": 1
    },
    "ai_equiv": {
-    "tries": 1,
+    "tries": 2,
     "mcp_stuck": {
      "key": "197499fc02d5989ee059e606d9f71edc20df3ff7fd1df9b8b3b872862e25ab3f",
-     "at": "2027-01-02T11:45:48Z"
+     "at": "2027-01-02T16:48:29Z"
     },
     "lsp_stuck": {
      "key": "3d47136a7a8197dfd30e6bfc67bc687a61f0a0c0ebf31328cfff81d66b1cae60",
@@ -871466,7 +871612,11 @@
     "tries": 1
    },
    "ai_equiv": {
-    "tries": 0
+    "tries": 0,
+    "mcp_stuck": {
+     "key": "07280b401640933b58a05a184b04c784b48fe3beddd5320ddea3b6a63168219a",
+     "at": "2027-01-02T16:48:28Z"
+    }
    }
   },
   "A10236.claim_56": {
@@ -906643,7 +906793,8 @@
      "user": "desk-ai",
      "issue": 10232,
      "module": "Sub.S10232s32",
-     "at": "2027-01-02T16:25:57Z"
+     "at": "2027-01-02T16:25:57Z",
+     "nv": true
     }
    ],
    "reports": [],
@@ -908052,13 +908203,14 @@
      "user": "desk-ai",
      "issue": 10232,
      "module": "Sub.S10232s17",
-     "at": "2027-01-02T16:25:57Z"
+     "at": "2027-01-02T16:25:57Z",
+     "nv": true
     }
    ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -908100,7 +908252,8 @@
      "user": "desk-ai",
      "issue": 10232,
      "module": "Sub.S10232s42",
-     "at": "2027-01-02T16:25:57Z"
+     "at": "2027-01-02T16:25:57Z",
+     "nv": true
     }
    ],
    "reports": [],
@@ -908197,13 +908350,14 @@
      "user": "desk-ai",
      "issue": 10232,
      "module": "Sub.S10232s16",
-     "at": "2027-01-02T16:25:57Z"
+     "at": "2027-01-02T16:25:57Z",
+     "nv": true
     }
    ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -908225,7 +908379,8 @@
      "user": "desk-ai",
      "issue": 10232,
      "module": "Sub.S10232s38",
-     "at": "2027-01-02T16:25:57Z"
+     "at": "2027-01-02T16:25:57Z",
+     "nv": true
     }
    ],
    "reports": [],
@@ -908578,13 +908733,14 @@
      "user": "desk-ai",
      "issue": 10232,
      "module": "Sub.S10232s20",
-     "at": "2027-01-02T16:25:57Z"
+     "at": "2027-01-02T16:25:57Z",
+     "nv": true
     }
    ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -909273,13 +909429,14 @@
      "user": "desk-ai",
      "issue": 10232,
      "module": "Sub.S10232s15",
-     "at": "2027-01-02T16:25:57Z"
+     "at": "2027-01-02T16:25:57Z",
+     "nv": true
     }
    ],
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -911732,7 +911889,8 @@
      "user": "desk-ai",
      "issue": 10232,
      "module": "Sub.S10232s19",
-     "at": "2027-01-02T16:25:57Z"
+     "at": "2027-01-02T16:25:57Z",
+     "nv": true
     }
    ],
    "reports": [],
@@ -913544,22 +913702,22 @@
   "version": 1,
   "parts": {
    "lean_archive.json": "d81f8e20d8744d6bd5ee4b74d1356c7d2c2138b32b64438f9c075404f82ab0ae",
-   "lean_blobs/00.json": "c485ed19b5dc82e396f37432a262117e97f8848bf9cda326570f2cf9f5fd2be5",
-   "lean_blobs/01.json": "9da4dd18b583dcb5b6b35abd3c5e17e100028ec26f6d88f22d96e73fa8b7b123",
-   "lean_blobs/02.json": "f1fdff825076d442f8158f5d56f988b4c138dd27ea343ce1b702c7d81d75c1cd",
+   "lean_blobs/00.json": "e6d45fde436e935ac5db2fb262bc4b363e9877e8443f5103287a93d13c8e2014",
+   "lean_blobs/01.json": "859ceb5b44b6033ff2fa37d0869ee0041a97f110628baa14f794e7c6a86e1ae3",
+   "lean_blobs/02.json": "8a7df3ab6b69c62d84eea1b1c2b1384769e1195662acc66f0beef456d8287930",
    "lean_blobs/03.json": "42047b495ddcb596c8267dd560e58a1ef234a30794d58a007954c225e9bf8ac5",
-   "lean_blobs/04.json": "8568e85506db28f0e09c08318e17ff86b762bb52eb03091e0161954980919c6e",
-   "lean_blobs/05.json": "ccf470f0a3778897f475265573f1c153bb63549e4ef97a9e6760a0a278551107",
+   "lean_blobs/04.json": "f074e2e4a0cb4a10d82cc17447e9747942cf2de21ea47e7394a94144851c7afc",
+   "lean_blobs/05.json": "d056f84f33ef580ad84aed92e3b63c0a0521be4cebc47af7fa1316918cfed673",
    "lean_blobs/06.json": "28debdc770da4ce86b3626060f37fb26c772906cc7e7f2a5ee206af9c75fc375",
-   "lean_blobs/07.json": "ffbf494fc4a76fdf545a8d0b3e127c10874838607cc31d07543af09a9aa27854",
-   "lean_blobs/08.json": "352ea9721450a867cc876b68835554f04db8245e8ff807638ab8d0d17f5e7114",
-   "lean_blobs/09.json": "ed4f6aaf94e5091a6aed2239ba9d6af6fad60d7a27e300523595d3c57770f9c8",
-   "lean_blobs/0a.json": "52b19878ef2f344aee5e08358d15eb8b1d08abb90564217b466fab75b0ddcdee",
+   "lean_blobs/07.json": "688b6d317c4e7415cac547466a5d6eeeff64ec3c57aa0ada7118f27d25073cd1",
+   "lean_blobs/08.json": "039e86a6538195b917b2ec0467a7252ff759f4e299e690fcbf10b9a8e6eaa06f",
+   "lean_blobs/09.json": "d659d5e3f8131880e661b7000a47fc516cf09e49499abc7af521ad8eccb9d274",
+   "lean_blobs/0a.json": "58aa5a96dabef087e86a0fd51d1ba3983a32b9c20562a43004b5601cf18bdefe",
    "lean_blobs/0b.json": "93e8022ad607a2d0b95326664a0b4351de9141bcbca62d402b033a534c597f2c",
-   "lean_blobs/0c.json": "ad4173ad54fe73ddbc51958bd030bc9d6a7af56bf2d7d31afc9781214530c118",
-   "lean_blobs/0d.json": "9d3547a19360ceca5fb77d7c14fd04330789f636bc91bcfa2df07e0d0f249910",
+   "lean_blobs/0c.json": "50020f85d9076e32c81ccd34720bec1edf5277dbe3c27652370fa5d7eb6bc25a",
+   "lean_blobs/0d.json": "729473f23e860142a31a2791d7afed0a0e2fdaa1571a54003e70b42a80356571",
    "lean_blobs/0e.json": "49a4fe87a01c41d28f7fb1f76339cad7a8b2b608b54ff04407341641a2e512a6",
-   "lean_blobs/0f.json": "3cd2798b79787116d9c1a616a2a2ba258d1dab53b68d99b44060c669044d408c"
+   "lean_blobs/0f.json": "263d2495288325b33b043fc05012f80bb5397e4a947e7fadf4b0a61f072ad084"
   }
  }
 }
