@@ -53549,7 +53549,43 @@
   },
   "A11536.claim_1": {
    "original": "Put H_0 = iota^* H for short, where H is the operator defined by (2.4). Set c_tau := e log((1-tau)/tau) and let a_n = (2n-1)^{2n} c_tau^{-(2n-1)} N |T|^{2n}, b_n = ((2n)! / (n! 2^n)) (tau/(1-tau))^n N^n |T|^{n+1}. Then E[tr(H_0^{2n})] <= n ((1+sqrt(5))/2)^{2n} max(a_n, b_n).",
-   "plain": "在独立 Bernoulli(tau) 随机频率采样模型下（0 < tau < 1/2 使 c_tau = e log((1-tau)/tau) > 0 良定义，避免 tau = 1/2 处除零塌缩），限制在支撑集 T 上的去对角随机傅里叶算子 H_0 = iota^* H 的 2n 阶迹矩满足 E[tr(H_0^{2n})] <= n ((1+sqrt(5))/2)^{2n} max(a_n, b_n)。"
+   "plain": "在独立 Bernoulli(tau) 随机频率采样模型下（0 < tau < 1/2 使 c_tau = e log((1-tau)/tau) > 0 良定义，避免 tau = 1/2 处除零塌缩），限制在支撑集 T 上的去对角随机傅里叶算子 H_0 = iota^* H 的 2n 阶迹矩满足 E[tr(H_0^{2n})] <= n ((1+sqrt(5))/2)^{2n} max(a_n, b_n)。",
+   "ai_pair": {
+    "key": "0c96682449084e4496051081393020605c77c7ea6346d59cd30493c1f78bb52a",
+    "held": {
+     "verdict": "problem",
+     "checklist": {
+      "quantifiers": false,
+      "bounds": false,
+      "hypotheses": false,
+      "conventions": false,
+      "definitions": true,
+      "satisfiable": true,
+      "junk_values": true,
+      "as_printed": false
+     },
+     "pair": {
+      "issue": 11542,
+      "at": "2027-01-02T10:37:58Z",
+      "verdict": "problem",
+      "readback": "For every N with N>0, every n>0, every τ with 0<τ<1, and every subset T of {0,...,N−1}, sum over all Boolean frequency-selection vectors ω of weight ∏_k (τ if ω_k=1, otherwise 1−τ) times the real part of tr(H_ω^{2n}); here H_ω has zero diagonal and entry −∑_{ω_k=true} exp(2πi·k(t−s)/N). This weighted trace is at most n·φ^{2n}·max(a,b), with a=(2n−1)^{2n}c_τ^{-(2n−1)}N|T|^{2n}, b=(2n)!/(n!2^n)(τ/(1−τ))^n N^n|T|^{n+1}, and c_τ=e·log((1−τ)/τ).",
+      "note": "Section 3, Theorem 3.1 (label moment-bound) states the displayed trace bound for H_0=i*H with the displayed c_τ, a_n and b_n, under the paper's global 0<τ<1 parameter. This translation preserves that domain and the formula, but at τ=1/2 one has c_τ=e·log(1)=0, so the printed c_τ^{-(2n−1)} is undefined. Lean's integer negative power of 0 defaults to 0, silently assigning the term a a junk value instead of retaining the domain problem in the source.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": true
+      }
+     },
+     "readback": "For every positive integer N, every finite subset T of Z/NZ, every positive integer n, and every real τ with 0 < τ < 1/2, let Ω be distributed over all subsets of Z/NZ with probability τ^{|Ω|}(1-τ)^{N-|Ω|}; define H0 on T×T to have zero diagonal and off-diagonal entry −∑_{ω∈Ω} exp(2πi·ω(t−s)/N). Then the real part of E[tr(H0^{2n})] is at most n·φ^{2n}·max(a_n,b_n), where φ is the golden ratio, a_n=(2n−1)^{2n}c_τ^{-(2n−1)}N|T|^{2n}, b_n=(2n)!/(n!2^n)(τ/(1−τ))^n N^n|T|^{n+1}, and c_τ=e·log((1−τ)/τ).",
+     "note": "Section 3, Theorem 3.1 (label moment-bound) says: “Set c_τ := e log((1−τ)/τ) and let a_n = ... , b_n = ... Then E[tr(H_0^{2n})] ≤ n ((1+√5)/2)^{2n} max(a_n,b_n).” The paper's probability parameter is introduced globally only as 0 < τ < 1; this theorem does not state τ < 1/2. The Lean translation adds that restriction, silently excluding τ ≥ 1/2 (notably τ = 1/2, where the printed expression c_τ^{-(2n−1)} is undefined) and therefore is not faithful to the printed quantifier range.",
+     "pair_key": "0c96682449084e4496051081393020605c77c7ea6346d59cd30493c1f78bb52a"
+    }
+   }
   }
  }
 }
