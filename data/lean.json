@@ -111601,7 +111601,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
    }
   },
   "A9827": {
@@ -114689,7 +114689,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "已到本轮时长上限，共享渠道仍在冷却"
+    "error": "没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
    }
   },
   "A10056s2": {
@@ -115323,7 +115323,8 @@
    "package": true,
    "review_first": true,
    "ai_review": {
-    "tries": 0
+    "tries": 0,
+    "error": "HTTP 402 free: {\"error\":{\"message\":\"Insufficient balance: apikey status is overdue\",\"type\":\"insufficient_balance\",\"code\":\"insufficient_balance\"},\"trace_id\":\"3eaa013df3bac4884b300b91ee274279\",\"request_id\":\"cb6ccbe4-c9b4-4b86-b4a2-c96bb8c2f191\"}"
    },
    "coverage": {
     "results": [
@@ -115566,7 +115567,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+    "error": "没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
    },
    "coverage": {
     "results": [
@@ -126995,7 +126996,7 @@
    "review_first": true,
    "ai_review": {
     "tries": 0,
-    "error": "已到本轮时长上限，共享渠道仍在冷却"
+    "error": "没有可用的模型渠道（strong, peer, free 已熔断、冷却或并发已满）"
    },
    "coverage": {
     "results": [
@@ -864465,8 +864466,32 @@
    "label": "§1.3 Small-distortion value (1.14) (PDF p. 9)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "ok",
+     "at": "2027-01-02T04:39:13Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2027-01-01T01:39:13Z",
+      "verdict": "ok",
+      "readback": "As (δ,θ) tends to (0,0), the explicitly defined C₂(δ,θ) tends to the constant 2(4√2+1+1/√2)+1, and that constant is no greater than 16.",
+      "note": "The formula for C₂ and C₀ on PDF p. 9 yields the printed small-δ, small-θ limit and the bound at most 16. The Lean Tendsto formulation is the direct precise reading of approaching (0,0), and the denominator is nonzero in a neighborhood of the origin.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10232s22.claim_1",
@@ -864477,7 +864502,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2027-01-02T04:39:13Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_22"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -864492,9 +864524,7 @@
    "ai_equiv": {
     "tries": 3
    },
-   "ai_pair": {
-    "key": "6138facab826ac1db42842849fe4f142443f2f0e57d62016002c16c890d8b6c6"
-   }
+   "frozen_at": "2027-01-02T04:39:13Z"
   },
   "A10232.claim_23": {
    "id": "A10232.claim_23",
@@ -864938,8 +864968,32 @@
    "label": "§3.1 Cone and slab (3.2)–(3.3) (PDF p. 15)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "ok",
+     "at": "2027-01-02T04:39:13Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2027-01-01T10:35:21Z",
+      "verdict": "ok",
+      "readback": "Given unit columns, y = Xβ+z with |Xᵀz| ≤ λ, and a Dantzig minimizer β̂ among all vectors whose residual satisfies the same λ-bound, h = β̂−β obeys the cone inequality ||h outside {i : β_i ≠ 0}||₁ ≤ ||h inside that support||₁ and the coordinatewise slab bound |XᵀXh|_∞ ≤ 2λ.",
+      "note": "The displayed conditions directly reproduce (3.2) and (3.3) from PDF p. 16 using the support of β defined by β_i = 0. It also includes the model y = Xβ+z and the same λ-feasibility bound that makes the true β feasible.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10232s33.claim_1",
@@ -864950,7 +865004,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10232,
+    "at": "2027-01-02T04:39:13Z",
+    "module": "Audit.A10232",
+    "name": "prove_claim_33"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -864965,9 +865026,7 @@
    "ai_equiv": {
     "tries": 1
    },
-   "ai_pair": {
-    "key": "add55b4b3601389e8564bf3e1ac90b02606c6b560b053a8e8adbd8c80f7f85c9"
-   }
+   "frozen_at": "2027-01-02T04:39:13Z"
   },
   "A10232.claim_34": {
    "id": "A10232.claim_34",
@@ -865146,8 +865205,32 @@
    "label": "§4.2 Binary normalization and pooling (PDF p. 25)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "problem",
+     "at": "2027-01-02T04:39:13Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2027-01-01T05:32:10Z",
+      "verdict": "problem",
+      "readback": "For every positive n and p, a sign matrix is drawn uniformly from all Boolean n-by-p sign matrices; thus every coordinate is +1 or -1 with probability 1/2, every complete sign matrix has probability 2^{-np}, the normalized design entry is the sign divided by √n, and every column in every realization has squared Euclidean norm 1.",
+      "note": "At PDF p. 25, §4.2, the paper states that the entries are “i.i.d. entries taking on values ±1, each with probability 1/2” and are divided by √n so columns have unit norm; the uniform distribution over sign matrices here captures those facts correctly. However, the paper continues “This simply amounts to measuring differences among randomly selected subsets of coordinates,” and adds the 0/1-entry aggregate pooling interpretation. The Lean proposition contains neither the measurement-as-differences assertion nor the 0/1 pooling alternative.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10232s41.claim_1",
@@ -865173,9 +865256,7 @@
    "ai_equiv": {
     "tries": 1
    },
-   "ai_pair": {
-    "key": "f56e4eae2045a7c4b5f5e05788664fbfdbcff9f53838f35936dcd6d89fd6586a"
-   }
+   "notified": "2027-01-02T04:39:13Z"
   },
   "A10232.claim_42": {
    "id": "A10232.claim_42",
@@ -865413,8 +865494,32 @@
    "label": "§4.4 Smaller Newton system (PDF p. 32)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "disputed",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "problem",
+     "at": "2027-01-02T04:39:13Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-31T11:15:30Z",
+      "verdict": "problem",
+      "readback": "For n<p, a unit-column matrix X, arbitrary y, delta, beta-tilde and u, and four vectors of dual variables, the proposition defines f1,...,f4 and diagonal matrices D1,...,D4 with entries dual_i/f_i, assumes all f_i are nonzero and all four displayed determinants are nonzero, defines D12=4(D1+D2)^{-1}D1D2 and B=X(D3+D4)X^T X, and asserts the Woodbury inverse formula for D12+X^T B.",
+      "note": "The printed passage first asserts 'write U^*(D3+D4)U = X^* B, where B = X(D3+D4)X^* X', and then gives the inverse identity. This Lean proposition defines B and states the inverse identity, but omits the equality U^*(D3+D4)U = X^* B itself. The other algebra, including f1,...,f4 and the unit-column convention, matches the source.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10232s55.claim_1",
@@ -865440,9 +865545,7 @@
    "ai_equiv": {
     "tries": 1
    },
-   "ai_pair": {
-    "key": "0929d57c41d51755080b536509df45875e49c669917ecbcc232708f91255e29a"
-   }
+   "notified": "2027-01-02T04:39:13Z"
   },
   "A10232.claim_57": {
    "id": "A10232.claim_57",
@@ -866071,8 +866174,32 @@
    "label": "§2.1 criterion following (2.2) (PDF p. 3)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "ok",
+     "at": "2027-01-02T04:39:13Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2027-01-01T02:25:39Z",
+      "verdict": "ok",
+      "readback": "In its own module, claim_1 quantifies over a probability law ξ on R^p×R^q, defines its marginals and characteristic functions, and says that the volume integral of the squared characteristic gap weighted by any strictly positive w is zero exactly when ξ equals the product of its marginal laws.",
+      "note": "The source sentence on PDF p. 3 following (2.2) characterizes independence through V²(X,Y;w)=0. Using a joint law and equality with its marginal product is equivalent to the main translation’s IndepFun formulation, and the positivity and integrability assumptions are retained.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10234s15.claim_1",
@@ -866083,7 +866210,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2027-01-02T04:39:13Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_15"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -866098,9 +866232,7 @@
    "ai_equiv": {
     "tries": 1
    },
-   "ai_pair": {
-    "key": "f88e7b42681f941874ad012d3533bb989a8b002daa878fe0989b9b5645797517"
-   }
+   "frozen_at": "2027-01-02T04:39:13Z"
   },
   "A10234.claim_16": {
    "id": "A10234.claim_16",
@@ -866974,8 +867106,32 @@
    "label": "§2.4 binary samples (PDF p. 15)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "ok",
+     "at": "2027-01-02T04:39:13Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2027-01-01T01:15:40Z",
+      "verdict": "ok",
+      "readback": "For every positive n and every pair of length-n binary-valued real samples, the empirical distance correlation—using the convention that empirical distance correlation is zero when either empirical distance variance is zero—equals the absolute value of the sample product-moment correlation, likewise taken as zero when a sample variance is zero.",
+      "note": "This formalizes the Bernoulli-sample identity in the proof of Theorem 6(ii), PDF p. 15, including the paper’s rule that empirical distance correlation is zero when the empirical variances vanish. The explicit zero-denominator fallback for the classical sample correlation handles the degenerate cases without changing the statement for nondegenerate Bernoulli samples.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10234s33.claim_1",
@@ -866986,7 +867142,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2027-01-02T04:39:13Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_33"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -867001,9 +867164,7 @@
    "ai_equiv": {
     "tries": 1
    },
-   "ai_pair": {
-    "key": "f6064a185040ecc59b929dabf944f9bfd419bf7f5e8a81d683e455c5596c68ed"
-   }
+   "frozen_at": "2027-01-02T04:39:13Z"
   },
   "A10234.claim_34": {
    "id": "A10234.claim_34",
@@ -867169,8 +867330,32 @@
    "label": "§3.1 exponent two, sample (PDF p. 17)",
    "original": "",
    "plain": "",
-   "status": "pending",
-   "reviews": [],
+   "status": "proved",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10234,
+     "verdict": "ok",
+     "at": "2027-01-02T04:39:13Z",
+     "pair": {
+      "issue": 10234,
+      "at": "2026-12-31T15:09:08Z",
+      "verdict": "ok",
+      "readback": "For square-integrable one-dimensional random variables the population exponent-two distance correlation equals the absolute population correlation; and for every positive finite sample of real pairs, the empirical exponent-two distance correlation equals the absolute sample correlation and the empirical exponent-two distance covariance equals twice the absolute MLE sample covariance.",
+      "note": "The sample and population identities are both explicitly stated in the sentence on PDF p. 17: “R_(2)=|ρ|, R_n^(2)=|ρ̂| and V_n^(2)=2|σ̂_xy|.” The Lean definitions use 4 times covariance squared for exponent two, which gives exactly these ratios and the factor 2, while the zero-variance fallbacks match the definitions of distance correlation.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "equiv": [
     {
      "other": "A10234s38.claim_1",
@@ -867181,7 +867366,14 @@
     }
    ],
    "reports": [],
-   "result": null,
+   "result": {
+    "kind": "prove",
+    "user": "wanghaoyu-hue",
+    "issue": 10234,
+    "at": "2027-01-02T04:39:13Z",
+    "module": "Audit.A10234",
+    "name": "prove_claim_38"
+   },
    "attached": true,
    "view": {
     "equiv": true,
@@ -867196,9 +867388,7 @@
    "ai_equiv": {
     "tries": 1
    },
-   "ai_pair": {
-    "key": "89b808b374f6696eedc48a1bd6017e3de334224938f67fec61970ea842ac73b8"
-   }
+   "frozen_at": "2027-01-02T04:39:13Z"
   },
   "A10234.claim_39": {
    "id": "A10234.claim_39",
@@ -905614,7 +905804,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -907083,7 +907273,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -907211,7 +907401,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -907328,7 +907518,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -908479,7 +908669,7 @@
    "reports": [],
    "result": null,
    "view": {
-    "equiv": false,
+    "equiv": true,
     "confirmed": false,
     "public": false,
     "step": ""
@@ -909550,18 +909740,18 @@
    "lean_blobs/00.json": "d16a7dddf36c55d46a2820ed547ca15f2a384b84e3e31877f8cea31b708af75f",
    "lean_blobs/01.json": "44f43055eb8bb336cc94b2c551dbeccb3ac4343170bbffb5700c8d006af15161",
    "lean_blobs/02.json": "7fcf0ceaf151bd342d1c603d9612e7efd0529aabb0ae7fc080fd200eacc16194",
-   "lean_blobs/03.json": "693af11b5fd0bcb0ed1baf905726c78ceb05b63e3bea498eef2ee54e09f11228",
+   "lean_blobs/03.json": "53dce193ef0470e843943dae88b57e84ea83fc0d968c2de70b4097dd86a83efd",
    "lean_blobs/04.json": "0a3137c3e342ba51dfb836db8d3af5d255a05a73154bc2d403475be2e20e8ac3",
    "lean_blobs/05.json": "d4f0097216a15610e40fde5908bc52cd3977acd2de4a6ae70c9648833792f045",
    "lean_blobs/06.json": "f877275e31b9209e9b3b3630f9bcae925a5235902656cdc74ac5a5b06962bac2",
    "lean_blobs/07.json": "f1c1465c54dc16719b3b1b501fda4cf1d11041f0eeacc122e1798733591177c6",
-   "lean_blobs/08.json": "4b7ad20f51e02d35e392179315f51ac06c8f298c732a82f7d2798656fc081710",
+   "lean_blobs/08.json": "2f4f11ac1b765fe1570ccbe3cbf6fe73e0c2c4ff8cbfba113e69196d2da9082d",
    "lean_blobs/09.json": "31cbc736f3f0e5b361251b74e3067d56798f9bc639fb03983767f2f740f526f1",
-   "lean_blobs/0a.json": "70d9bc3d59df7bc7a54df2f6f9168fbd33c1d29200cfab343fcd16104f59eff4",
-   "lean_blobs/0b.json": "2da226953a21a7caf0f365b9191d266891f59faac68c5757fff2341c8da8cf29",
+   "lean_blobs/0a.json": "158f26310caadb5cbcbc4ab16cdbd73e76980c2a0d58634250b63a211839186a",
+   "lean_blobs/0b.json": "1e5c958d93ddcb09b19796d7d26f28783ad47c3ae698267f6e8133c1c16e258a",
    "lean_blobs/0c.json": "a61e72cf44f2eee480db350b5613a8e856f9384a6b14121898baddfe07b2dd3c",
    "lean_blobs/0d.json": "49c4af2774a6688d151c75ca13035a58c4b0bd8b9943a9d25b7dfe9191ff3dfd",
-   "lean_blobs/0e.json": "318d96aff234d02b664590d946a639aa4a21555cb3680c4b919dc21b1cc0ff9d",
+   "lean_blobs/0e.json": "bf81f593d9199065f49976b971cdbb54dee277922f71ce4f1e1dd576d67aaf14",
    "lean_blobs/0f.json": "41937309f46d859c78ac1e8bf767416654912d5f9efa883f1c279242c3f2797d"
   }
  }

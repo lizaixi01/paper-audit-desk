@@ -51722,6 +51722,33 @@
   "A10232.claim_41": {
    "original": "We now consider the case where the design matrix has i.i.d. entries taking on values ±1, each with probability 1/2 (the entries are then divided by √n so that the columns have unit norm). This simply amounts to measuring differences among randomly selected subsets of coordinates.",
    "plain": "对任意符号数组实现及任意信号逐次验证。n>0，每项除以 √n。binaryArray 使每个 Xᵢⱼ 是对应正负号除以 √n。所有列长为一，每次测量是正负两组坐标和之差再除以 √n。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "problem",
+     "note": "At PDF p. 25, §4.2, the paper says: “the design matrix has i.i.d. entries taking on values ±1, each with probability 1/2 (the entries are then divided by √n so that the columns have unit norm).” The Lean claim instead quantifies over every arbitrary ±1 matrix and therefore drops the i.i.d. and equiprobability assertions. It also omits the stated 0/1-entry pooling alternative, although its difference-of-sums formula correctly expresses the ±1 measurement operation.",
+     "readback": "For every positive number of rows n, every p, every pair of real n-by-p matrices X and ε, and every vector b ∈ R^p, if each ε_ij is either 1 or -1 and every X_ij equals ε_ij/√n, then every column of X has squared Euclidean norm 1, and every row product (Xb)_i equals the sum of the b_j with ε_ij = 1 minus the sum of the b_j with ε_ij = -1, all divided by √n.",
+     "at": "2027-01-02T04:39:13Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2027-01-01T05:32:10Z",
+      "verdict": "problem",
+      "readback": "For every positive n and p, a sign matrix is drawn uniformly from all Boolean n-by-p sign matrices; thus every coordinate is +1 or -1 with probability 1/2, every complete sign matrix has probability 2^{-np}, the normalized design entry is the sign divided by √n, and every column in every realization has squared Euclidean norm 1.",
+      "note": "At PDF p. 25, §4.2, the paper states that the entries are “i.i.d. entries taking on values ±1, each with probability 1/2” and are divided by √n so columns have unit norm; the uniform distribution over sign matrices here captures those facts correctly. However, the paper continues “This simply amounts to measuring differences among randomly selected subsets of coordinates,” and adds the 0/1-entry aggregate pooling interpretation. The Lean proposition contains neither the measurement-as-differences assertion nor the 0/1 pooling alternative.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51746,42 +51773,6 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
-   },
-   "ai_pair": {
-    "key": "f56e4eae2045a7c4b5f5e05788664fbfdbcff9f53838f35936dcd6d89fd6586a",
-    "held": {
-     "verdict": "problem",
-     "checklist": {
-      "quantifiers": false,
-      "bounds": true,
-      "hypotheses": false,
-      "conventions": true,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": false
-     },
-     "pair": {
-      "issue": 10232,
-      "at": "2027-01-01T05:32:10Z",
-      "verdict": "problem",
-      "readback": "For every positive n and p, a sign matrix is drawn uniformly from all Boolean n-by-p sign matrices; thus every coordinate is +1 or -1 with probability 1/2, every complete sign matrix has probability 2^{-np}, the normalized design entry is the sign divided by √n, and every column in every realization has squared Euclidean norm 1.",
-      "note": "At PDF p. 25, §4.2, the paper states that the entries are “i.i.d. entries taking on values ±1, each with probability 1/2” and are divided by √n so columns have unit norm; the uniform distribution over sign matrices here captures those facts correctly. However, the paper continues “This simply amounts to measuring differences among randomly selected subsets of coordinates,” and adds the 0/1-entry aggregate pooling interpretation. The Lean proposition contains neither the measurement-as-differences assertion nor the 0/1 pooling alternative.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": false
-      }
-     },
-     "readback": "For every positive number of rows n, every p, every pair of real n-by-p matrices X and ε, and every vector b ∈ R^p, if each ε_ij is either 1 or -1 and every X_ij equals ε_ij/√n, then every column of X has squared Euclidean norm 1, and every row product (Xb)_i equals the sum of the b_j with ε_ij = 1 minus the sum of the b_j with ε_ij = -1, all divided by √n.",
-     "note": "At PDF p. 25, §4.2, the paper says: “the design matrix has i.i.d. entries taking on values ±1, each with probability 1/2 (the entries are then divided by √n so that the columns have unit norm).” The Lean claim instead quantifies over every arbitrary ±1 matrix and therefore drops the i.i.d. and equiprobability assertions. It also omits the stated 0/1-entry pooling alternative, although its difference-of-sums formula correctly expresses the ±1 measurement operation.",
-     "pair_key": "f56e4eae2045a7c4b5f5e05788664fbfdbcff9f53838f35936dcd6d89fd6586a"
-    }
    }
   },
   "A10232.claim_52": {
@@ -51812,6 +51803,33 @@
   "A10232.claim_55": {
    "original": "Indeed, write U*(D₃+D₄)U=X*B, where B=X(D₃+D₄)X*X and put D₁₂=4(D₁+D₂)⁻¹D₁D₂. Then (D₁₂+X^T B)⁻¹=D₁₂⁻¹−D₁₂⁻¹X*(I+BD₁₂⁻¹X*)⁻¹BD₁₂⁻¹.",
    "plain": "每个 0<n<p 的设计和对角权，在印刷式出现的逆均存在时。D₁+D₂ 各项非零，要求 D₁₂、原系统和小系统非奇异。D、B、U 分别按第 32 页 D₁₂、X(D₃+D₄)XᵀX、XᵀX 解释。核对 Uᵀ(D₃+D₄)U=XᵀB 及小系统求逆恒等式。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10232,
+     "verdict": "problem",
+     "note": "Section 4.4 gives 'U^*(D3+D4)U = X^* B' and the inverse formula, under the paper-wide convention stated on p. 4 that 'in this paper we will always assume they are unit-normed'. The Lean statement reproduces both algebraic identities and the needed invertibility, but it never assumes that the columns of X have unit norm. Thus it quantifies over strictly more matrices than the printed setup does.",
+     "readback": "For n>0 and n<p, arbitrary X and four vectors of diagonal entries d0,d1,d2,d3, assuming d0+d1 is nonzero wherever needed and the indicated determinants are nonzero, the proposition defines U=X^T X, C=diag(d2+d3), B=X C X^T X, and D=diag(4 d0 d1/(d0+d1)); it asserts both U^T C U = X^T B and the stated Woodbury inverse identity for D+X^T B.",
+     "at": "2027-01-02T04:39:13Z",
+     "pair": {
+      "issue": 10232,
+      "at": "2026-12-31T11:15:30Z",
+      "verdict": "problem",
+      "readback": "For n<p, a unit-column matrix X, arbitrary y, delta, beta-tilde and u, and four vectors of dual variables, the proposition defines f1,...,f4 and diagonal matrices D1,...,D4 with entries dual_i/f_i, assumes all f_i are nonzero and all four displayed determinants are nonzero, defines D12=4(D1+D2)^{-1}D1D2 and B=X(D3+D4)X^T X, and asserts the Woodbury inverse formula for D12+X^T B.",
+      "note": "The printed passage first asserts 'write U^*(D3+D4)U = X^* B, where B = X(D3+D4)X^* X', and then gives the inverse identity. This Lean proposition defines B and states the inverse identity, but omits the equality U^*(D3+D4)U = X^* B itself. The other algebra, including f1,...,f4 and the unit-column convention, matches the source.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": false
+      }
+     }
+    }
+   ],
    "attached": {
     "kind": "prove",
     "user": "wanghaoyu-hue",
@@ -51836,42 +51854,6 @@
    "ai_equiv": {
     "tries": 1,
     "errors": []
-   },
-   "ai_pair": {
-    "key": "0929d57c41d51755080b536509df45875e49c669917ecbcc232708f91255e29a",
-    "held": {
-     "verdict": "problem",
-     "checklist": {
-      "quantifiers": true,
-      "bounds": true,
-      "hypotheses": false,
-      "conventions": false,
-      "definitions": true,
-      "satisfiable": true,
-      "junk_values": true,
-      "as_printed": false
-     },
-     "pair": {
-      "issue": 10232,
-      "at": "2026-12-31T11:15:30Z",
-      "verdict": "problem",
-      "readback": "For n<p, a unit-column matrix X, arbitrary y, delta, beta-tilde and u, and four vectors of dual variables, the proposition defines f1,...,f4 and diagonal matrices D1,...,D4 with entries dual_i/f_i, assumes all f_i are nonzero and all four displayed determinants are nonzero, defines D12=4(D1+D2)^{-1}D1D2 and B=X(D3+D4)X^T X, and asserts the Woodbury inverse formula for D12+X^T B.",
-      "note": "The printed passage first asserts 'write U^*(D3+D4)U = X^* B, where B = X(D3+D4)X^* X', and then gives the inverse identity. This Lean proposition defines B and states the inverse identity, but omits the equality U^*(D3+D4)U = X^* B itself. The other algebra, including f1,...,f4 and the unit-column convention, matches the source.",
-      "checklist": {
-       "quantifiers": true,
-       "bounds": true,
-       "hypotheses": true,
-       "conventions": true,
-       "definitions": true,
-       "satisfiable": true,
-       "junk_values": true,
-       "as_printed": false
-      }
-     },
-     "readback": "For n>0 and n<p, arbitrary X and four vectors of diagonal entries d0,d1,d2,d3, assuming d0+d1 is nonzero wherever needed and the indicated determinants are nonzero, the proposition defines U=X^T X, C=diag(d2+d3), B=X C X^T X, and D=diag(4 d0 d1/(d0+d1)); it asserts both U^T C U = X^T B and the stated Woodbury inverse identity for D+X^T B.",
-     "note": "Section 4.4 gives 'U^*(D3+D4)U = X^* B' and the inverse formula, under the paper-wide convention stated on p. 4 that 'in this paper we will always assume they are unit-normed'. The Lean statement reproduces both algebraic identities and the needed invertibility, but it never assumes that the columns of X have unit norm. Thus it quantifies over strictly more matrices than the printed setup does.",
-     "pair_key": "0929d57c41d51755080b536509df45875e49c669917ecbcc232708f91255e29a"
-    }
    }
   },
   "A10234.claim_46": {
