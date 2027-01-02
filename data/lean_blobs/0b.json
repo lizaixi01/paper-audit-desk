@@ -53405,6 +53405,33 @@
   "A10219.claim_26": {
    "original": "\\begin{lemma}\n\\label{teo:toshow}\nThere is a numerical constant $C$ such that for each $\\beta > 2$,\n\\begin{equation}\n  \\label{eq:toshow}\n  c([\\vct{\\alpha}_1, \\ldots, \\vct{\\alpha}_r]) \\le  C \\sqrt{\\mu_0 r/n}\n\\end{equation}\nwith probability at least $1-O(n^{-\\beta})$ provided that $m$ obeys\nthe condition of Lemma \\ref{teo:HE}.\n\\end{lemma}",
    "plain": "同一三次迭代，α_j 等于 S v_j。β>2 和引理 6.10 的样本门槛。hPower 乘 V 的每列为 α，rowSize 计算最大行长。最大行长至多 C√(μ₀r/n)，显式写出 O 项。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "ok",
+     "note": "Lemma 6.11 claims 'c([α_1, …, α_r]) ≤ C sqrt(μ_0 r/n)' with probability at least 1-O(n^(-β)) under the sampling condition of Lemma 6.10, where α_j=H^3(E)v_j (PDF p. 36). The Lean matrix `hPower ... 3 * V` has precisely those α_j as columns, and `rowSize` is the maximum Euclidean row norm c(·).",
+     "readback": "The Lean proposal states that there exist positive C and c such that for every β>2 and some positive A depending on β, under A0, orthonormal frames, and m at least c·u^(4/3)·n·r^(5/3)·β log n, the maximum row Euclidean norm of H^3(E)V—equivalently the maximum of the Euclidean norms of the vectors (H^3(E)v_j)—is at most C·(u r/n)^(1/2) with probability at least 1 - A n^(-β).",
+     "at": "2027-01-02T06:37:11Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T16:25:42Z",
+      "verdict": "ok",
+      "readback": "The alternative Lean proposition independently defines the α matrix from H^3(E) times the vectors v_j and bounds its maximum row norm by C·sqrt(μ0 r/n), under orthonormality, A0 coherence, β>2, and the same cubic sampling threshold, with failure probability at most K n^(-β).",
+      "note": "This formalizes the printed assertion 'c([α_1, …, α_r]) ≤ C sqrt(μ_0 r/n)' in Lemma 6.11 (PDF p. 36). The definitions of the α matrix, maximum row norm, orthonormality, coherence, Bernoulli mask, and H^3(E) match the paper's notation. The occurrence of an arbitrary K>0 depending on β corresponds to the printed O(n^(-β)) failure estimate.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": true,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [

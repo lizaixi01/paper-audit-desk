@@ -52279,6 +52279,33 @@
   "A10219.claim_27": {
    "original": "\\begin{lemma}\n  \\label{teo:sij}\n  Define $\\mtx{S} \\equiv p^{-1} \\sum_{ij} \\sum_\\omega \\xi_\\omega\n  H_\\omega \\<\\vct{e}_i, \\mtx{F}_\\omega \\vct{v}_j\\> \\vct{e}_i \\vct{e}_j^*$. Then for each $\\lambda > 0$\n\\begin{equation}\n\\label{eq:sij}\n\\P(\\|\\mtx{S}\\|_\\infty \\ge \\sqrt{\\mu_0/n}) \\le 2n^2\n\\exp\\left(-\\frac{1}{\\frac{2n}{\\mu_0 p} \\|H\\|_\\infty^2 + \\frac{2}{3p}\n    \\sqrt{r}  \\|H\\|_\\infty}\\right).\n\\end{equation}\n\\end{lemma}",
    "plain": "固定实方阵 H 与右标架，独立中心化坐标。全称 λ>0 保留，印版右端没有 λ；事件为 ≥√(μ₀/n)。vectored 用矩阵单位乘 V 展开向量坐标。指数分母为两项，外系数 2n²。H=0 时事件概率零，按正分母趋零的极限单列；p 和 μ₀ 正。",
+   "reviews": [
+    {
+     "user": "desk-ai",
+     "issue": 10219,
+     "verdict": "problem",
+     "note": "第二版与原文有出入，需复查两版。The entry expression, strict threshold, coherence hypothesis, and D formula otherwise match the printed Bernstein estimate used for Lemma 6.12 (PDF p. 37). However, when H=0, Lean has D=0 and uses 1/0=0, so exp(-1/D)=exp(0)=1 and the Lean right-hand side evaluates to 2n^2 rather than the intended degenerate-case value.",
+     "readback": "The Lean proposition says that for square dimensions n≥r>0, A0 frames, any n-by-n matrix H, positive u, and Bernoulli sampling probability p=m/n^2, the probability that the maximum absolute entry of p^(-1) Σ ξ_{i,b} H_{i,b} v_{b,j} is at least sqrt(u/n) is bounded by 2n^2 exp(-1/D), where D = 2n(maxAbs H)^2/(u p) + 2 sqrt(r) maxAbs H/(3p), and is replaced by zero when D=0.",
+     "at": "2027-01-02T06:37:11Z",
+     "pair": {
+      "issue": 10219,
+      "at": "2026-12-28T16:25:42Z",
+      "verdict": "problem",
+      "readback": "The alternative Lean proposition quantifies directly over an orthonormal family v with row coherence at most μ0 and bounds the probability that some entry of p^(-1) Σ ξ_{i,b}H_{i,b}v_{b,j} has absolute value at least sqrt(μ0/n) by 2n^2 exp(-1/D), without a separate D=0 clause.",
+      "note": "The entry expression, strict threshold, coherence hypothesis, and D formula otherwise match the printed Bernstein estimate used for Lemma 6.12 (PDF p. 37). However, when H=0, Lean has D=0 and uses 1/0=0, so exp(-1/D)=exp(0)=1 and the Lean right-hand side evaluates to 2n^2 rather than the intended degenerate-case value.",
+      "checklist": {
+       "quantifiers": true,
+       "bounds": true,
+       "hypotheses": true,
+       "conventions": true,
+       "definitions": true,
+       "satisfiable": true,
+       "junk_values": false,
+       "as_printed": true
+      }
+     }
+    }
+   ],
    "ai_second": {
     "tries": 1,
     "errors": [
