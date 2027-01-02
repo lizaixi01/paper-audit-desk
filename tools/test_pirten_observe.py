@@ -165,6 +165,31 @@ class ObserveQueue(unittest.TestCase):
                         os.environ['PIRTEN_QUALITY'] = json.dumps(dict(q, **change))
                         self.assertEqual(pirten.dispatch_mode(), '')
 
+    def test_restart_after_confirmed_429_is_one_shot_and_fail_closed(self):
+        cutoff = int(time.time()) - 3600
+        q = dict(json.loads(os.environ['PIRTEN_QUALITY']), passed=21, judged=25, cap=4,
+                 clean=False, trial=os.environ['PIRTEN_ENABLED'], reviewed_429=cutoff,
+                 failed_run=120, cooldown_clear=True)
+        row = dict(calls={'pirten_cli_started': 1}, fails={'pirten': {'HTTP 429 限流': 1}},
+                   pirten_cli_peak=1, pirten_retry_at=cutoff)
+        os.environ.update(PIRTEN_TRIAL='1', PIRTEN_QUALITY=json.dumps(q))
+        with patch.object(Path, 'read_text', return_value=json.dumps([row, dict(calls={})])):
+            self.assertEqual(pirten.dispatch_mode(), 'observe')
+            for change in [dict(clean=True), dict(pending=1), dict(cooldown_clear=False),
+                           dict(reviewed_429=cutoff+1), dict(reviewed_429=q['checked']),
+                           dict(failed_run=123), dict(failed_run=True), dict(previous=2),
+                           dict(last_passed_run=121), dict(checked=0), dict(passed=24)]:
+                with self.subTest(change=change), patch.dict(os.environ, PIRTEN_QUALITY=json.dumps(dict(q, **change))):
+                    self.assertEqual(pirten.dispatch_mode(), '')
+            for change in [dict(PIRTEN_RECOVERY='1'), dict(PIRTEN_SLOTS='2'),
+                           dict(GITHUB_RUN_ATTEMPT='2'), dict(PIRTEN_TRIAL='0')]:
+                with patch.dict(os.environ, change):
+                    self.assertEqual(pirten.dispatch_mode(), '')
+        for history in [[], [dict(row, pirten_cli_peak=2)], [dict(row, fails={})],
+                        [row, dict(calls={'pirten': 1})], [dict(row, pirten_retry_at=cutoff+10000)]]:
+            with patch.object(Path, 'read_text', return_value=json.dumps(history)):
+                self.assertEqual(pirten.dispatch_mode(), '')
+
     def test_workflow_verifies_the_same_coding_key_before_observing(self):
         raw = (Path(__file__).resolve().parents[1] / '.github/workflows/desk-ai-slow.yml').read_text()
         self.assertIn('PIRTEN_OBSERVE_ONLY:', raw)

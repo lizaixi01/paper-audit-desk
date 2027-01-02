@@ -200,6 +200,24 @@ def requested_projects():
     return tuple(keys)
 
 
+def _latest_single_429():
+    """仅当最近一条 Pirten 运行是单路限流时，返回原始退避时间。"""
+    try:
+        rows = json.loads((Path(__file__).resolve().parents[1] / 'data/ai_usage.json').read_text())
+        for row in reversed(rows):
+            calls = row.get('calls', {})
+            failures = row.get('fails', {}).get('pirten', {})
+            if not (row.get('pirten_cli_peak') or failures or any(k.startswith('pirten') for k in calls)):
+                continue
+            if (row.get('pirten_cli_peak') == 1 and calls.get('pirten_cli_started') == 1
+                    and failures == {'HTTP 429 限流': 1} and type(row.get('pirten_retry_at')) is int):
+                return row['pirten_retry_at']
+            break
+    except (OSError, ValueError, AttributeError, TypeError):
+        pass
+    return None
+
+
 def dispatch_mode():
     """在安装客户端、提供凭据前检查 GitHub 本次手动派发。只返回固定名称。"""
     env = os.environ
@@ -227,6 +245,8 @@ def dispatch_mode():
     count = len(projects)
     budget = pirten_quality.plan(env.get('PIRTEN_QUALITY'), run, trial=enabled if trial == '1' else None,
                                  recovery=recovery == '1')
+    if 'reviewed_429' in budget and _latest_single_429() != budget['reviewed_429']:
+        return ''
     if (count not in pirten_quality.STAGES or count != slots()
             or env.get('PIRTEN_SLOTS', '1') not in {str(n) for n in pirten_quality.STAGES}
             or count > budget['limit']):
