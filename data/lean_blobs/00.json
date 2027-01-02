@@ -53465,11 +53465,11 @@
      "at": "2027-01-02T04:54:35Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ],
     "lsp_stuck": {
      "key": "70350e56ac1ef45872f1b0bca25e2918ff6119aa5aab19a423d1f9cdb8b1d755",
-     "at": "2027-01-02T01:23:07Z"
+     "at": "2027-01-02T05:27:52Z"
     }
    }
   },
@@ -53489,7 +53489,7 @@
      "at": "2027-01-02T04:54:37Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ],
     "lsp_stuck": {
      "key": "62d51867bc4cebbe368671e897652fcf264eb54ee0b3b293d1b770fc6dd09f57",
@@ -53569,7 +53569,7 @@
      "at": "2027-01-02T02:08:42Z"
     },
     "errors": [
-     "模型出错：HTTP 429 strong: {\"error\":{\"message\":\"Concurrent request limit exceeded (3 in-flight requests per key).\",\"type\":\"rate_limit_error\",\"code\":429}}"
+     "模型出错：没有可用的模型渠道（peer, strong, free 已熔断、冷却或并发已满）"
     ]
    }
   },
@@ -53730,7 +53730,7 @@
     ],
     "lsp_stuck": {
      "key": "42e950bcd351048fc170fa6af0c897d35c7ff3f53c6ea8787c0fe383342b0c72",
-     "at": "2027-01-02T01:23:09Z"
+     "at": "2027-01-02T05:27:54Z"
     }
    },
    "ai_pair": {
@@ -55238,6 +55238,21 @@
     "errors": [
      "不调模型的自动等价没证出，等参与者交 equiv"
     ]
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "410a1c5dd43abd0037cce0f4a511af839a79f546e6c8e49b71df5eaf67551acf",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "Audit.A11319s25.claim_1 requires the extra standing hypothesis `((ω : ℝ) + 1) * 2 ^ (2 * ω + 45) ≤ Real.sqrt ((d : ℝ) - 1)` inside `parameters ...`, in addition to `((ω : ℝ) + 1) ^ 2 * 2 ^ (2 * ω + 10) ≤ Real.sqrt ((d : ℝ) - 1)`; Audit.A11319.claim_25 has only the analogous +10 condition `((p.w : ℝ)+1)^2 * 2 ^ (2*p.w+10) ≤ scale p.d` (via `p.d10`) and no +45 condition. Audit.A11319 also adds `3 ≤ p.d` and, via `largeN`, `2 ≤ n → d < n`, which the second statement does not state.",
+      "why": "The paper says throughout: “we fix constants ... and $\\sqrt{d-1}\\geq (\\omega+1)2^{2\\omega+45}$”, while Proposition 10.1 itself states “$\\sqrt{d-1}\\geq (\\omega+1)^2 2^{2\\omega+10}$”. The second statement keeps both inequalities; the first silently drops the standing +45 inequality.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A11319.claim_30": {
@@ -55249,6 +55264,21 @@
      "不调模型的自动等价没证出，等参与者交 equiv"
     ],
     "auto_key": "32a542a3055f355c8d658e7c5eb80812e0c657a9c4e545c8f0d7f249ae87a338"
+   },
+   "ai_differ": {
+    "tries": 0,
+    "error": "缺少第二家独立模型渠道（前面的票用了 strong/deepseek-v4.1-flash-1214），留到下一轮重试",
+    "held": {
+     "key": "408488aca2add0ba02d2fbe0fb97eddc8b46d9ec04858562e1d26d610bd3ddd3",
+     "vote": {
+      "equivalent": false,
+      "matches": "second",
+      "difference": "The parameter hypothesis differs: Audit.A11319.claim_30 assumes only `p.localRange → 2 ≤ K → p.d11 K`, where `d10` uses `((p.w : ℝ)+1)^2 * 2 ^ (2*p.w+10) ≤ scale p.d` and `d11` adds `2^8 * ((p.w : ℝ)+1) * K ≤ scale p.d`; it nowhere assumes the printed global bound. Audit.A11319s30.claim_1 instead requires `parameters ...` with `((ω : ℝ) + 1) * 2 ^ (2 * ω + 45) ≤ Real.sqrt ((d : ℝ) - 1)` and then separately `max (((ω : ℝ) + 1) ^ 2 * 2 ^ (2 * ω + 10)) (2 ^ 8 * ((ω : ℝ) + 1) * K) ≤ Real.sqrt ((d : ℝ) - 1)`.",
+      "why": "The paper gives the standing assumption `sqrt{d-1} ≥ (\\n+1)2^{2\\n+45}` and Proposition 12.4 additionally requires `sqrt{d-1} ≥ max{(ω+1)^2 2^{2ω+10}, 2^8(ω+1)K}`. The second Lean statement enforces both, whereas the first omits the standing `2^{2w+45}` bound.",
+      "provider": "strong",
+      "model": "deepseek-v4.1-flash-1214"
+     }
+    }
    }
   },
   "A11319.claim_37": {
